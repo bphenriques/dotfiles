@@ -27,6 +27,7 @@ Hi! 👋 This is how I manage my fleet with [NixOS](https://nixos.org/), includi
 | [storage](./hosts/storage)                                     | NixOS         | Headless NAS                                           |
 | [ai](./hosts/ai)                                               | NixOS         | Headless AI inference                                  |
 | [agent-alfredo-vm](./hosts/ai/microvm/guests/agent-alfredo-vm) | NixOS microVM | Private AI assistant                                   |
+| [agent-jorge-vm](./hosts/ai/microvm/guests/agent-jorge-vm)     | NixOS microVM | Side project and its chat agent                        |
 | [work-macos](./hosts/work-macos)                               | nix-darwin    | Work laptop                                            |
 
 ## Nix Stack

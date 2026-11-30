@@ -1,19 +1,15 @@
 { lib, config, ... }:
 let
-  upsmon = config.power.ups.upsmon.monitor.storage;
-  parsed = builtins.match "([^@]+)@(.+)" upsmon.system;
-  upsName = builtins.elemAt parsed 0;
-  nutServer = builtins.elemAt parsed 1;
+  inherit (config.fleet) ups;
+  upsmon = config.power.ups.upsmon.monitor.${ups.name};
 in
 {
-  selfhost.monitoring.scopes.ups = lib.mkIf (config.power.ups.enable && config.power.ups.upsmon.monitor ? storage) (
-    assert lib.assertMsg (parsed != null) "power.ups.upsmon.monitor.storage.system must be \"ups@host\" (got: ${upsmon.system})";
-  {
+  selfhost.monitoring.scopes.ups = lib.mkIf (config.power.ups.enable && config.power.ups.upsmon.monitor ? ${ups.name}) {
     exporters.nut = {
       enable = true;
       listenAddress = "127.0.0.1";
       port = 9305;
-      inherit nutServer;
+      nutServer = ups.host;
       nutUser = upsmon.user;
       passwordPath = upsmon.passwordFile;
     };
@@ -21,7 +17,7 @@ in
     scrapeConfigs = [{
       job_name = "nut";
       metrics_path = "/ups_metrics";
-      params.ups = [ upsName ];
+      params.ups = [ ups.name ];
       static_configs = [{
         targets = [ "127.0.0.1:9305" ];
         labels.instance = config.networking.hostName;
@@ -50,10 +46,10 @@ in
           expr = ''up{job="nut"} == 0'';
           "for" = "5m";
           labels.severity = "critical";
-          annotations.summary = "NUT exporter unreachable";
+          annotations.summary = "UPS status unknown: NUT exporter or upsd on storage unreachable";
         }
       ];
     }];
     systemdOverrides."prometheus-nut-exporter".serviceConfig.SupplementaryGroups = [ "keys" ];
-  });
+  };
 }

@@ -62,6 +62,7 @@ in
   ];
 
   systemd.services.podman-papra.serviceConfig = {
+    SuccessExitStatus = [ 143 ]; # node exits 143 on SIGTERM
     Restart = "on-failure";
     RestartSec = "10s";
     RestartMaxDelaySec = "5min";

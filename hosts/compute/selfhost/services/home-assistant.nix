@@ -20,7 +20,6 @@ in
     # knows nothing of selfhost groups, so allowedGroups would not be enforced and is left unset.
     access.model = "native";
     healthcheck.path = "/manifest.json";
-    integrations.homepage.group = "Services";
     backup = {
       package = pkgs.writeShellApplication {
         name = "backup-home-assistant";
@@ -60,9 +59,8 @@ in
       homeassistant = {
         name = "Home";
         unit_system = "metric";
-        time_zone = config.fleet.locale.timezone;
-        inherit (config.fleet.locale) latitude;
-        inherit (config.fleet.locale) longitude;
+        time_zone = config.time.timeZone;
+        inherit (config.fleet.location) latitude longitude;
         external_url = serviceCfg.publicUrl;
         internal_url = serviceCfg.url;
       };

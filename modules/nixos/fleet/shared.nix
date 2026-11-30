@@ -47,6 +47,18 @@ in
       description = "MicroVM host to its { guest hostname -> bridge IP } table";
     };
 
+    location = {
+      latitude = lib.mkOption {
+        type = lib.types.float;
+        description = "Home latitude.";
+      };
+
+      longitude = lib.mkOption {
+        type = lib.types.float;
+        description = "Home longitude.";
+      };
+    };
+
     ups = {
       name = lib.mkOption {
         type = lib.types.str;

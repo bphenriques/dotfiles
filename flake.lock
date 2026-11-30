@@ -181,11 +181,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794930998,
-        "narHash": "sha256-j5yertbMoqwKx+aXM4jwTJKNsppEpwCkxx9rI/YWm2U=",
+        "lastModified": 1795797017,
+        "narHash": "sha256-j3gPF0o4M7G7bdZtZK+VMhSEj/93eEFUrUpYPxx/mNw=",
         "ref": "refs/heads/main",
-        "rev": "2a3b4334776437f5dcc8baee9897e17fd869c86d",
-        "revCount": 161,
+        "rev": "e36f867721cc76314d2a2f7b6390f3b19c5e114f",
+        "revCount": 166,
         "type": "git",
         "url": "ssh://git@github.com/bphenriques/dotfiles-private"
       },
@@ -732,6 +732,26 @@
         "type": "github"
       }
     },
+    "quero-ver": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796032472,
+        "narHash": "sha256-m9XT38dnrlUv7Cvf8d3gskqTHUsxAd4wIos0KWNfM+4=",
+        "ref": "refs/heads/main",
+        "rev": "fea40291904fffe5dec21d07980815a01a4a3cc0",
+        "revCount": 180,
+        "type": "git",
+        "url": "ssh://gitea@git.bphenriques.com:2222/bphenriques/quero-ver"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://gitea@git.bphenriques.com:2222/bphenriques/quero-ver"
+      }
+    },
     "quick-key": {
       "inputs": {
         "home-manager": [
@@ -743,16 +763,16 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1795538042,
-        "narHash": "sha256-2IBH/llt915J3/ysvdNo5oQGJ2uiTn6L3EOdNtC45nY=",
+        "lastModified": 1795906302,
+        "narHash": "sha256-5LY1wJb36uNSbeKigMyihQuzRvmLRk6SR41Rgn52HF8=",
         "owner": "bphenriques",
         "repo": "quick-key",
-        "rev": "3ab301b23fc486d5f56ffe8c6066fa5b8c0099b1",
+        "rev": "6e6a55e6d36523b5335874b6fd28244779836106",
         "type": "github"
       },
       "original": {
         "owner": "bphenriques",
-        "ref": "v0.27.0-beta.7",
+        "ref": "v0.27.0-beta.25",
         "repo": "quick-key",
         "type": "github"
       }
@@ -771,6 +791,7 @@
         "nixpkgs": "nixpkgs",
         "nur": "nur",
         "omp": "omp",
+        "quero-ver": "quero-ver",
         "quick-key": "quick-key",
         "selfhost-nix": "selfhost-nix",
         "sops-nix": "sops-nix",

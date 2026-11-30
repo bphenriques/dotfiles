@@ -1,5 +1,5 @@
 {
-  "hosts": 5,
+  "hosts": 6,
   "services": {
     "alertmanager": {
       "category": "monitoring",
@@ -54,13 +54,6 @@
       "category": "monitoring",
       "displayName": "Grafana",
       "homepage": "https://grafana.com",
-      "listed": true,
-      "order": 1
-    },
-    "hermes-webui": {
-      "category": "other",
-      "displayName": "Hermes WebUI",
-      "homepage": null,
       "listed": true,
       "order": 1
     },
@@ -179,7 +172,7 @@
     "seerr": {
       "category": "media",
       "displayName": "Seerr",
-      "homepage": "https://github.com/fallenbagel/jellyseerr",
+      "homepage": "https://github.com/seerr-team/seerr",
       "listed": false,
       "order": 1
     },

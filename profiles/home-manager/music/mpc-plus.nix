@@ -50,7 +50,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   };
 
   my.quick-key.entries.music = [
-    { key = "m"; desc = "Music"; width = 640; status = "music"; header = {
+    { key = "m"; desc = "Music"; width = 640; status = "music"; bar = {
       left = [ { desc = "Song"; status = "music"; format = "{song}"; } ];
       right = [
         { key = "z"; desc = "Repeat"; icon = glyphs.repeat; activeWhen = "repeat"; cmd = "${mpc-plus} toggle-repeat"; keepOpen = true; }

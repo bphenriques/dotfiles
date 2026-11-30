@@ -23,13 +23,4 @@
       telemetry = "disabled";
     };
   };
-
-  programs.gpg = {
-    enable = true;
-    homedir = "${config.xdg.dataHome}/gnupg";
-  };
-
-  systemd.user.tmpfiles.rules = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-    "z ${config.programs.gpg.homedir}       0700 ${config.home.username} users"
-  ];
 }

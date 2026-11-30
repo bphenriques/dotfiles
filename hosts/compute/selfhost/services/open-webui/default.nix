@@ -19,6 +19,13 @@ let
       key = cfg.runtimePlaceholder."hermes-api-server-key";
       model_ids = [ hermesModel ]; # hermes re-exports the raw models, which would double the dropdown
     }
+    {
+      # agent-jorge-vm (./../jorge.nix). Both agents advertise `hermes-agent`: the prefix tells them apart.
+      url = "http://${config.fleet.microvms.ai.agent-jorge-vm}:${toString (import ../../../../ai/microvm/guests/agent-jorge-vm/settings.nix).apiPort}/v1";
+      key = cfg.runtimePlaceholder."jorge-api-server-key";
+      model_ids = [ hermesModel ];
+      prefix_id = "jorge";
+    }
   ];
 in
 {
@@ -35,7 +42,7 @@ in
     content = ''
       OPENAI_API_BASE_URLS=${lib.concatMapStringsSep ";" (b: b.url) backends}
       OPENAI_API_KEYS=${lib.concatMapStringsSep ";" (b: b.key) backends}
-      OPENAI_API_CONFIGS=${builtins.toJSON (lib.listToAttrs (map (b: lib.nameValuePair b.url { inherit (b) model_ids; }) backends))}
+      OPENAI_API_CONFIGS=${builtins.toJSON (lib.listToAttrs (map (b: lib.nameValuePair b.url ({ inherit (b) model_ids; } // lib.optionalAttrs (b ? prefix_id) { inherit (b) prefix_id; })) backends))}
     '';
     restartUnits = [ "open-webui.service" ];
   };

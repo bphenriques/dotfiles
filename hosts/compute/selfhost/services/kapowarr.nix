@@ -35,7 +35,7 @@ in
     environment = {
       PUID = "0";
       PGID = "0";
-      TZ = config.fleet.locale.timezone;
+      TZ = config.time.timeZone;
     };
 
     volumes = [

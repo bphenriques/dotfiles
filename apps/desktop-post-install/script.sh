@@ -5,7 +5,6 @@ BRANCH_NAME="${BRANCH_NAME:-main}"
 DOTFILES_LOCATION="${DOTFILES_LOCATION:-"$HOME"/.dotfiles}"
 DOTFILES_PRIVATE_LOCATION="${DOTFILES_LOCATION}-private"
 SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-"$HOME/.config/sops/age/keys.txt"}"
-export GNUPGHOME="${GNUPGHOME:-"$HOME/.local/share/gnupg"}" # Matches programs.gpg.homedir, as this may run before the first sync
 
 fatal() {
   printf '[FAIL] %s\n' "$1" >&2
@@ -43,7 +42,7 @@ setup_ssh_key() {
 
     success "SSH Key - Generated at ~/.ssh/id_ed25519"
     echo ""
-    echo "Public key (add to GitHub/servers):"
+    echo "Public key (add to GitHub as an authentication and a signing key):"
     cat "$HOME/.ssh/id_ed25519.pub"
     echo ""
     read -rp "Add it to GitHub, then press Enter to continue..."
@@ -72,14 +71,6 @@ import_age_private_key() {
   success "Sops - Added to ${SOPS_AGE_KEY_FILE}"
 }
 
-import_gpg() {
-  info "GPG - Importing into ${GNUPGHOME}..."
-  mkdir -p "$GNUPGHOME"
-  chmod 700 "$GNUPGHOME"
-  dotfiles-secrets "$bw_email" fetch gpg-private-key | gpg --batch --yes --import || fatal "Failed to import GPG key"
-  success "GPG - Imported!"
-}
-
 if [ "$1" = "--help" ] || [ $# -lt 2 ]; then
   usage
 fi
@@ -95,6 +86,5 @@ setup_ssh_key
 clone_dotfiles
 ! test -d "${DOTFILES_LOCATION}/hosts/${host}" && fatal "No matching '${host}' under '${DOTFILES_LOCATION}/hosts'"
 import_age_private_key "${host}"
-import_gpg
 
 success "Post-install complete!"

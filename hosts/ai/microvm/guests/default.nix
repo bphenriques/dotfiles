@@ -13,5 +13,11 @@
       vsockCid = 5;
       serviceConfig.MemoryMax = "5G";   # guest RAM plus hypervisor overhead: the cap has to sit above microvm.mem
     };
+    agent-jorge-vm = {
+      ip = "10.20.2.14";
+      mac = "02:00:00:00:02:14";
+      vsockCid = 6;
+      serviceConfig.MemoryMax = "5G";
+    };
   };
 }

@@ -49,11 +49,6 @@ in
     };
   };
 
-  services.gpg-agent = {
-    enable = true;
-    pinentry.package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-gnome3;
-  };
-
   # home-manager#5801: launchctl setenv for home.sessionVariables (macOS has no environment.d).
   launchd.agents.launchctl-setenv = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
     let

@@ -15,5 +15,5 @@ in
     };
   };
 
-  security.pam.services.greetd.enableGnomeKeyring = true; # unlock GPG keyring on login
+  security.pam.services.greetd.enableGnomeKeyring = true; # unlock the login keyring on login
 }

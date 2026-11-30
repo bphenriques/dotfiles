@@ -22,7 +22,9 @@
     agents-alfredo.url = "github:bphenriques/agents-alfredo";                       # Household assistant
     agents-alfredo.inputs.nixpkgs.follows = "nixpkgs";
     agents-alfredo.inputs.hermes-agent.follows = "hermes-agent";
-    quick-key.url = "github:bphenriques/quick-key/v0.27.0-beta.7";                         # Keyboard menu (Quickshell)
+    quero-ver.url = "git+ssh://gitea@git.bphenriques.com:2222/bphenriques/quero-ver";
+    quero-ver.inputs.nixpkgs.follows = "nixpkgs";
+    quick-key.url = "github:bphenriques/quick-key/v0.27.0-beta.25";                         # Keyboard menu (Quickshell)
     quick-key.inputs.nixpkgs.follows = "nixpkgs";
     quick-key.inputs.home-manager.follows = "home-manager";
 

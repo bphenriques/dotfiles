@@ -25,5 +25,5 @@ in
   programs.quick-key.settings.menu.input = { desc = "Ask Alfredo..."; plugin = "ask"; };
 
   # Opens the menu with that input focused.
-  my.programs.niri.bindings."${key} repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.ipc} menu press Tab"'';
+  my.programs.niri.bindings."${key} repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.send} menu press Tab"'';
 }

@@ -28,6 +28,7 @@ in
     ./papra.nix
     ./open-webui
     ./hermes.nix
+    ./jorge.nix
   ];
 
   selfhost.external = {

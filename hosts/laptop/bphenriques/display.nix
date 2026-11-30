@@ -48,13 +48,13 @@ in
 
   my.quick-key.entries.display = [
     { key = menuKey; desc = "Display"; width = 640; status = "displayLayout"; list = "displayLayout"; submenu = [
-      { key = [ "Down" "Up" ]; desc = "Brightness"; action = "brightness"; status = "brightness"; }
+      { key = [ "Left" "Right" ]; desc = "Brightness"; action = "brightness"; status = "brightness"; }
       { key = "c"; desc = "Configure..."; icon = self.lib.glyphs."md-cog"; cmd = lib.getExe pkgs.wdisplays; }
     ]; }
   ];
 
   my.programs.niri.bindings = {
-    "Mod+P repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.ipc} menu toggleEntry ${menuKey}"'';
+    "Mod+P repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.send} menu toggleEntry ${menuKey}"'';
     "XF86MonBrightnessUp allow-when-locked=true" = ''spawn-sh "${brightnessUp}"'';
     "XF86MonBrightnessDown allow-when-locked=true" = ''spawn-sh "${brightnessDown}"'';
   };

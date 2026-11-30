@@ -24,6 +24,10 @@ in
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBETAZZTh/Czemis4B6JKqySKLqWn5IUPqIvaJbEIe/3 laptop"
     ];
   };
+  location = {
+    latitude = 38.736946;
+    longitude = -9.142685;
+  };
   ups = {
     name = "storage";
     host = lan.hosts.storage;
@@ -41,6 +45,7 @@ in
     admin = false;
     backup = false;
     download = false;
+    project-quero-ver = false;
     media = true;
     public = true;
   };

@@ -54,7 +54,8 @@ in
       }
       {
         openmeteo = {
-          inherit (config.fleet.locale) latitude longitude timezone;
+          inherit (config.fleet.location) latitude longitude;
+          timezone = config.time.timeZone;
           label = "Lisbon";
           units = "metric";
           cache = 300;

@@ -94,7 +94,7 @@ overcommit:
 | Set      | Models                                 | GTT      | RAM left |
 | -------- | -------------------------------------- | -------- | -------- |
 | `text`   | Flash-Next, embeddings                 | 91 GiB   | 24 GiB   |
-| `images` | uncensored 27B, Qwen-Image, embeddings | 57 GiB   | 59 GiB   |
+| `images` | uncensored 27B, Qwen-Image, embeddings | 59 GiB   | 57 GiB   |
 
 The cap is 96 GiB: `text` plus headroom. Flash-Next is preloaded at boot. A swap takes 25-40 s with the
 weights in page cache, so the first chat after an image (or the first image after a chat) waits that long.

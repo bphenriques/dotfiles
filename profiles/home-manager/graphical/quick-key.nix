@@ -6,10 +6,10 @@ let
   layoutKey = "Mod+K";
   keepAwakeKey = "Mod+I";
 
-  # The top level, two columns paired by row; Calendar and Session sit in the bar.
-  menuOrder = [ "audio" "network" "bluetooth" "display" "wallpaper" "tasks" "music" ];
+  # The top level, two columns paired by row; Calendar, Bluetooth and Session sit in the bar.
+  menuOrder = [ "audio" "network" "display" "wallpaper" "tasks" "music" ];
   # The bar's right, left to right.
-  barOrder = [ "mako" "ask" "keepAwake" "keyboardLayout" "battery" "tray" "session" ];
+  barOrder = [ "mako" "ask" "keepAwake" "keyboardLayout" "bluetooth" "battery" "tray" "session" ];
 
   placed = order: items: lib.concatMap (name: items.${name} or [ ]) order;
   unplaced = order: items: lib.filter (name: !(lib.elem name order)) (lib.attrNames items);
@@ -56,7 +56,7 @@ in
         plugins.niriMinimap = { };
 
         menu.entries = placed menuOrder my.entries;
-        menu.header.right = placed barOrder my.bar;
+        menu.bar.right = placed barOrder my.bar;
       };
     };
 
@@ -70,11 +70,11 @@ in
       keepAwake = [ { key = "i"; desc = "Keep awake"; action = "keepAwake"; shortcut = keepAwakeKey; } ];
       keyboardLayout = [ { key = "k"; desc = "Keyboard layout"; status = "keyboardLayout"; action = "keyboardLayout"; shortcut = layoutKey; } ];
       battery = [ "battery" ];
-      tray = [ { desc = "Tray"; list = "tray"; limit = 5; } ];
+      tray = [ { desc = "Tray"; list = "tray"; limit = 5; hide = [ "blueman" ]; } ];   # Bluetooth is its own bar entry
     };
 
     my.programs.niri.bindings = {
-      "Mod+Ctrl+Space repeat=false" = ''spawn-sh "${cfg.exec.ipc} menu toggle"'';
+      "Mod+Ctrl+Space repeat=false" = ''spawn-sh "${cfg.exec.send} menu toggle"'';
       # A spawn, not the switch-layout action: only spawns run while locked.
       "${layoutKey} allow-when-locked=true" = ''spawn-sh "${niri} msg action switch-layout next"'';
       ${keepAwakeKey} = ''spawn-sh "${cfg.exec.ipc} keepAwake toggle"'';

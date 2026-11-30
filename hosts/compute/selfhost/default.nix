@@ -62,13 +62,6 @@ in
     ../../../profiles/nixos/backup-backblaze.nix
   ];
 
-  fleet = {
-    locale = {
-      latitude = 38.736946;
-      longitude = -9.142685;
-    };
-  };
-
   # Landing-page opt-in for framework services; category comes from each service's meta.category.
   selfhost.services = {
     pocket-id.extraConfig.landingPage = { enable = true; order = 0; };
@@ -115,6 +108,7 @@ in
       ntfy.enable = true;
       ntfy.remotePublishers.storage-backup.topics = [ "backup" "admin" ];
       ntfy.remotePublishers.laptop.topics = [ "public" ];
+      ntfy.remotePublishers.quero-ver.topics = [ "project-quero-ver" ]; # publisher runs on the laptop for now; copy its token by hand
       defaultTopic = "admin";
       topics = lib.mapAttrs (_: public: { inherit public; }) config.fleet.notifyTopics;
     };

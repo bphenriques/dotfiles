@@ -13,8 +13,8 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   programs.quick-key.settings.audio.max = maxVolume;
 
   my.quick-key.entries.audio = [
-    { key = "a"; desc = "Audio output"; width = 720; columns = 1; status = "sink"; list = "sinks"; pins = menuPins cfg.pins.sinks; submenu = [
-      { key = [ "Down" "Up" ]; desc = "Volume"; action = "sinkVolume"; }
+    { key = "a"; desc = "Audio output"; width = 800; columns = 1; status = "sink"; list = "sinks"; pins = menuPins cfg.pins.sinks; submenu = [
+      { key = [ "Left" "Right" ]; desc = "Volume"; action = "sinkVolume"; }
       { key = "m"; desc = "Mute"; action = "sinkMute"; }
       { key = "a"; desc = "Apps..."; icon = self.lib.glyphs."md-apps"; list = "streams"; submenu = [   # a digit picks the app the keys change
         { key = [ "Left" "Right" ]; desc = "App volume"; action = "streamVolume"; }
@@ -23,8 +23,8 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       { key = "c"; desc = "Configure..."; icon = self.lib.glyphs."md-cog"; cmd = "${lib.getExe pkgs.pavucontrol} --tab=3"; }
     ]; }
 
-    { key = "A"; desc = "Audio input"; width = 720; columns = 1; status = "source"; list = "sources"; pins = menuPins cfg.pins.sources; submenu = [
-      { key = [ "Down" "Up" ]; desc = "Volume"; icon = glyphs.microphone; action = "sourceVolume"; }
+    { key = "A"; desc = "Audio input"; width = 800; columns = 1; status = "source"; list = "sources"; pins = menuPins cfg.pins.sources; submenu = [
+      { key = [ "Left" "Right" ]; desc = "Volume"; icon = glyphs.microphone; action = "sourceVolume"; }
       { key = "m"; desc = "Mute"; icon = glyphs.microphoneOff; action = "sourceMute"; }
       { key = "c"; desc = "Configure..."; icon = self.lib.glyphs."md-cog"; cmd = "${lib.getExe pkgs.pavucontrol} --tab=4"; }
     ]; }

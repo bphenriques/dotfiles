@@ -3,7 +3,6 @@ pkgs.writeShellApplication {
   name = "desktop-post-install";
   runtimeInputs = [
     pkgs.git
-    pkgs.gnupg
     pkgs.bitwarden-cli
     selfPkgs.bw-session
     selfPkgs.dotfiles-secrets

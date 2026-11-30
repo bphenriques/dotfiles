@@ -17,7 +17,10 @@ let
       "--volume=${modelsDir}/${id}:/model:ro"
       "${img.image}:${img.tag}"
       "gufo" "serve"
-    ] ++ args ++ [ "--served-model-name" id "--host" "127.0.0.1" "--port" "\${PORT}" ]);
+    ] ++ args ++ [
+      "--max-request-bytes" "33554432" # Gufo's image default; chat resends every image as base64, 8 MiB fills in a few turns
+      "--served-model-name" id "--host" "127.0.0.1" "--port" "\${PORT}"
+    ]);
     cmdStop = "${podman} stop --time 30 ${id}";
     checkEndpoint = "/v1/models";
   };
@@ -42,8 +45,9 @@ let
         "--mmproj" "/model/mmproj-Qwen3.8-27B-Uncensored-f16.gguf"
         "--speculative" "dflash2"
         "--dflash-model" "/model/Qwen3.8-27B-DFlash2-Q4_K_M.gguf"
-        "--context" "32768"
+        "--context" "65536"                # ~5K tokens per image, all resent each turn; the 20 MiB image cap binds first
         "--reasoning-effort" "low"
+        "--cache-ram-bytes" "8589934592"   # auto would take up to 32 GiB
       ];
       "qwen-image-2.1-turbo" = gufo "qwen-image-2.1-turbo" [ "image" "--model" "/model" ];
       "embeddinggemma-2" = gufo "embeddinggemma-2" [ "embedding" "--model" "/model" ];

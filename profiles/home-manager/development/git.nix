@@ -91,9 +91,9 @@ in
     };
 
     signing = {
-      key = "792C2768AD3A4930BCCFA467075389B5C3ADA858";
+      key = "~/.ssh/id_ed25519.pub";
       signByDefault = true;
-      format = "openpgp";
+      format = "ssh";
     };
 
     ignores = [

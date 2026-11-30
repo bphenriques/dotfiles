@@ -16,15 +16,20 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       inherit (exec) done reopen sync add;
       glyph = self.lib.glyphs."md-format_list_checks";
     };
-    menu.header.left = [
-      ({ key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; header.right = [ sync ]; } // lib.optionalAttrs hasAgent { input = agentInput "Add an event..." "From the menu's Calendar input: an event to add, or an answer to your question"; })
+    # Ask on top, the tasks pinned below it on the top level only, then the menu and the bar.
+    menu.layout = [ "input" { level = "t"; } "body" "bar" ];
+    menu.bar.left = [
+      ({ key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; bar.right = [ sync ]; } // lib.optionalAttrs hasAgent { input = agentInput "Add an event..." "From the menu's Calendar input: an event to add, or an answer to your question"; })
+      # The next event beside the clock, for a glance.
+      { desc = "Next"; status = "calendar"; format = "{when} {title}|{more}"; }
     ];
   };
 
   my.quick-key.entries.tasks = [
-    { key = "t"; desc = "Tasks"; status = "tasks"; list = "tasks"; input = if hasAgent then agentInput "Add a task..." "From the menu's Tasks input: a task to add, or an answer to your question" else { desc = "Add a task..."; }; header.right = [ sync ]; submenu = [
+    { key = "t"; desc = "Tasks"; list = "tasks"; limit = 3; input = if hasAgent then agentInput "Add a task..." "From the menu's Tasks input: a task to add, or an answer to your question" else { desc = "Add a task..."; }; submenu = [
       { key = "s"; desc = "Sort"; action = "sort"; }
       { key = "c"; desc = "Done"; action = "completed"; }
+      (sync // { key = "y"; })
     ]; }
   ];
 
