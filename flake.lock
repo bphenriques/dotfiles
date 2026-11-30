@@ -745,11 +745,11 @@
         "rev": "fea40291904fffe5dec21d07980815a01a4a3cc0",
         "revCount": 180,
         "type": "git",
-        "url": "ssh://gitea@git.bphenriques.com:2222/bphenriques/quero-ver"
+        "url": "ssh://git@github.com/bphenriques/quero-ver"
       },
       "original": {
         "type": "git",
-        "url": "ssh://gitea@git.bphenriques.com:2222/bphenriques/quero-ver"
+        "url": "ssh://git@github.com/bphenriques/quero-ver"
       }
     },
     "quick-key": {
