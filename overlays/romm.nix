@@ -1,9 +1,9 @@
-# Drop once nixpkgs' romm (5.4.1 still wraps rqscheduler) uses `rq cron`, runs the `scans` queue with --with-scheduler and has 5.4's Python deps.
+# Drop once nixpkgs' romm (5.4.1 still wraps rqscheduler) uses `rq cron`, runs the `scans` queue with --with-scheduler and ships croniter.
 _final: prev: {
   romm = prev.romm.overrideAttrs (finalAttrs: prevAttrs: {
     passthru = prevAttrs.passthru // {
       pythonEnv = prevAttrs.passthru.pythonEnv.override (old: {
-        extraLibs = old.extraLibs ++ (with old.python.pkgs; [ apprise croniter httpx2 ]);
+        extraLibs = old.extraLibs ++ [ old.python.pkgs.croniter ];
       });
     };
 

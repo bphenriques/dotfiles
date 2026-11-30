@@ -1,21 +1,11 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   cfg = config.selfhost;
   serviceCfg = cfg.services.papra;
   oidcCfg = cfg.auth.oidc;
-  selfhostMounts = cfg.storage.mounts.smb.shares;
   sharesCfg = config.fleet.shares;
-  dataDir = "/var/lib/papra";
-  img = pkgs.containerImages.papra;
 
   providerId = oidcCfg.provider.internalName;
-
-  papraUser = {
-    name = "papra";
-    uid = 1221;
-    group = "papra";
-    gid = 1221;
-  };
 in
 {
   selfhost = {
@@ -29,65 +19,46 @@ in
       access.model = "oidc";
       access.oidc = {
         callbackURLs = [ "${serviceCfg.publicUrl}/api/auth/oauth2/callback/${providerId}" ];
-        systemd.dependentServices = [ "podman-papra" ];
+        systemd.dependentServices = [ "papra" ];
       };
       healthcheck.path = "/";
       healthcheck.probeModule = "http_any";
       storage.mounts = [ "bphenriques" ];
-      storage.users = [ papraUser.name ];
+      storage.users = [ config.services.papra.user ];
       extraConfig.landingPage.enable = true;
     };
 
     runtimeSecrets.papra-auth-secret = {
       bytes = 48;
-      restartUnits = [ "podman-papra.service" ];
+      restartUnits = [ "papra.service" ];
     };
     runtimeTemplates."papra.env" = {
       content = ''
         AUTH_SECRET=${cfg.runtimePlaceholder.papra-auth-secret}
         AUTH_PROVIDERS_CUSTOMS=[{"providerId":"${providerId}","providerName":"${oidcCfg.provider.displayName}","type":"oidc","discoveryUrl":"${oidcCfg.provider.issuerUrl}/.well-known/openid-configuration","clientId":"${cfg.oidcPlaceholder.papra.id}","clientSecret":"${cfg.oidcPlaceholder.papra.secret}","scopes":["openid","profile","email"]}]
       '';
-      restartUnits = [ "podman-papra.service" ];
+      restartUnits = [ "papra.service" ];
     };
   };
 
-  users.groups.${papraUser.group} = { inherit (papraUser) gid; };
-  users.users.${papraUser.name} = {
-    inherit (papraUser) uid group;
-    isSystemUser = true;
-  };
-
-  systemd.tmpfiles.rules = [
-    "d ${dataDir}/db 0750 ${papraUser.name} ${papraUser.group} -"
-  ];
-
-  systemd.services.podman-papra.serviceConfig = {
-    SuccessExitStatus = [ 143 ]; # node exits 143 on SIGTERM
-    Restart = "on-failure";
-    RestartSec = "10s";
-    RestartMaxDelaySec = "5min";
-    RestartSteps = 5;
-  };
-
-  virtualisation.oci-containers.containers.papra = {
-    image = "${img.image}:${img.tag}";
-    autoStart = true;
+  services.papra = {
+    enable = true;
+    environmentFiles = [ cfg.runtimeTemplates."papra.env".path ];
 
     environment = {
       APP_BASE_URL = serviceCfg.publicUrl;
-      PORT = toString serviceCfg.port;
-      SERVER_HOSTNAME = "0.0.0.0";
+      PORT = serviceCfg.port;
+      SERVER_HOSTNAME = serviceCfg.host;
 
       # Storage
-      DATABASE_URL = "file:/data/db/db.sqlite";
       DOCUMENT_STORAGE_DRIVER = "filesystem";
-      DOCUMENT_STORAGE_FILESYSTEM_ROOT = "/data/documents";
+      DOCUMENT_STORAGE_FILESYSTEM_ROOT = "${sharesCfg.bphenriques.root}/documents/library";
       DOCUMENT_STORAGE_USE_LEGACY_STORAGE_KEY_DEFINITION_SYSTEM = "false";
       DOCUMENT_STORAGE_KEY_PATTERN = "{{document.name}}";
 
       # Folder ingestion (polling required: inotify does not work on CIFS/SMB)
       INGESTION_FOLDER_IS_ENABLED = "true";
-      INGESTION_FOLDER_ROOT_PATH = "/data/ingestion";
+      INGESTION_FOLDER_ROOT_PATH = "${sharesCfg.bphenriques.root}/documents/inbox";
       INGESTION_FOLDER_WATCHER_USE_POLLING = "true";
       INGESTION_FOLDER_WATCHER_POLLING_INTERVAL_MS = "21600000"; # 6h
       INGESTION_FOLDER_POST_PROCESSING_STRATEGY = "move";
@@ -112,20 +83,11 @@ in
       # Privacy
       POSTHOG_ENABLED = "false";
     };
-    environmentFiles = [ cfg.runtimeTemplates."papra.env".path ];
-    ports = [ "127.0.0.1:${toString serviceCfg.port}:${toString serviceCfg.port}" ];
-    volumes = [
-      "${dataDir}/db:/data/db"
-      "${sharesCfg.bphenriques.root}/documents/library:/data/documents"
-      "${sharesCfg.bphenriques.root}/documents/inbox:/data/ingestion"
-    ];
-    user = "${toString papraUser.uid}:${toString papraUser.gid}";
-    extraOptions = [
-      "--memory=1g"
-      "--pids-limit=128"
-      "--group-add=${toString selfhostMounts.bphenriques.gid}"
-      "--add-host=${cfg.services.pocket-id.publicHost}:${config.fleet.lan.hosts.compute}"
-      "--add-host=${serviceCfg.publicHost}:${config.fleet.lan.hosts.compute}"
-    ];
   };
+
+  # Both folders live on the SMB share, which sets its own owner and mode.
+  systemd.tmpfiles.settings."10-papra" = lib.mkForce { };
+
+  # Papra prefers a tesseract binary, which keeps OCR offline instead of fetching language data per start.
+  systemd.services.papra.path = [ (pkgs.tesseract.override { enableLanguages = [ "eng" "por" ]; }) ];
 }

@@ -4,7 +4,7 @@ _final: prev: let
   images = {
     cleanuparr = {
       image = "ghcr.io/cleanuparr/cleanuparr";
-      version = "2.10.12";
+      version = "2.11.3";
       homepage = "https://github.com/Cleanuparr/Cleanuparr";
     };
     kapowarr = {
@@ -18,12 +18,6 @@ _final: prev: let
       version = "1.0.42";
       tagSuffix = "-cli";
       homepage = "https://github.com/vrtmrz/obsidian-livesync";
-    };
-    papra = {
-      image = "ghcr.io/papra-hq/papra";
-      version = "26.7.1";
-      tagSuffix = "-rootless";
-      homepage = "https://github.com/papra-hq/papra";
     };
     gufo = {
       image = "ghcr.io/gufo-org/toolboxes/gufo-runtime";
