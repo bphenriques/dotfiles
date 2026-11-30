@@ -803,11 +803,11 @@
         "treefmt-nix": "treefmt-nix_4"
       },
       "locked": {
-        "lastModified": 1796053724,
-        "narHash": "sha256-PDb3DoOvJzhD48chqg3sVIAl8uoY0sus8ZUNyToRUo8=",
+        "lastModified": 1796060102,
+        "narHash": "sha256-x0258FU7nsAGot9wkzyFbBVH1zQZJuvP/zGUQ5n9g9Q=",
         "owner": "bphenriques",
         "repo": "selfhost-nix",
-        "rev": "89c841fccf2cc432f6531dbe19fccf28f0b42a79",
+        "rev": "147158136ba55e4f6e9f2a81a553cc489a2ab2bb",
         "type": "github"
       },
       "original": {
