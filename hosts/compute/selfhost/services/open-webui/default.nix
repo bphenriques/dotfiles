@@ -21,7 +21,7 @@ let
     }
     {
       # agent-jorge-vm (./../jorge.nix). Both agents advertise `hermes-agent`: the prefix tells them apart.
-      url = "http://${config.fleet.microvms.ai.agent-jorge-vm}:${toString (import ../../../../ai/microvm/guests/agent-jorge-vm/settings.nix).apiPort}/v1";
+      url = "http://${config.fleet.microvms.ai.agent-jorge-vm}:${toString (import ../../../../ai/microvm/guests).guests.agent-jorge-vm.slot.ports.api}/v1";
       key = cfg.runtimePlaceholder."jorge-api-server-key";
       model_ids = [ hermesModel ];
       prefix_id = "jorge";

@@ -181,11 +181,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795797017,
-        "narHash": "sha256-j3gPF0o4M7G7bdZtZK+VMhSEj/93eEFUrUpYPxx/mNw=",
+        "lastModified": 1796041787,
+        "narHash": "sha256-AAafxpAQGZNkd7Z4iBdP4wnoebJ9FcjPAWbHwtQS1Fg=",
         "ref": "refs/heads/main",
-        "rev": "e36f867721cc76314d2a2f7b6390f3b19c5e114f",
-        "revCount": 166,
+        "rev": "79cb5c82b87396ec8dd3cc161b7ab2a7896656c5",
+        "revCount": 167,
         "type": "git",
         "url": "ssh://git@github.com/bphenriques/dotfiles-private"
       },
@@ -732,26 +732,6 @@
         "type": "github"
       }
     },
-    "quero-ver": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796032472,
-        "narHash": "sha256-m9XT38dnrlUv7Cvf8d3gskqTHUsxAd4wIos0KWNfM+4=",
-        "ref": "refs/heads/main",
-        "rev": "fea40291904fffe5dec21d07980815a01a4a3cc0",
-        "revCount": 180,
-        "type": "git",
-        "url": "ssh://git@github.com/bphenriques/quero-ver"
-      },
-      "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/bphenriques/quero-ver"
-      }
-    },
     "quick-key": {
       "inputs": {
         "home-manager": [
@@ -791,7 +771,6 @@
         "nixpkgs": "nixpkgs",
         "nur": "nur",
         "omp": "omp",
-        "quero-ver": "quero-ver",
         "quick-key": "quick-key",
         "selfhost-nix": "selfhost-nix",
         "sops-nix": "sops-nix",

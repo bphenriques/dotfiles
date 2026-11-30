@@ -2,6 +2,9 @@
 { config, lib, self, ... }:
 let
   guests = lib.concatMapAttrs (_: guests: guests) config.fleet.microvms;
+  # An external guest has no configuration here: its slot says where its volume is mounted.
+  entries = lib.concatMapAttrs (_: table: table.guests) (import ../../../microvms.nix);
+  stateRootOf = name: entries.${name}.slot.stateRoot or self.nixosConfigurations.${name}.config.my.microvm.guest.stateRoot;
 
   guestScope = {
     rules = [{
@@ -14,7 +17,7 @@ let
 
   mkScope = name: _:
     let
-      stateRoot = self.nixosConfigurations.${name}.config.my.microvm.guest.stateRoot;
+      stateRoot = stateRootOf name;
     in
     {
       rules = [{

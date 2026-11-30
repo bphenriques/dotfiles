@@ -3,6 +3,8 @@ let
   guests = import ./guests;
 in
 {
+  imports = [ ./guests/agent-jorge-vm/credentials.nix ];
+
   my.microvm.host = {
     enable = true;
     uplink = "eth0";
@@ -12,6 +14,7 @@ in
       guests.guests
       {
         # Internet and PyPI; beyond that only inference, its repository, and ntfy.
+        agent-jorge-vm.slot.ingressFrom = [ config.fleet.lan.hosts.compute ];   # Traefik and Prometheus
         agent-jorge-vm.egress = {
           allowHostPorts = [ config.fleet.ai.endpoint.port ];
           allowLan = [

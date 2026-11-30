@@ -22,8 +22,6 @@
     agents-alfredo.url = "github:bphenriques/agents-alfredo";                       # Household assistant
     agents-alfredo.inputs.nixpkgs.follows = "nixpkgs";
     agents-alfredo.inputs.hermes-agent.follows = "hermes-agent";
-    quero-ver.url = "git+ssh://git@github.com/bphenriques/quero-ver"; # same host as dotfiles-private, reachable from every machine
-    quero-ver.inputs.nixpkgs.follows = "nixpkgs";
     quick-key.url = "github:bphenriques/quick-key/v0.27.0-beta.25";                         # Keyboard menu (Quickshell)
     quick-key.inputs.nixpkgs.follows = "nixpkgs";
     quick-key.inputs.home-manager.follows = "home-manager";
@@ -114,6 +112,8 @@
 
       # Hosts
       nixosConfigurations = let
+        # External guests (`managed = "external"`) are built by their own project; the host keeps only their slot.
+        hostManaged = nixpkgs.lib.filterAttrs (_: entry: (entry.managed or "host") == "host");
         microvmGuests = nixpkgs.lib.concatMapAttrs (host: table: nixpkgs.lib.mapAttrs (name: entry: mkMicrovmGuest {
           hostName = name;
           configPath = ./hosts/${host}/microvm/guests/${name};
@@ -122,7 +122,7 @@
             inherit (entry) ip mac vsockCid;
             inherit (table.bridge) gateway prefixLength;
           };
-        }) table.guests) (import ./hosts/microvms.nix);
+        }) (hostManaged table.guests)) (import ./hosts/microvms.nix);
       in {
         laptop = mkNixosHost {
           hostName = "laptop";

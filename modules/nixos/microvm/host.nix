@@ -1,5 +1,5 @@
 # Host-agnostic microVM host: bridge, NAT, egress seal and per-guest taps, all driven by my.microvm.host.guests.
-{ config, lib, self, inputs, ... }:
+{ config, lib, pkgs, self, inputs, ... }:
 let
   cfg = config.my.microvm.host;
   inherit (cfg) bridge;
@@ -15,6 +15,27 @@ let
   guestSshTargets = lib.concatMapStringsSep " " (g: "${g.ip}:22") (lib.attrValues cfg.guests);
 
   hostPortGuests = lib.filterAttrs (_: g: g.egress.allowHostPorts != [ ]) cfg.guests;
+  hostGuests = lib.filterAttrs (_: g: g.managed == "host") cfg.guests;
+  externalGuests = lib.filterAttrs (_: g: g.managed == "external") cfg.guests;
+
+  # Plaintext stays on tmpfs: staging dir and image under /run, rebuilt at each start of the VM.
+  # The VMM runs as `microvm` and opens the image itself, so the image is microvm's, not root's; inside it only
+  # guest root reads the files, and units get them through EnvironmentFile=.
+  credentialScript = name: g: let dir = dirOf g.credentials.image; in ''
+    set -euo pipefail
+    install -d -m 0750 -o root -g kvm ${dir}
+    staging=$(mktemp -d ${dir}/.${name}.XXXXXX)
+    new=${g.credentials.image}.new
+    trap 'rm -rf "$staging" "$new"' EXIT
+    ${lib.concatStrings (lib.mapAttrsToList (file: src: ''
+      install -o root -g root -m 0400 ${src} "$staging/${file}"
+    '') g.credentials.files)}
+    rm -f "$new"
+    install -o microvm -g kvm -m 0600 /dev/null "$new"
+    truncate -s 1M "$new"
+    mkfs.ext4 -q -F -O ^has_journal -L ${g.credentials.label} -E root_owner=0:0,root_perms=0700 -d "$staging" "$new"
+    mv -f "$new" ${g.credentials.image}
+  '';
 
   # daddr pin: without it the port also opens on the host's LAN address, which the forward drop never sees.
   inputRules =
@@ -55,6 +76,38 @@ in
           ip = lib.mkOption { type = lib.types.str; };
           mac = lib.mkOption { type = lib.types.str; };
           vsockCid = lib.mkOption { type = lib.types.int; };
+          managed = lib.mkOption {
+            type = lib.types.enum [ "host" "external" ];
+            default = "host";
+            description = ''
+              host: built from this flake and installed at each switch (microvm.vms).
+              external: built and installed by its own project; this host keeps only the slot (network, egress,
+              sandbox, autostart, credential disk) and publishes it at /etc/microvm-slots/<name>.json for that
+              project's deploy tool to check.
+            '';
+          };
+          slot = lib.mkOption {
+            type = lib.types.attrsOf lib.types.anything;
+            default = { };
+            description = "Values an external guest's image must match (tap, volume, ports…); published with the slot.";
+          };
+          credentials = {
+            image = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Read-only ext4 disk of credentials, rebuilt under /run before each VM start (microvm.credentialFiles throws for cloud-hypervisor).";
+            };
+            label = lib.mkOption {
+              type = lib.types.str;
+              default = "host-creds";
+              description = "Its ext4 label, which the guest mounts by.";
+            };
+            files = lib.mkOption {
+              type = lib.types.attrsOf lib.types.str;
+              default = { };
+              description = "File name on the disk -> host file (a sops template), copied root:root 0400.";
+            };
+          };
           serviceConfig = lib.mkOption {
             type = lib.types.attrsOf lib.types.anything;
             default = { };
@@ -147,18 +200,50 @@ in
       # Keys stay static: per-guest fan-out lives in the values, or attr-paths recurse via freeformType.
       systemd.services = lib.mapAttrs' (name: g:
         lib.nameValuePair "microvm@${name}" {
+          overrideStrategy = "asDropin";   # over upstream's microvm@ template; for host guests upstream sets it too
+          path = lib.mkIf (g.managed == "external") (lib.mkForce [ ]);   # as upstream does for host guests
           serviceConfig = lib.mkMerge [
             (lib.mapAttrs (_: lib.mkDefault) vmSandbox)
             { ReadWritePaths = [ "${config.microvm.stateDir}/${name}" ]; }
+            # Upstream sets it for host guests only; the template's `simple` would drop readiness (the runner notifies over vsock).
+            (lib.mkIf (g.managed == "external") { Type = "notify"; })
             g.serviceConfig
           ];
         }
+      ) cfg.guests
+      // lib.mapAttrs' (name: g:
+        lib.nameValuePair "microvm-credentials-${name}" (lib.mkIf (g.credentials.image != null) {
+          description = "Credential disk for MicroVM '${name}'";
+          # `wantedBy`, never `requiredBy`: Requires= would propagate this unit's restarts to the VM.
+          before = [ "microvm@${name}.service" ];
+          wantedBy = [ "microvm@${name}.service" ];
+          path = [ pkgs.coreutils pkgs.e2fsprogs ];
+          serviceConfig = { Type = "oneshot"; UMask = "0077"; };
+          script = credentialScript name g;
+        })
       ) cfg.guests
       // {
         "microvm-virtiofsd@".serviceConfig = lib.mapAttrs (_: lib.mkDefault) virtiofsdSandbox;
       };
 
-      microvm.vms = lib.mapAttrs (_: _: { flake = self; restartIfChanged = true; }) cfg.guests;   # upstream defaults it false for flake-defined VMs
+      # What an external guest's deploy tool compares with its own parameters; world-readable, no secrets.
+      environment.etc = lib.mapAttrs' (name: g:
+        lib.nameValuePair "microvm-slots/${name}.json" {
+          text = builtins.toJSON ({
+            inherit name;
+            inherit (g) ip mac vsockCid;
+            inherit (bridge) gateway prefixLength;
+            credentials = { inherit (g.credentials) image label; files = lib.attrNames g.credentials.files; };
+          } // g.slot);
+        }
+      ) externalGuests;
+
+      microvm.vms = lib.mapAttrs (_: _: { flake = self; restartIfChanged = true; }) hostGuests;   # upstream defaults it false for flake-defined VMs
+      microvm.autostart = lib.attrNames externalGuests;   # upstream adds the host guests itself
+      # Upstream makes the state directory for host guests only; the sandbox's ReadWritePaths needs it to exist.
+      systemd.tmpfiles.settings."10-microvm-external" = lib.mapAttrs' (name: _:
+        lib.nameValuePair "${config.microvm.stateDir}/${name}" { d = { user = "microvm"; group = "kvm"; mode = "0775"; }; }
+      ) externalGuests;
     })
   ];
 }
