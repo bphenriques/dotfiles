@@ -1,4 +1,4 @@
-{ config, pkgs, self, private, ... }:
+{ config, pkgs, private, ... }:
 let
   serviceCfg = config.selfhost.services.prowlarr;
   radarrCfg = config.selfhost.services.radarr;
@@ -59,8 +59,7 @@ in
       SONARR_API_KEY_FILE = config.selfhost.apps.sonarr.apiKeyFile;
       NTFY_TOKEN_FILE = serviceCfg.integrations.notify.tokenFile;
     };
-    path = [ pkgs.nushell ];
-    script = ''nu ${self.lib.builders.writeNushellScript "prowlarr-configure" ./prowlarr-configure.nu}'';
+    script = "${pkgs.writers.writeNu "prowlarr-configure" ./prowlarr-configure.nu}";
   };
 
   selfhost.runtimeSecrets = {

@@ -1,4 +1,4 @@
-{ config, pkgs, self, ... }:
+{ config, pkgs, ... }:
 let
   cfg = config.selfhost;
   serviceCfg = cfg.services.cleanuparr;
@@ -142,8 +142,7 @@ in
       CLEANUPARR_CREDENTIALS_FILE = cfg.runtimeSecrets.cleanuparr-provisioner-password.path;
       NTFY_TOKEN_FILE = serviceCfg.integrations.notify.tokenFile;
     };
-    path = [ pkgs.nushell ];
-    script = ''nu ${self.lib.builders.writeNushellScript "cleanuparr-configure" ./cleanuparr-configure.nu}'';
+    script = "${pkgs.writers.writeNu "cleanuparr-configure" ./cleanuparr-configure.nu}";
   };
 
   selfhost.runtimeSecrets = {

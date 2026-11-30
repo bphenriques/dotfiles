@@ -1,4 +1,4 @@
-{ config, pkgs, lib, self, ... }:
+{ config, pkgs, lib, ... }:
 let
   serviceCfg = config.selfhost.services.seerr;
   radarrCfg = config.selfhost.services.radarr;
@@ -88,8 +88,7 @@ in
       SONARR_API_KEY_FILE = config.selfhost.runtimeSecrets.sonarr-api-key.path;
       NTFY_TOKEN_FILE = serviceCfg.integrations.notify.tokenFile;
     };
-    path = [ pkgs.nushell ];
-    script = ''nu ${self.lib.builders.writeNushellScript "seerr-configure" ./configure.nu}'';
+    script = "${pkgs.writers.writeNu "seerr-configure" ./configure.nu}";
   };
 
   assertions = [

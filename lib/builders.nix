@@ -22,10 +22,4 @@ rec {
       '';
       meta.platforms = lib.platforms.all;
     };
-
-  writeNushellScript = name: src:
-    pkgs.runCommand "${name}-checked" { } ''
-      ${lib.getExe pkgs.nushell} --no-config-file --commands 'if not (nu-check "${src}") { exit 1 }'
-      cp ${src} $out
-    '';
 }

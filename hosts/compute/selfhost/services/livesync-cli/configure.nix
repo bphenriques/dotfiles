@@ -1,4 +1,4 @@
-{ config, pkgs, self, ... }:
+{ config, pkgs, ... }:
 let
   cfg = config.selfhost;
   img = pkgs.containerImages.livesync-cli;
@@ -39,8 +39,8 @@ in
       LIVESYNC_COUCHDB_PASSWORD_FILE = cfg.runtimeSecrets."couchdb-password-${vault.owner}".path;
       LIVESYNC_PASSPHRASE_FILE = cfg.runtimeSecrets.livesync-vault-passphrase.path;
     };
-    path = [ pkgs.nushell pkgs.coreutils ];
-    script = ''nu ${self.lib.builders.writeNushellScript "livesync-cli-configure" ./livesync-cli-configure.nu}'';
+    path = [ pkgs.coreutils ];
+    script = "${pkgs.writers.writeNu "livesync-cli-configure" ./livesync-cli-configure.nu}";
   };
 
   selfhost.runtimeSecrets = {

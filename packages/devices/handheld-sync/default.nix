@@ -1,12 +1,5 @@
-{ lib, pkgs, writeNushellScript, ... }:
-let
-  script = writeNushellScript "handheld-sync" ./script.nu;
-in
-pkgs.writeShellApplication {
-  name = "handheld-sync";
-  runtimeInputs = [ pkgs.nushell pkgs.rsync pkgs.openssh pkgs.imagemagick ]; # imagemagick: the miyoo box-art hook
-  text = ''
-    exec nu ${script} "$@"
-  '';
-  meta.platforms = lib.platforms.linux;
-}
+{ lib, pkgs, ... }:
+(pkgs.writers.writeNuBin "handheld-sync" {
+  # nushell: post-sync hooks are nu scripts; imagemagick: the miyoo box-art hook
+  makeWrapperArgs = [ "--prefix" "PATH" ":" (lib.makeBinPath [ pkgs.nushell pkgs.rsync pkgs.openssh pkgs.imagemagick ]) ];
+} ./script.nu).overrideAttrs (old: { meta = old.meta // { platforms = lib.platforms.linux; }; })

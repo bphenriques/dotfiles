@@ -1,4 +1,4 @@
-{ config, pkgs, lib, self, ... }:
+{ config, pkgs, lib, ... }:
 let
   serviceCfg = config.selfhost.services.kavita;
   oidcCfg = config.selfhost.auth.oidc;
@@ -90,7 +90,6 @@ in
       KAVITA_URL = serviceCfg.url;
       KAVITA_CONFIG_FILE = kavitaConfigFile;
     };
-    path = [ pkgs.nushell ];
-    script = ''nu ${self.lib.builders.writeNushellScript "kavita-configure" ./kavita-configure.nu}'';
+    script = "${pkgs.writers.writeNu "kavita-configure" ./kavita-configure.nu}";
   };
 }
