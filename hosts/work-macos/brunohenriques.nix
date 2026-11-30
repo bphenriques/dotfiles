@@ -31,6 +31,7 @@ in
     # Infrastructure / Gitops
     pkgs.kubectl
     pkgs.kubectx
+    pkgs.awscli2           # Not programs.awscli: with preferXdgDirectories it moves config away from ~/.aws
 
     # Other
     pkgs.acli              # acli jira auth login --web
@@ -52,7 +53,6 @@ in
   }];
 
   # Other
-  programs.awscli.enable = true;
   programs.pyenv.enable = true;
   programs.ssh.includes = [ "$HOME/.ssh/iterable-config.local" ];
   programs.ssh.settings.laptop = {

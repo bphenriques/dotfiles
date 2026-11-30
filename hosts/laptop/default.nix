@@ -18,7 +18,7 @@ in
   ];
 
   boot = {
-    kernelPackages = pkgs.linuxPackages_7_2;
+    kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
     loader = {
       timeout = 0;  # The menu can be shown by pressing and holding a key before systemd-boot is launched.
       systemd-boot = {

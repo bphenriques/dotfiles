@@ -1,4 +1,4 @@
-{ pkgs, config, inputs, ... }:
+{ pkgs, inputs, ... }:
 {
   imports = [
     ../standalone.nix
@@ -26,6 +26,6 @@
 
     pkgs.libnotify  # Notifications
     # `top` but for GPUs. Very very useful to see which GPU is being used
-    (pkgs.nvtopPackages.amd.override { nvidia = builtins.elem "nvidia" config.services.xserver.videoDrivers; })
+    pkgs.nvtop
   ];
 }

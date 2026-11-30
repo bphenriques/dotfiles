@@ -46,10 +46,10 @@
     nur.url = "github:nix-community/nur";                               # Collection of packages. Use it for Firefox extensions
     microvm.url = "github:microvm-nix/microvm.nix";                     # Lightweight, isolated guests
     microvm.inputs.nixpkgs.follows = "nixpkgs";
-    hermes-agent.url = "github:NousResearch/hermes-agent/v0.22.7";   # Local-LLM assistant
-    hermes-agent.inputs.nixpkgs.follows = "nixpkgs";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.5";   # Local-LLM assistant
+    # Own nixpkgs until hermes stops patching patchelf: the patch targets 0.19.2 and nixpkgs is back on 0.15.2.
     hermes-agent.inputs.home-manager.follows = "home-manager";
-    omp.url = "github:can1357/oh-my-pi/v18.16.0";                        # Terminal coding agent. No binary cache, so keep upstream's tested nixpkgs.
+    omp.url = "github:can1357/oh-my-pi/v19.4.0";                        # Terminal coding agent. No binary cache, so keep upstream's tested nixpkgs.
 
     ## Data
     nerd-fonts-glyphs.url = "file+https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v3.5.0/glyphnames.json"; # Glyph names, the release nixpkgs ships
