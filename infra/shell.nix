@@ -15,7 +15,7 @@ in
 pkgs.mkShellNoCC {
   name = "infra";
   meta.description = "Manage the fleet's Cloudflare infrastructure (OpenTofu)";
-  packages = [ tofuWrapper pkgs.sops pkgs.curl pkgs.jq ];
+  packages = [ tofuWrapper pkgs.sops ];
 
   shellHook = ''
     cd "$(git rev-parse --show-toplevel)/infra" || true

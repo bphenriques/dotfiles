@@ -26,6 +26,8 @@ let
   };
 
   settings = {
+    # No recording of requests and replies: any client that can reach the server could read another's prompts.
+    captureBuffer = 0;
     healthCheckTimeout = 600; # Flash-Next reads ~110 GB when the page cache is cold
     models = {
       "qwen3.8-flash-next" = gufo "qwen3.8-flash-next" [

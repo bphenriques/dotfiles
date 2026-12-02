@@ -25,7 +25,6 @@
   };
 
   services = {
-    fstrim.enable = true;
     smartd = {
       enable = true;
       # The 15th at 07:00 avoids the monthly scrub and nightly backup on the same spindles.

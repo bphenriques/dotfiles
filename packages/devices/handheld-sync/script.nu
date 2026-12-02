@@ -23,22 +23,22 @@ def read-config [dir: string]: nothing -> record {
   if not ($file | path exists) { error make --unspanned { msg: $"no such file: ($file)" } }
   let cfg = open $file
 
-  let roms = $cfg | get -o roms
+  let roms = $cfg.roms?
   let roms_paths = if ($roms | is-empty) { [] } else {
-    let root = $roms | get -o root | default ""
-    let source = $roms | get -o source | default ""
+    let root = $roms.root? | default ""
+    let source = $roms.source? | default ""
     if ($root | is-empty) or ($source | is-empty) {
       error make --unspanned { msg: $"($file): roms needs both source and root" }
     }
     # Mirrored, unlike everything else: a per-system ROM directory is ours alone, so what the library
     # dropped should leave the card too.
-    $roms | get -o directories | default {} | items {|system, dir|
+    $roms.directories? | default {} | items {|system, dir|
       { source: ([$source $system] | path join), dest: ([$root $dir] | path join), mirror: true }
     }
   }
 
-  let extra = $cfg | get -o sync | default [] | each {|p|
-    if (($p | get -o source | default "") | is-empty) or (($p | get -o dest | default "") | is-empty) {
+  let extra = $cfg.sync? | default [] | each {|p|
+    if ($p.source? | is-empty) or ($p.dest? | is-empty) {
       error make --unspanned { msg: $"($file): every sync entry needs both source and dest" }
     }
     { source: $p.source, dest: $p.dest, mirror: false }
@@ -54,8 +54,8 @@ def read-config [dir: string]: nothing -> record {
 
   {
     file: $file
-    cardRoot: ($cfg | get -o cardRoot | default "")
-    ssh: ($cfg | get -o ssh | default { })
+    cardRoot: ($cfg.cardRoot? | default "")
+    ssh: ($cfg.ssh? | default {})
     paths: $paths
     hooks: (glob ([$dir "post-sync" "*.nu"] | path join) | sort)
   }
@@ -81,8 +81,8 @@ def main [
   if ($root | is-empty) {
     error make --unspanned { msg: $"($cfg.file): reaching this device over ssh needs cardRoot" }
   }
-  let user = $cfg.ssh | get -o user | default "root"
-  let remote_rsync = $cfg.ssh | get -o rsync | default ""
+  let user = $cfg.ssh.user? | default "root"
+  let remote_rsync = $cfg.ssh.rsync? | default ""
 
   for p in $cfg.paths {
     let source = ($p.source | str trim --right --char "/") + "/"  # trailing slash: contents, not the dir

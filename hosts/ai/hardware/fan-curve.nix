@@ -2,7 +2,7 @@
 let
   fanIdleDuty = pkgs.writeShellApplication {
     name = "fan-idle-duty";
-    runtimeInputs = [ pkgs.coreutils pkgs.gawk ];
+    runtimeInputs = [ pkgs.coreutils ];
     runtimeEnv.IDLE_DUTY = "10";
     text = builtins.readFile ./fan-curve.sh;
   };

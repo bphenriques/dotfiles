@@ -38,7 +38,6 @@
   };
 
   services = {
-    fstrim.enable = true;
     # Single consumer NVMe holding the OS and every model: short test weekly, long monthly.
     smartd = {
       enable = true;

@@ -1,4 +1,3 @@
-# Services: Miniflux, Immich, RomM
 { pkgs, config, ... }:
 {
   services.postgresql = {

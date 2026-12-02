@@ -3,7 +3,6 @@ let
   serviceCfg = config.selfhost.services.prowlarr;
   radarrCfg = config.selfhost.services.radarr;
   sonarrCfg = config.selfhost.services.sonarr;
-  ntfyCfg = config.selfhost.services.ntfy;
 
   settings = {
     # Indexer fields: name, definitionName (GET /api/v1/indexer/schema), optional fields (not needed for public ones).
@@ -25,7 +24,7 @@ let
       }
     ];
     notification = {
-      serverUrl = ntfyCfg.url;
+      serverUrl = config.selfhost.notify.url;
       inherit (serviceCfg.integrations.notify) topic;
       tags = "mag";
     };
@@ -36,7 +35,8 @@ in
 {
   systemd.services.prowlarr-configure = {
     description = "Prowlarr setup";
-    wantedBy = [ "prowlarr.service" ];
+    # A switch only restarts running units, so a stopped reconcile would never pick up its fix.
+    wantedBy = [ "multi-user.target" ];
     after = [ "prowlarr.service" "radarr-configure.service" "sonarr-configure.service" config.selfhost.notify.provisioningUnit ];
     requires = [ "prowlarr.service" ];
     wants = [ "radarr-configure.service" "sonarr-configure.service" config.selfhost.notify.provisioningUnit ];

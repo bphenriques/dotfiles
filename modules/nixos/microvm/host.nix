@@ -251,6 +251,11 @@ in
       systemd.tmpfiles.settings."10-microvm-external" = lib.mapAttrs' (name: _:
         lib.nameValuePair "${config.microvm.stateDir}/${name}" { d = { user = "microvm"; group = "kvm"; mode = "0775"; }; }
       ) externalGuests;
+      # A guest's volume holds its private keys and data: only the hypervisor's user may read it (upstream leaves
+      # it 0644). `z` adjusts existing files at boot and on every switch.
+      systemd.tmpfiles.settings."10-microvm-volumes"."${config.microvm.stateDir}/*/*.img".z = {
+        user = "microvm"; group = "kvm"; mode = "0600";
+      };
     })
   ];
 }

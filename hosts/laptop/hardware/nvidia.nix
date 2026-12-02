@@ -6,9 +6,7 @@ _:
     enable32Bit = true; # Required for 32-bit Vulkan/OpenGL (Proton, Wine, umu-launcher, Heroic)
   };
   hardware.nvidia = {
-    modesetting.enable = true;
     dynamicBoost.enable = true;
-    nvidiaSettings = true;
     powerManagement.enable = true;
     open = false;
     prime = {

@@ -13,19 +13,9 @@ let
 
   placed = order: items: lib.concatMap (name: items.${name} or [ ]) order;
   unplaced = order: items: lib.filter (name: !(lib.elem name order)) (lib.attrNames items);
-  named = description: lib.mkOption {
-    type = lib.types.attrsOf (lib.types.listOf lib.types.anything);
-    default = { };
-    inherit description;
-  };
 in
 {
   imports = [ inputs.quick-key.homeModules.default ];
-
-  options.my.quick-key = {
-    entries = named "quick-key's top-level entries by name, each module its own; menuOrder in quick-key.nix places them";
-    bar = named "Items of quick-key's bar (its right) by name, each module its own; barOrder in quick-key.nix places them";
-  };
 
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     stylix.targets.quick-key.enable = true;
@@ -70,7 +60,7 @@ in
       keepAwake = [ { key = "i"; desc = "Keep awake"; action = "keepAwake"; shortcut = keepAwakeKey; } ];
       keyboardLayout = [ { key = "k"; desc = "Keyboard layout"; status = "keyboardLayout"; action = "keyboardLayout"; shortcut = layoutKey; } ];
       battery = [ "battery" ];
-      tray = [ { desc = "Tray"; list = "tray"; limit = 5; hide = [ "blueman" ]; } ];   # Bluetooth is its own bar entry
+      tray = [ { desc = "Tray"; list = "tray"; limit = 5; } ];
     };
 
     my.programs.niri.bindings = {

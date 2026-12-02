@@ -5,7 +5,6 @@
   ];
 
   # Disk
-  services.fstrim.enable = true;  # Weekly TRIM for NVMe longevity
   services.smartd = {
     enable = true;
     defaults.autodetected = "-a -s (S/../../7/02|L/../01/./03)";  # Short test Sun 02:00, long test 1st of month 03:00

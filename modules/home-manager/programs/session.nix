@@ -1,13 +1,10 @@
 { lib, pkgs, config, self, osConfig, ... }:
 let
-  inherit (builtins) listToAttrs;
-  inherit (lib) nameValuePair attrNames imap0;
+  inherit (lib) attrNames imap0;
 
   cfg = config.my.programs.session;
 
   mkAppOpt = default: lib.mkOption { type = lib.types.str; inherit default; };
-
-  mkIcon = self.lib.builders.mkNerdFontIcon { textColor = config.lib.stylix.colors.withHashtag.base07; };
 
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   windows = osConfig.boot.loader.systemd-boot.windows;
@@ -50,20 +47,5 @@ in
 
   config = lib.mkIf cfg.enable {
     assertions = [ (lib.hm.assertions.assertPlatform "my.programs.session" pkgs lib.platforms.linux) ];
-    home.packages = [
-      (pkgs.makeDesktopItem {
-        name = "session-menu";
-        desktopName = "Session";
-        icon = mkIcon "session" self.lib.glyphs."md-account";
-        exec = cfg.exec.menu;
-        actions = let
-          toAction = b: nameValuePair b.id {
-            name = b.label;
-            icon = mkIcon b.id b.symbol;
-            inherit (b) exec;
-          };
-        in listToAttrs (lib.map toAction sessionActions);
-      })
-    ];
   };
 }

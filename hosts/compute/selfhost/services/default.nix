@@ -8,7 +8,7 @@ in
     ./radarr.nix
     ./sonarr.nix
     ./bazarr.nix
-    ./cleanuparr
+    ./cleanuparr.nix
     ./immich.nix
     ./jellyfin.nix
     ./kapowarr.nix

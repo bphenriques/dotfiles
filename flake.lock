@@ -735,16 +735,16 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1795906302,
-        "narHash": "sha256-5LY1wJb36uNSbeKigMyihQuzRvmLRk6SR41Rgn52HF8=",
+        "lastModified": 1796225562,
+        "narHash": "sha256-CtN8i/kziTElXQzgPO6MTdlPC8nZ4gDSy+e5bJ0GNac=",
         "owner": "bphenriques",
         "repo": "quick-key",
-        "rev": "6e6a55e6d36523b5335874b6fd28244779836106",
+        "rev": "0b66dd8d5d41d8c26b47f73a3d2d8230304a6545",
         "type": "github"
       },
       "original": {
         "owner": "bphenriques",
-        "ref": "v0.27.0-beta.25",
+        "ref": "v0.27.0",
         "repo": "quick-key",
         "type": "github"
       }
@@ -803,11 +803,11 @@
         "treefmt-nix": "treefmt-nix_4"
       },
       "locked": {
-        "lastModified": 1796060102,
-        "narHash": "sha256-x0258FU7nsAGot9wkzyFbBVH1zQZJuvP/zGUQ5n9g9Q=",
+        "lastModified": 1796221293,
+        "narHash": "sha256-MiIyzudYuceKMKy5DAHroVDFrJIKlRR8VOr7ktnUx04=",
         "owner": "bphenriques",
         "repo": "selfhost-nix",
-        "rev": "147158136ba55e4f6e9f2a81a553cc489a2ab2bb",
+        "rev": "700b4ef44ea4032349d69a715b82608e0dc6af41",
         "type": "github"
       },
       "original": {

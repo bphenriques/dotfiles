@@ -16,7 +16,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   };
 
   # https://www.mankier.com/5/tmpfiles.d
-  systemd.user.tmpfiles.rules = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+  systemd.user.tmpfiles.rules = [
     "d ${config.xdg.userDirs.desktop}     - - - -"
     "d ${config.xdg.userDirs.pictures}    - - - -"
     "d ${config.xdg.userDirs.music}       - - - -"

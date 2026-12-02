@@ -67,7 +67,8 @@ in
 {
   systemd.services.kavita-configure = {
     description = "Kavita setup";
-    wantedBy = [ "kavita.service" ];
+    # A switch only restarts running units, so a stopped reconcile would never pick up its fix.
+    wantedBy = [ "multi-user.target" ];
     after = [ "kavita.service" ];
     requires = [ "kavita.service" ];
     partOf = [ "kavita.service" ];

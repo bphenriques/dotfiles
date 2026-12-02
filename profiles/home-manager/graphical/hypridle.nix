@@ -1,7 +1,7 @@
 { pkgs, lib, config, self, ... }:
 let
   niri = lib.getExe pkgs.niri;
-  lock = ''${lib.getExe' pkgs.procps "pidof"} hyprlock || ${lib.getExe pkgs.hyprlock}'';
+  lock = config.my.programs.session.exec.lock;
   mkIcon = self.lib.builders.mkNerdFontIcon { textColor = config.lib.stylix.colors.withHashtag.base07; };
   # The warning, with Keep awake as its one action: a click or Mod+N then RET keeps the screen on, as does quick-key's keep awake key (keepAwakeKey in quick-key.nix).
   idleWarning = pkgs.writeShellScript "idle-warning" ''
@@ -25,7 +25,6 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         { timeout = 60 * 19;   on-timeout = "${idleWarning}"; }
         { timeout = 60 * 20;  on-timeout = "${niri} msg action power-off-monitors"; on-resume = "${niri} msg action power-on-monitors"; }
         { timeout = 60 * 25;  on-timeout = lock; }
-        #{ timeout = 60 * 45;  on-timeout = "${lib.getExe' pkgs.systemd "systemctl"} suspend"; }
       ];
     };
   };

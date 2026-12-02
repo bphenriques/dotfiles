@@ -16,19 +16,21 @@ def main [] {
 
   print "Applying connection and encryption settings..."
   open $settings_file
-  | upsert couchDB_URI $env.LIVESYNC_COUCHDB_URI
-  | upsert couchDB_USER $env.LIVESYNC_COUCHDB_USER
-  | upsert couchDB_PASSWORD (open --raw $env.LIVESYNC_COUCHDB_PASSWORD_FILE | str trim)
-  | upsert couchDB_DBNAME $env.LIVESYNC_COUCHDB_DATABASE
-  | upsert encrypt true
-  | upsert passphrase (open --raw $env.LIVESYNC_PASSPHRASE_FILE | str trim)
-  | upsert usePathObfuscation true
-  # The baseline ships every trigger off, so without these two the daemon never reaches CouchDB.
-  | upsert liveSync true
-  | upsert syncOnStart true
-  # Setup URIs give devices 60; a mismatch has both sides storing their own chunks of one file.
-  | upsert customChunkSize 60
-  | upsert isConfigured true
+  | merge {
+    couchDB_URI: $env.LIVESYNC_COUCHDB_URI
+    couchDB_USER: $env.LIVESYNC_COUCHDB_USER
+    couchDB_PASSWORD: (open --raw $env.LIVESYNC_COUCHDB_PASSWORD_FILE | str trim)
+    couchDB_DBNAME: $env.LIVESYNC_COUCHDB_DATABASE
+    encrypt: true
+    passphrase: (open --raw $env.LIVESYNC_PASSPHRASE_FILE | str trim)
+    usePathObfuscation: true
+    # The baseline ships every trigger off, so without these two the daemon never reaches CouchDB.
+    liveSync: true
+    syncOnStart: true
+    # Setup URIs give devices 60; a mismatch has both sides storing their own chunks of one file.
+    customChunkSize: 60
+    isConfigured: true
+  }
   | to json
   | save --force $settings_file
 

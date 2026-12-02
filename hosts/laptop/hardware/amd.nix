@@ -5,7 +5,6 @@ _:
     "amdgpu.sg_display=0" # Fixes flickering or stays white (https://wiki.archlinux.org/title/AMDGPU)
   ];
 
-  # Integrated GPU: AMD
   hardware.amdgpu = {
     initrd.enable = true;
     opencl.enable = true;

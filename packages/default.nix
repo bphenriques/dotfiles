@@ -21,7 +21,6 @@ let
   linux = forLinuxSystems (system:
     let
       pkgs = nixpkgs.legacyPackages.${system};
-      b = builders.${system};
     in rec {
       awww-util = pkgs.callPackage ./desktop/awww-util { };
       screen-recorder = pkgs.callPackage ./desktop/screen-recorder { };

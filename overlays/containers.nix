@@ -2,11 +2,6 @@
 _final: prev: let
   inherit (prev) lib;
   images = {
-    cleanuparr = {
-      image = "ghcr.io/cleanuparr/cleanuparr";
-      version = "2.11.3";
-      homepage = "https://github.com/Cleanuparr/Cleanuparr";
-    };
     kapowarr = {
       image = "docker.io/mrcas/kapowarr";
       version = "1.3.2";

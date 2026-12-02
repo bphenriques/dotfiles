@@ -24,7 +24,6 @@ let
     "application/vnd.microsoft.portable-executable"
   ];
 
-  setDefault = types: target: lib.foldl' (acc: type: acc // { "${type}" = target; }) { } types;
 in lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   home.packages = [
     pkgs.umu-launcher
@@ -32,5 +31,5 @@ in lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     umu-run0-desktop-item
   ];
 
-  xdg.mimeApps.defaultApplications = setDefault mimeTypes "umu-launcher0.desktop";
+  xdg.mimeApps.defaultApplications = lib.genAttrs mimeTypes (_: "umu-launcher0.desktop");
 }

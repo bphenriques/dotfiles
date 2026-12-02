@@ -1,6 +1,7 @@
 { lib, pkgs, self }:
 let
   configOf = name: self.nixosConfigurations.${name}.config;
+  inherit ((configOf "compute").fleet) microvms;
   inherit ((configOf "compute").fleet.lan) hosts;
 
   # Each probe asserts `from` reaching `to`:`port` is `expect`; `control` must reach it first, so "blocked" means `from` was filtered.
@@ -52,7 +53,7 @@ pkgs.writeShellApplication {
   name = "fleet-probe";
   runtimeInputs = [ pkgs.openssh ];
   runtimeEnv.PROBES = lib.concatMapStringsSep "\n" toLine (
-    hostProbes ++ lib.concatMap guestProbes (lib.attrNames (import ../../hosts/microvms.nix))
+    hostProbes ++ lib.concatMap guestProbes (lib.attrNames microvms)
   );
   text = lib.fileContents ./script.sh;
   meta.description = "Check from elsewhere on the LAN that each host's firewall and guest's seal hold on the live kernel";

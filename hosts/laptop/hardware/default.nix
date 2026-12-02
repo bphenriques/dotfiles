@@ -7,20 +7,12 @@
     ./peripherals.nix
   ];
 
-  # Misc
   services.fwupd.enable = true; # Updates firmwares: `fwupdmgr`.
 
-  # Storage
-  services.fstrim.enable = true;
-
-  # Wifi
   networking.networkmanager.wifi.powersave = false; # Disable power saving to prevent frequent Wifi drops
 
-  # Bluetooth
   hardware.bluetooth.enable = true;
-  services.blueman.enable = true;
 
-  # Battery
   services.upower = {
     enable = true;
     percentageLow = 30;

@@ -1,10 +1,10 @@
-# ai alert rules, per sensor since parts differ (NVMe crit 89.85C, CPU Tjmax 100C; measured peak 60C/48C). Scrapes in fleet.nix, disks in smartctl.nix.
+# ai's AMD CPU and GPU report no rated limits, so ComponentTooHot cannot cover them (CPU Tjmax 100C; measured peak 60C/48C).
 _:
 let
   # hwmon names chips by PCI path, so match node_hwmon_sensor_label on (chip, sensor).
   tempOf = label: ''
-    node_hwmon_temp_celsius{instance="ai"}
-      * on(chip, sensor) group_left() node_hwmon_sensor_label{instance="ai", label="${label}"}
+    node_hwmon_temp_celsius{instance="ai",job="node"}
+      * on(chip, sensor) group_left() node_hwmon_sensor_label{instance="ai",job="node",label="${label}"}
   '';
 in
 {
@@ -25,13 +25,6 @@ in
           "for" = "10m";
           labels.severity = "warning";
           annotations.summary = ''ai GPU at {{ $value | printf "%.0f" }}C'';
-        }
-        {
-          alert = "AIDiskOverheating";
-          expr = "${tempOf "Composite"} > 75";
-          "for" = "10m";
-          labels.severity = "warning";
-          annotations.summary = ''ai NVMe at {{ $value | printf "%.0f" }}C, drive throttles at 86C'';
         }
       ];
     }];

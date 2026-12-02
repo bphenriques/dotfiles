@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Retakes this folder's screenshots on the live niri desktop: quick-key as a second instance with made-up events and a
 # canned assistant (quick-key's docs-shots), over a terminal showing fastfetch, on an empty workspace.
 # Usage: bash take.sh <quick-key checkout>

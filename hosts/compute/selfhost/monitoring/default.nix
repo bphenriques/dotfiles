@@ -48,12 +48,20 @@ _:
           labels.severity = "critical";
           annotations.summary = "Disk > 80%";
         }
+        # Fleet-wide, against each sensor's own rated limits; hardware that reports none has its own rules (ai.nix, smartctl.nix).
         {
-          alert = "HighTemperature";
-          expr = ''max by(instance) (node_hwmon_temp_celsius{instance="compute"}) > 80'';
-          "for" = "30s";
+          alert = "ComponentTooHot";
+          expr = ''node_hwmon_temp_celsius{job="node"} > on(instance, chip, sensor) node_hwmon_temp_max_celsius{job="node"}'';
+          "for" = "5m";
+          labels.severity = "warning";
+          annotations.summary = "{{ $labels.instance }}: {{ $labels.chip }} {{ $labels.sensor }} at {{ $value }}C, above its rated maximum";
+        }
+        {
+          alert = "OvertemperatureAlarm";
+          expr = ''node_hwmon_temp_crit_alarm_celsius{job="node"} == 1 or node_hwmon_temp_alarm{job="node"} == 1'';
+          "for" = "0m";
           labels.severity = "critical";
-          annotations.summary = "Temp > 80°C";
+          annotations.summary = "{{ $labels.instance }}: {{ $labels.chip }} {{ $labels.sensor }} raised its overtemperature alarm";
         }
         {
           # Fleet-wide catch-all for failed units, measured quiet over 7d on every host before adding.

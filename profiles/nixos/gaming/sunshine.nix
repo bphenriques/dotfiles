@@ -1,4 +1,4 @@
-{ pkgs, lib, config, ... }:
+{ pkgs, lib, ... }:
 let
   # Steam's bwrap rejects the inherited cap_sys_admin, so setpriv clears ambient and inheritable caps.
   steamBigPicture = pkgs.writeShellScript "sunshine-steam-big-picture" ''
@@ -36,10 +36,4 @@ in
       ];
     };
   };
-
-  # TODO: still required? The user service needs group access to /dev/uinput and /dev/uhid.
-  services.udev.extraRules = lib.optionalString config.services.sunshine.enable ''
-    KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="input", OPTIONS+="static_node=uinput"
-    KERNEL=="uhid", SUBSYSTEM=="misc", MODE="0660", GROUP="input", OPTIONS+="static_node=uhid"
-  '';
 }

@@ -11,7 +11,8 @@ in
 {
   systemd.services.livesync-cli-configure = {
     description = "LiveSync CLI setup";
-    wantedBy = [ "podman-livesync-cli.service" ];
+    # A switch only restarts running units, so a stopped reconcile would never pick up its fix.
+    wantedBy = [ "multi-user.target" ];
     before = [ "podman-livesync-cli.service" ];
     restartTriggers = [ ./livesync-cli-configure.nu ];
     startLimitIntervalSec = 300;

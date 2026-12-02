@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Rebuild the site only when the library changed, then swap it in: darkhttpd resolves every request against the site
 # path, so repointing the `site` symlink switches builds atomically, without a restart or an empty moment.
 library="$1"

@@ -7,9 +7,14 @@ bases=(17 49)
 expect=(25 45)
 
 duty=${1:-$IDLE_DUTY}
+if ! [[ $duty =~ ^[0-9]+$ ]] || ((10#$duty > 100)); then
+  echo "duty must be a percentage from 0 to 100, got '$duty'" >&2
+  exit 2
+fi
+duty=$((10#$duty))
 
 peek() { od -An -v -t u1 -j "$1" -N1 "$ec" | tr -d ' '; }
-poke() { awk -v duty="$2" 'BEGIN { printf "%c", duty }' | dd of="$ec" bs=1 seek="$1" count=1 conv=notrunc status=none; }
+poke() { printf '%b' "\\x$(printf %02x "$2")" | dd of="$ec" bs=1 seek="$1" count=1 conv=notrunc status=none; }
 
 # An EC firmware bump could reshuffle the tables, so vet every record before writing any of them.
 for base in "${bases[@]}"; do

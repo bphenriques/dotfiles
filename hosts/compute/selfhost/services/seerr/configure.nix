@@ -10,14 +10,14 @@ let
   initConfig = {
     applicationUrl = serviceCfg.publicUrl;
     jellyfin = {
-      hostname = "127.0.0.1";
+      hostname = jellyfinCfg.host;
       inherit (jellyfinCfg) port;
       urlBase = "";
       useSsl = false;
     };
     radarr = {
       name = "Radarr";
-      hostname = "127.0.0.1";
+      hostname = radarrCfg.host;
       inherit (radarrCfg) port;
       useSsl = false;
       baseUrl = "";
@@ -30,7 +30,7 @@ let
     };
     sonarr = {
       name = "Sonarr";
-      hostname = "127.0.0.1";
+      hostname = sonarrCfg.host;
       inherit (sonarrCfg) port;
       useSsl = false;
       baseUrl = "";
@@ -45,7 +45,7 @@ let
       inherit (user.services.seerr.permissions) autoApprove advancedRequests viewRecentlyAdded;
     }) seerrUsers;
     notification = {
-      serverUrl = config.selfhost.services.ntfy.url;
+      serverUrl = config.selfhost.notify.url;
       inherit (serviceCfg.integrations.notify) topic;
       # Seerr's Notification enum: APPROVED 4 + AVAILABLE 8 + FAILED 16; pending/auto-approved are noise.
       types = 4 + 8 + 16;
@@ -63,7 +63,8 @@ in
 
   systemd.services.seerr-configure = {
     description = "Seerr setup";
-    wantedBy = [ "seerr.service" ];
+    # A switch only restarts running units, so a stopped reconcile would never pick up its fix.
+    wantedBy = [ "multi-user.target" ];
     after = [ "seerr.service" "jellyfin-configure.service" "radarr.service" "sonarr.service" config.selfhost.notify.provisioningUnit ];
     requires = [ "seerr.service" ];
     wants = [ "jellyfin.service" "radarr.service" "sonarr.service" config.selfhost.notify.provisioningUnit ];

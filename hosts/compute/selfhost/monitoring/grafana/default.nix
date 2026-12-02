@@ -65,8 +65,7 @@ in
         root_url = serviceCfg.publicUrl;
       };
       analytics.reporting_enabled = false;
-      "unified_alerting".enabled = false;
-      alerting.enabled = false; # Already using Alert Manager
+      "unified_alerting".enabled = false; # Alertmanager handles alerting
       dashboards.default_home_dashboard_path = "${computeDashboard}";
       security.secret_key = "$__file{${config.selfhost.runtimeSecrets.grafana-secret-key.path}}";
       users.allow_sign_up = false;
