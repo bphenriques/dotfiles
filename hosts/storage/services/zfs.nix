@@ -18,7 +18,7 @@ in
     trim.enable = true;
   };
 
-  systemd.services.zfs-mount.enable = false; # Disko declares every dataset mountpoint, this would rase and fail.
+  systemd.services.zfs-mount.enable = false; # Disko declares every dataset mountpoint, this would race and fail.
 
   systemd.tmpfiles.rules = [ "z ${poolKey} 0400 root root -" ]; # Ensure poolKey permissions do not diverge
 }

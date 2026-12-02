@@ -20,6 +20,8 @@ _:
       listenAddress = "127.0.0.1";
       port = 9101;
       enabledCollectors = [ "hwmon" "rapl" "systemd" "thermal_zone" ];
+      # Local disks only: a stat on an SMB share hangs while the NAS is down and times out the whole scrape.
+      extraFlags = [ "--collector.filesystem.fs-types-include=^(ext4|vfat)$" ];
     };
 
     rules = [{
@@ -52,13 +54,6 @@ _:
           "for" = "30s";
           labels.severity = "critical";
           annotations.summary = "Temp > 80°C";
-        }
-        {
-          alert = "NASStorageFull";
-          expr = ''(1 - node_filesystem_avail_bytes{fstype="cifs"} / node_filesystem_size_bytes{fstype="cifs"}) * 100 > 85'';
-          "for" = "5m";
-          labels.severity = "warning";
-          annotations.summary = "{{ $labels.mountpoint }} > 85%";
         }
         {
           # Fleet-wide catch-all for failed units, measured quiet over 7d on every host before adding.

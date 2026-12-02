@@ -36,18 +36,12 @@ init_host() {
     fatal "Bitwarden item '$item_name' already exists. Delete it first or use a different host name."
   fi
 
-  # Generate SOPS age key
-  # Not `local`: the EXIT trap fires after this function returns, when a local would be out of scope,
-  # and `set -u` would then abort the trap and leave the generated age key in /tmp.
-  tmpdir="$(mktemp -d)"
-  trap 'rm -rf "$tmpdir"' EXIT
-
-  # Build fields array. Optionally add LUKS key
-  age-keygen -o "$tmpdir/age.key" 2>/dev/null
-  local fields
+  # Kept in memory, never written to disk.
+  local age_key fields
+  age_key="$(age-keygen 2>/dev/null)"
   # Bitwarden field types: 0=text, 1=hidden, 2=secure note (secureNote.type: 0=generic)
   # --arg briefly exposes these values in jq's argv (ps); acceptable for this single-user, rarely-run tool.
-  fields=$(jq -n --arg sops "$(cat "$tmpdir/age.key")" '[{name: "sops-private", value: $sops, type: 1}]')
+  fields=$(jq -n --arg sops "$age_key" '[{name: "sops-private", value: $sops, type: 1}]')
 
   local luks_password=""
   if [ "$with_luks" = "--luks" ]; then
@@ -64,7 +58,7 @@ init_host() {
   echo "$item_json" | bw encode | bw create item >/dev/null
   bw sync >/dev/null
 
-  echo "SOPS public key: $(age-keygen -y "$tmpdir/age.key")"
+  echo "SOPS public key: $(age-keygen -y <<<"$age_key")"
   if [ -n "$luks_password" ]; then
     echo "LUKS password: Check field 'luks-interactive-password' in Bitwarden"
   fi
@@ -99,14 +93,15 @@ Commands:
 Secret Types:
   sops-secret       Age private key for sops-nix (per-host)
   luks-key          LUKS disk encryption password (per-host)
+  ssh-private-key   SSH deploy key for private flake inputs (per-host)
 
 Examples:
   dotfiles-secrets me@example.com init-host laptop
-  dotfiles-secrets me@example.com init-host homelab/compute --luks
+  dotfiles-secrets me@example.com init-host compute --luks
   dotfiles-secrets me@example.com fetch sops-secret laptop
 
 Bitwarden Structure:
-  Host "homelab/compute" creates item "system-nixos-homelab-compute" with fields:
+  Host <host> creates item "system-nixos-<host>" with fields:
     - sops-private: Age private key
     - luks-interactive-password: LUKS password (if --luks)
 EOF
@@ -119,6 +114,7 @@ unlock_bitwarden() {
   export BW_SESSION
 }
 
+[ $# -ge 2 ] || usage
 unlock_bitwarden "$1"
 shift
 case "${1:-}" in

@@ -71,7 +71,7 @@ import_age_private_key() {
   success "Sops - Added to ${SOPS_AGE_KEY_FILE}"
 }
 
-if [ "$1" = "--help" ] || [ $# -lt 2 ]; then
+if [ $# -lt 2 ] || [ "$1" = "--help" ]; then
   usage
 fi
 

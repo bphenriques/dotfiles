@@ -5,9 +5,8 @@ FLAKE_URL="${FLAKE_URL:-github:bphenriques/dotfiles/${BRANCH_NAME:-main}}"
 DOTFILES_LOCATION="${DOTFILES_LOCATION:-$HOME/.dotfiles}"
 SOPS_AGE_SYSTEM_FILE="/var/lib/sops-nix/system-keys.txt"
 
-# Secrets staged in /tmp during an install. Named here so the cleanup traps and the writers agree.
+# Where disko reads the LUKS password during an install. Named here so the cleanup traps and the writers agree.
 LUKS_TMP_FILE="/tmp/luks-interactive-password.key"
-SSH_TMP_FILE="/tmp/github-deploy-ssh.$$"
 
 fatal() {
   printf '[FAIL] %s\n' "$1" >&2
@@ -25,14 +24,10 @@ Usage:
   $0 local   <host> <bw-email>              Install locally (booted from USB)
   $0 rescue  <host> <bw-email>              Mount encrypted disks for recovery
 
-Prerequisites:
-  1. Create host config: hosts/<host>/{config.nix,hardware-configuration.nix,disko.nix}
-  2. Set up secrets: dotfiles-secrets init-host <host> [--luks]
-  3. Create hosts/<host>/.sops.yaml with the SOPS public key
+Prerequisites: see apps/nixos-install/README.md.
 
 Examples:
   $0 remote laptop me@me.com nixos@192.168.1.50
-  $0 remote homelab/compute me@me.com nixos@192.168.1.100
   $0 local laptop me@me.com
 EOF
   exit 1
@@ -69,7 +64,7 @@ remote_install() {
     dotfiles-secrets "$bw_email" fetch sops-secret "${host}" >"${post_format_files}${SOPS_AGE_SYSTEM_FILE}"
     success "Host sops key fetched"
   else
-    fatal "Host sops key not found in Bitwarden (item: sops-secret/${host})"
+    fatal "Host sops key not found in Bitwarden (item: system-nixos-${host})"
   fi
 
   # Native-encrypted pools need their key in the installer before disko runs, and on the installed root
@@ -110,18 +105,14 @@ local_install() {
   local bw_email="$2"
 
   # Both are also removed eagerly below; this is the backstop for a failure in between.
-  trap 'sudo rm -f "$LUKS_TMP_FILE" "$SSH_TMP_FILE"' EXIT
+  trap 'sudo rm -f "$LUKS_TMP_FILE"' EXIT
 
   unlock_bitwarden "$bw_email"
 
   info "Fetching SSH deploy key due to private Github flakes..."
-  local tmp_ssh_key="$SSH_TMP_FILE"
   sudo mkdir -m 700 -p /root/.ssh
-  dotfiles-secrets "$bw_email" fetch ssh-private-key "${host}" | sudo tee "$tmp_ssh_key" >/dev/null
-  sudo chmod 600 "$tmp_ssh_key"
-  sudo install -m 600 "$tmp_ssh_key" /root/.ssh/id_ed25519
+  dotfiles-secrets "$bw_email" fetch ssh-private-key "${host}" | sudo install -m 600 /dev/stdin /root/.ssh/id_ed25519
   sudo ssh-keygen -f /root/.ssh/id_ed25519 -y | sudo tee /root/.ssh/id_ed25519.pub >/dev/null
-  sudo rm -f "$tmp_ssh_key"
 
   if dotfiles-secrets "$bw_email" exists luks-key "$host"; then
     info "Fetching luks encryption key..."
@@ -154,7 +145,7 @@ local_install() {
     dotfiles-secrets "$bw_email" fetch sops-secret "${host}" | sudo tee "/mnt${SOPS_AGE_SYSTEM_FILE}" >/dev/null
     success "Host sops key installed"
   else
-    fatal "Host sops key not found in Bitwarden (item: sops-secret/${host})"
+    fatal "Host sops key not found in Bitwarden (item: system-nixos-${host})"
   fi
 
   info "Installing NixOS..."

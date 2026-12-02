@@ -71,6 +71,7 @@ in
       enable = true;
       openFirewall = false;
       enabledCollectors = [ "systemd" ];   # without it a failed unit is invisible from outside the guest
+      extraFlags = [ "--collector.filesystem.fs-types-include=^ext4$" ];   # the state volume; SMB stats hang while the NAS is down
     };
 
     networking.nftables.enable = true;

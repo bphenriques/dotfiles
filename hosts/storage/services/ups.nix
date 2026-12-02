@@ -21,7 +21,7 @@ in
   power.ups = {
     enable = true;
     mode = "netserver";
-    openFirewall = false; # ../firewall.nix opens 3493 to compute only.
+    openFirewall = false; # ../firewall.nix opens it
     ups.${ups.name} = {
       driver = "usbhid-ups";
       port = "auto";
