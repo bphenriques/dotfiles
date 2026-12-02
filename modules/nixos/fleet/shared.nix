@@ -47,6 +47,17 @@ in
       description = "MicroVM host to its { guest hostname -> bridge IP } table";
     };
 
+    microvmSlots = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.attrsOf (lib.types.submodule {
+        options = {
+          stateRoot = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Where an external guest mounts its volume."; };
+          ports = lib.mkOption { type = lib.types.attrsOf lib.types.port; default = { }; description = "Named TCP ports an external guest serves."; };
+        };
+      }));
+      default = { };
+      description = "MicroVM host to its { guest hostname -> slot } table, for guests built elsewhere.";
+    };
+
     location = {
       latitude = lib.mkOption {
         type = lib.types.float;

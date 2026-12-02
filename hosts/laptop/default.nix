@@ -22,10 +22,7 @@ in
     loader = {
       timeout = 0;  # The menu can be shown by pressing and holding a key before systemd-boot is launched.
       systemd-boot = {
-        enable = true;
-        editor = false;
         consoleMode = "max";
-        configurationLimit = 10;
         windows."Windows" = {
           title = "Windows";
           efiDeviceHandle = "HD0b";

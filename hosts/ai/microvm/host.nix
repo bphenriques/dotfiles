@@ -19,7 +19,7 @@ in
           allowHostPorts = [ config.fleet.ai.endpoint.port ];
           allowLan = [
             { inherit (config.fleet.forge.sshEndpoint) host; ports = [ config.fleet.forge.sshEndpoint.port ]; }   # its repository
-            { host = "compute"; ports = [ 443 ]; }   # ntfy, through Traefik
+            { host = "compute"; ports = [ 443 ]; }   # Traefik, for ntfy; it reaches every route, as a restricted WireGuard peer does
           ];
         };
         agent-alfredo-vm.egress = {
@@ -27,7 +27,7 @@ in
           allowLan = [
             { host = "storage"; ports = [ 445 ]; }   # its NAS doors
             { inherit (config.fleet.forge.sshEndpoint) host; ports = [ config.fleet.forge.sshEndpoint.port ]; }   # its own repo
-            { host = "compute"; ports = [ 443 ]; }   # Radicale, through Traefik's dav. route
+            { host = "compute"; ports = [ 443 ]; }   # Traefik, for Radicale; it reaches every route, as a restricted WireGuard peer does
           ];
         };
       }

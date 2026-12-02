@@ -5,6 +5,7 @@
   stylix = {
     enable = true;
     autoEnable = false;
+    enableReleaseChecks = false;   # drop once Stylix declares 27.05: it lags Home Manager's master
 
     base16Scheme = "${inputs.tinted-schemes}/base16/onedark.yaml";
 

@@ -18,9 +18,7 @@ let
   hostGuests = lib.filterAttrs (_: g: g.managed == "host") cfg.guests;
   externalGuests = lib.filterAttrs (_: g: g.managed == "external") cfg.guests;
 
-  # Plaintext stays on tmpfs: staging dir and image under /run, rebuilt at each start of the VM.
-  # The VMM runs as `microvm` and opens the image itself, so the image is microvm's, not root's; inside it only
-  # guest root reads the files, and units get them through EnvironmentFile=.
+  # Plaintext stays on tmpfs under /run. The VMM opens the image itself, so it is microvm's; inside, only guest root reads it.
   credentialScript = name: g: let dir = dirOf g.credentials.image; in ''
     set -euo pipefail
     install -d -m 0750 -o root -g kvm ${dir}
@@ -87,9 +85,18 @@ in
             '';
           };
           slot = lib.mkOption {
-            type = lib.types.attrsOf lib.types.anything;
             default = { };
-            description = "Values an external guest's image must match (tap, volume, ports…); published with the slot.";
+            description = "Values an external guest's image must match; published with the slot.";
+            type = lib.types.submodule {
+              freeformType = lib.types.attrsOf lib.types.anything;
+              options = {
+                tap = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Host-side tap name."; };
+                volume = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Host path of the guest's persistent volume."; };
+                stateRoot = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Where the guest mounts that volume."; };
+                ports = lib.mkOption { type = lib.types.nullOr (lib.types.attrsOf lib.types.port); default = null; description = "Named TCP ports the guest serves."; };
+                ingressFrom = lib.mkOption { type = lib.types.nullOr (lib.types.listOf lib.types.str); default = null; description = "Addresses the guest admits."; };
+              };
+            };
           };
           credentials = {
             image = lib.mkOption {
@@ -200,12 +207,12 @@ in
       # Keys stay static: per-guest fan-out lives in the values, or attr-paths recurse via freeformType.
       systemd.services = lib.mapAttrs' (name: g:
         lib.nameValuePair "microvm@${name}" {
-          overrideStrategy = "asDropin";   # over upstream's microvm@ template; for host guests upstream sets it too
+          overrideStrategy = "asDropin";   # layered over upstream's microvm@ template
           path = lib.mkIf (g.managed == "external") (lib.mkForce [ ]);   # as upstream does for host guests
           serviceConfig = lib.mkMerge [
             (lib.mapAttrs (_: lib.mkDefault) vmSandbox)
             { ReadWritePaths = [ "${config.microvm.stateDir}/${name}" ]; }
-            # Upstream sets it for host guests only; the template's `simple` would drop readiness (the runner notifies over vsock).
+            # Upstream sets it for host guests only; readiness comes over vsock.
             (lib.mkIf (g.managed == "external") { Type = "notify"; })
             g.serviceConfig
           ];
@@ -226,7 +233,7 @@ in
         "microvm-virtiofsd@".serviceConfig = lib.mapAttrs (_: lib.mkDefault) virtiofsdSandbox;
       };
 
-      # What an external guest's deploy tool compares with its own parameters; world-readable, no secrets.
+      # Read by an external guest's deploy tool; no secrets.
       environment.etc = lib.mapAttrs' (name: g:
         lib.nameValuePair "microvm-slots/${name}.json" {
           text = builtins.toJSON ({
@@ -234,7 +241,7 @@ in
             inherit (g) ip mac vsockCid;
             inherit (bridge) gateway prefixLength;
             credentials = { inherit (g.credentials) image label; files = lib.attrNames g.credentials.files; };
-          } // g.slot);
+          } // lib.filterAttrs (_: v: v != null) g.slot);
         }
       ) externalGuests;
 

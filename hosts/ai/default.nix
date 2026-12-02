@@ -12,14 +12,7 @@
     ../../profiles/nixos/ups-client.nix
   ];
 
-  boot = {
-    kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
-    loader.systemd-boot = {
-      enable = true;
-      editor = false;
-      configurationLimit = 10;
-    };
-  };
+  boot.kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
 
   sops = {
     defaultSopsFile = private.sopsSecretsFile;

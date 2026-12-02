@@ -8,6 +8,12 @@ in
     ./cli.nix
   ];
 
+  boot.loader.systemd-boot = {
+    enable = true;
+    editor = false;   # an editable kernel command line is a root shell at the console
+    configurationLimit = 10;
+  };
+
   # A count floor so a quiet week cannot leave boot counting without a fallback generation.
   programs.nh.clean = {
     enable = true;

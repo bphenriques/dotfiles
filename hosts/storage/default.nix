@@ -18,14 +18,7 @@
     ../../profiles/nixos/headless.nix
   ];
 
-  boot = {
-    kernelPackages = pkgs.linuxPackages_6_18; # Strictly LTS to avoid rebooting and spinning down disks.
-    loader.systemd-boot = {
-      enable = true;
-      editor = false;
-      configurationLimit = 10;
-    };
-  };
+  boot.kernelPackages = pkgs.linuxPackages_6_18; # Strictly LTS to avoid rebooting and spinning down disks.
 
   sops = {
     defaultSopsFile = private.sopsSecretsFile;

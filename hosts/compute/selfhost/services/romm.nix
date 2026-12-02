@@ -47,11 +47,11 @@ in
     apps.romm = {
       enable = true;
       settings = {
-        # Curation artefacts beside the ROMs; handheld-sync mirrors these for its own pushes.
+        # Curation files beside the ROMs; handheld-sync mirrors this list.
         exclude.roms = {
           single_file.names = [
             ".stignore" "README.md" "systeminfo.txt" # RomM skips dot folders but not files
-            # Each disc of a set, so the set lists once through its .m3u. Handheld-sync keeps these.
+            # Single discs, so a set lists once through its .m3u.
             "*(Disc [0-9]*"
           ];
           multi_file.names = [ "patches" "archive" ];
@@ -73,7 +73,7 @@ in
 
         emulatorjs.settings.dosbox_pure.dosbox_pure_conf = "inside"; # autorun the bundled DOSBOX.conf
 
-        # After each scan, writes metadata.pegasus.txt and media beside the ROMs; each host adds its launch command.
+        # Pegasus metadata and media beside the ROMs after each scan; each host adds its launch command.
         scan = {
           media = [ "box2d" "screenshot" "manual" "logo" "marquee" ];
           pegasus.export = true;
@@ -111,7 +111,7 @@ in
 
     extraEnvironment = {
       HASHEOUS_API_ENABLED = "true";
-      # Keyless, but reads a local copy of LaunchBox's database that only this task fetches; before the rescan.
+      # Reads a local LaunchBox database that only this task fetches, before the rescan.
       LAUNCHBOX_API_ENABLED = "true";
       ENABLE_SCHEDULED_UPDATE_LAUNCHBOX_METADATA = "true";
       SCHEDULED_UPDATE_LAUNCHBOX_METADATA_CRON = "0 2 * * *";
@@ -121,7 +121,7 @@ in
     };
   };
 
-  # js-dos needs SharedArrayBuffer. `=404` keeps /index.html a try_files file, or the redirect drops these headers.
+  # js-dos needs SharedArrayBuffer; `=404` stops try_files redirecting, which would drop the headers.
   services.nginx.virtualHosts.${config.services.romm.nginx.virtualHost}.locations."~ ^/rom/.*/jsdos$" = {
     tryFiles = "$uri $uri/ /index.html =404";
     extraConfig = ''
@@ -131,11 +131,12 @@ in
     '';
   };
 
-  # Symlinks into the fixed library dir keep the automount's idle unmount. The worker writes the Pegasus export, so it gets CAP_FOWNER.
+  # Symlinks keep the automount's idle unmount.
   systemd.tmpfiles.settings."20-romm-library" = {
     "${dataDir}/library/roms"."L+".argument = romsDir;
     "${dataDir}/library/bios"."L+".argument = biosDir;
   };
+  # The worker writes the Pegasus export.
   systemd.services.romm-worker.serviceConfig = {
     ReadWritePaths = [ romsDir ];
     AmbientCapabilities = [ "CAP_FOWNER" ];

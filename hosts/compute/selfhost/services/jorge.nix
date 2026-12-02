@@ -1,7 +1,7 @@
 # Compute's side of agent-jorge-vm (its slot in hosts/ai/microvm/guests/default.nix): API, the project's site and second page, forge accounts.
 { config, ... }:
 let
-  inherit ((import ../../../ai/microvm/guests).guests.agent-jorge-vm.slot) ports;
+  inherit (config.fleet.microvmSlots.ai.agent-jorge-vm) ports;
   guest = config.fleet.microvms.ai.agent-jorge-vm;
 in
 {
@@ -31,7 +31,7 @@ in
     subdomain = "quero-ver";
     host = guest;
     port = ports.site;
-    access.model = "open";          # reached on the home network only
+    access.model = "open";
     healthcheck.path = "/";
     systemdServices = [ ];          # served from the guest
   };

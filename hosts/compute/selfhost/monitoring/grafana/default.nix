@@ -19,8 +19,10 @@ let
   ) config.services.prometheus.scrapeConfigs;
 
   # An external guest has no configuration here: its slot says where its volume is mounted.
-  microvmEntries = lib.concatMapAttrs (_: table: table.guests) (import ../../../../microvms.nix);
-  stateRootOf = name: microvmEntries.${name}.slot.stateRoot or self.nixosConfigurations.${name}.config.my.microvm.guest.stateRoot;
+  slots = lib.concatMapAttrs (_: guests: guests) config.fleet.microvmSlots;
+  stateRootOf = name:
+    if slots.${name}.stateRoot != null then slots.${name}.stateRoot
+    else self.nixosConfigurations.${name}.config.my.microvm.guest.stateRoot;
 
   computeDashboard = json.generate "compute.json" (import ./dashboard.nix {
     hostName = config.networking.hostName;

@@ -7,7 +7,7 @@ let
   aiUrl = "http://${ai.endpoint.host}:${toString ai.endpoint.port}/v1";
   aiKey = "none"; # dummy; llama-swap needs no auth
 
-  # URLs, keys and configs are paired by position, so all three come from this one.
+  # Open WebUI pairs URLs, keys and configs by position.
   backends = [
     {
       url = aiUrl;
@@ -20,8 +20,8 @@ let
       model_ids = [ hermesModel ]; # hermes re-exports the raw models, which would double the dropdown
     }
     {
-      # agent-jorge-vm (./../jorge.nix). Both agents advertise `hermes-agent`: the prefix tells them apart.
-      url = "http://${config.fleet.microvms.ai.agent-jorge-vm}:${toString (import ../../../../ai/microvm/guests).guests.agent-jorge-vm.slot.ports.api}/v1";
+      # Both agents advertise `hermes-agent`; the URL prefix tells them apart.
+      url = "${cfg.services.jorge.url}/v1";
       key = cfg.runtimePlaceholder."jorge-api-server-key";
       model_ids = [ hermesModel ];
       prefix_id = "jorge";
@@ -31,7 +31,6 @@ in
 {
   selfhost.apps.open-webui.enable = true;
 
-  # This deployment only: who may reach it.
   selfhost.services.open-webui = {
     displayName = "Chat";
     access.allowedGroups = [ cfg.groups.admin ];
@@ -48,7 +47,7 @@ in
   };
 
   services.open-webui = {
-    # Free for this; systemd concatenates it with the app's OIDC environment file.
+    # systemd concatenates it with the app's OIDC environment file.
     environmentFile = cfg.runtimeTemplates."open-webui-backends.env".path;
 
     environment = {
@@ -64,7 +63,7 @@ in
       ENABLE_MESSAGE_RATING = "False";       # single user, so the feedback buttons only add chrome
       ENABLE_NOTES = "False";                # the vault is the one place for notes, read via hermes
 
-      # Both default to a pyodide engine, which is 509 MB of the frontend build for a phone to fetch.
+      # Both ship a 509 MB pyodide engine to the browser.
       ENABLE_CODE_EXECUTION = "False";
       ENABLE_CODE_INTERPRETER = "False";
 
