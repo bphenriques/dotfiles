@@ -6,8 +6,7 @@ pkgs.mkShellNoCC {
   packages = [
     pkgs.git
     pkgs.shellcheck
-    pkgs.nix-output-monitor   # Better build UI
-    pkgs.nvd                  # Package changelog: `nvd diff /nix/var/nix/profiles/system-{41,42}-link`
+    pkgs.dix                  # Package changelog: `dix diff /nix/var/nix/profiles/system-{41,42}-link`
     pkgs.nurl                 # Generate Nix fetcher calls from URLs
     pkgs.nix-init             # Generate Nix packages from URLs
   ];

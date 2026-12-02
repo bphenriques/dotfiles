@@ -1,6 +1,6 @@
 dot() {
   if (( $# == 0 )); then
-    cd "$DOTFILES_LOCATION"
+    cd "$NH_FLAKE"
   else
     command dotfiles "$@"
   fi

@@ -8,7 +8,7 @@ dot <host|.> <command>
 
   [s]ync [--boot|--test]   Build, show the diff and apply
   [b]uild                  Build and show the diff [local]
-  [c]hangelog [N]          Diff the last N generations (default: 2)
+  [c]hangelog [N]          Diff the last N generation changes (default: 1)
   [u]pdate                 Update flake inputs, and Homebrew on macOS [local]
 EOF
 }
@@ -27,15 +27,12 @@ action() {
   esac
 }
 
-# Args after the count run each command, locally (bash -c) or remotely (ssh root@host).
+# Args after the count run the command, locally (bash -c) or remotely (ssh root@host).
 changelog() {
-  local count="${1:-2}" gens i
+  local count="${1:-1}"
   shift
   [[ $count =~ ^[1-9][0-9]*$ ]] || fatal "Changelog count must be a positive integer"
-  mapfile -t gens < <("$@" 'ls -dv /nix/var/nix/profiles/system-*-link' | tail -n "$count")
-  for ((i = 1; i < ${#gens[@]}; i++)); do
-    "$@" "nvd diff ${gens[i - 1]} ${gens[i]}"
-  done
+  "$@" "dix last $count"
 }
 
 [[ $# -ge 2 ]] || {
@@ -63,7 +60,7 @@ if [[ $target == . ]]; then
   esac
 else
   case "$command" in
-    s | sync) act=$(action "$@") && nh os "$act" --hostname "$target" --target-host "root@$target" ;;
+    s | sync) act=$(action "$@") && nh os "$act" --target-host "root@$target" ;;
     c | changelog) changelog "${1:-}" ssh "root@$target" ;;
     *) fatal "'$command' only runs on this machine: dot . $command" ;;
   esac

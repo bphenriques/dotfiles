@@ -18,5 +18,5 @@
     AllowSuspendThenHibernate = "no";
   };
 
-  environment.systemPackages = [ pkgs.nvd ]; # Remote changelog diffing
+  environment.systemPackages = [ pkgs.dix ]; # nh remote diffs and `dot <host> changelog`
 }
