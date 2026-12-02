@@ -39,13 +39,17 @@ let
     version = 2;
     data = lib.listToAttrs (map (t: lib.nameValuePair t.name { inherit (t) version; }) tracked);
   });
+
+  # Images are pinned by digest, so a new version needs its digest too, and a replaced tag is worth flagging.
+  containers = pkgs.writeText "containers.json" (builtins.toJSON pkgs.trackedContainerVersions);
 in
 pkgs.writeShellApplication {
   name = "check-updates";
-  runtimeInputs = [ pkgs.nvchecker ];
+  runtimeInputs = [ pkgs.nvchecker pkgs.jq pkgs.skopeo ];
   runtimeEnv = {
     NVCHECKER_CONFIG = config;
     NVCHECKER_OLDVER = oldver;
+    CONTAINERS = containers;
   };
   text = lib.fileContents ./script.sh;
   meta.description = "Check for updates on pinned packages and container images";

@@ -4,23 +4,29 @@ let
   files = import ./models.nix;
   modelsDir = "/var/lib/llama-swap/models";
   img = pkgs.containerImages.gufo;
+  network = "llama-swap"; # declared in ./llama-swap-network.nix
   podman = lib.getExe config.virtualisation.podman.package;
 
   gufo = id: args: {
     cmd = lib.concatStringsSep " " ([
       podman "run" "--rm" "--replace" "--name" id
-      "--network=host" # so llama-swap reaches the loopback port Gufo binds
+      # Own network, published on the host's loopback only; llama-swap-network.nix seals it from the LAN and host.
+      "--network=${network}"
+      "--publish=127.0.0.1:\${PORT}:\${PORT}"
+      # An escape lands as an unused high uid, not root; the device nodes are 0666, so no group is needed.
+      "--userns=auto"
+      "--device=/dev/kfd"
+      "--device=/dev/dri/renderD128"
       "--cap-drop=ALL"
       "--security-opt=no-new-privileges"
-      "--device=/dev/kfd"
-      "--device=/dev/dri"
-      "--volume=${modelsDir}/${id}:/model:ro"
-      "${img.image}:${img.tag}"
+      "--volume=${modelsDir}/${id}:/model:ro" # files 0644, so readable by the container's unmapped uid
+      img.ref
       "gufo" "serve"
     ] ++ args ++ [
       "--max-request-bytes" "33554432" # Gufo's image default; chat resends every image as base64, 8 MiB fills in a few turns
-      "--served-model-name" id "--host" "127.0.0.1" "--port" "\${PORT}"
+      "--served-model-name" id "--host" "0.0.0.0" "--port" "\${PORT}"
     ]);
+    proxy = "http://127.0.0.1:\${PORT}"; # the publish binds IPv4 only; the default `localhost` may try ::1 first
     cmdStop = "${podman} stop --time 30 ${id}";
     checkEndpoint = "/v1/models";
   };

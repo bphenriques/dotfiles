@@ -29,7 +29,7 @@ in
 
   # PUID=0: the entrypoint's gosu resets supplementary groups. Podman isolates it and forwardAuth fronts it.
   virtualisation.oci-containers.containers.kapowarr = {
-    image = "${img.image}:${img.tag}";
+    image = img.ref;
     autoStart = true;
 
     environment = {

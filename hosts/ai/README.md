@@ -67,6 +67,13 @@ address; see [`microvm/`](microvm) for its holes.
 llama-swap decides which models share the iGPU (see [Memory](#memory)); whisper's model sits in the
 separate VRAM carve-out.
 
+The Gufo containers run in a user namespace (an escape lands as an unmapped uid) on their own podman bridge
+`llmbr0` ([`services/llama-swap-network.nix`](services/llama-swap-network.nix)): nftables drops anything they
+start towards the LAN, the guests, the host or the internet, since the models are local files. llama-swap reaches
+each one through the port podman publishes on the host's loopback (output path, so the forward drop never sees it;
+replies are `ct established`). Containers on the same bridge can still reach each other (no `br_netfilter`); they
+are the same image serving local models, so that is accepted.
+
 ## Models
 
 `fleet.ai` names the models and [`llama-swap.nix`](services/llama-swap.nix) serves them under those ids.
