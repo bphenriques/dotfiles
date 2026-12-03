@@ -65,8 +65,8 @@ Git over SSH to gitea on compute, as the `personal-agent` service account declar
   manager starts processes outside it. The token reaches every calendar of the account, sharing included; only the
   sync's `collections` limits it to the shared one. Deleted events stay in Google's bin for 30 days; edits have no history.
 - **No backup of `/var/lib/hermes`.** It holds the agent's memory, sessions and tokens (~50M), all
-  rebuildable: what matters lives on the NAS, which is backed up. Losing it means a new SSH host key
-  (`ssh-keygen -R` the guest), signing in to Cookidoo again and redoing the forge key.
+  rebuildable: what matters lives on the NAS, which is backed up. Losing it means signing in to Cookidoo
+  again and redoing the forge key.
 - **The API key crosses the LAN in plain HTTP** on the compute to ai hop; clients reach Traefik over TLS.
   Reading it takes an on-path attacker on the LAN, and the guest admits the API only from compute.
 - **ai's guest subnet is routable.** The guest's firewall is the single gate: a LAN host routed through

@@ -1,7 +1,7 @@
 # The guest's credentials, decrypted here on ai and written onto its read-only credential disk before each start
 # (../../../../../modules/nixos/microvm/host.nix). File names and variables are the guest image's contract.
 # The secrets stay in the guest's sops file, which ai's key must be a recipient of (dotfiles-private `.sops.yaml`).
-{ config, inputs, ... }:
+{ config, lib, inputs, ... }:
 let
   name = "agent-jorge-vm";
   sopsFile = inputs.dotfiles-private.hosts.${name}.sopsSecretsFile;
@@ -31,8 +31,10 @@ in
     '';
   };
 
-  # A changed secret restarts the guest in the switch's normal order; its start rebuilds the disk.
-  systemd.services."microvm@${name}".restartTriggers = [ sopsFile ];
+  # A changed secret or template restarts the guest in the switch's normal order; its start rebuilds the disk.
+  # Templates hold only placeholders, so their text is safe as a trigger.
+  systemd.services."microvm@${name}".restartTriggers = [ sopsFile ]
+    ++ lib.mapAttrsToList (_: t: t.content) (lib.filterAttrs (n: _: lib.hasPrefix "${name}/" n) config.sops.templates);
 
   my.microvm.host.guests.${name}.credentials.files = {
     "quero-ver.env" = config.sops.templates."${name}/quero-ver.env".path;

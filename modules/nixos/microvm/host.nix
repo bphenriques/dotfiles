@@ -5,6 +5,7 @@ let
   inherit (cfg) bridge;
 
   inherit (import ./lib/sandboxes.nix) vmSandbox virtiofsdSandbox;
+  creds = import ./lib/credentials.nix;
 
   ownIp = config.fleet.lan.hosts.${config.networking.hostName} or null;
   resolveHost = h: config.fleet.lan.hosts.${h} or h;
@@ -19,20 +20,24 @@ let
   externalGuests = lib.filterAttrs (_: g: g.managed == "external") cfg.guests;
 
   # Plaintext stays on tmpfs under /run. The VMM opens the image itself, so it is microvm's; inside, only guest root reads it.
-  credentialScript = name: g: let dir = dirOf g.credentials.image; in ''
+  # The guest's SSH host key is minted here once and kept in the unit's state, so it survives the guest's volume.
+  credentialScript = name: g: let image = creds.imageOf name; dir = dirOf image; in ''
     set -euo pipefail
+    key="$STATE_DIRECTORY/${creds.hostKey}"
+    [ -e "$key" ] || ssh-keygen -q -t mldsa44-ed25519 -N "" -C ${name} -f "$key"
     install -d -m 0750 -o root -g kvm ${dir}
     staging=$(mktemp -d ${dir}/.${name}.XXXXXX)
-    new=${g.credentials.image}.new
+    new=${image}.new
     trap 'rm -rf "$staging" "$new"' EXIT
+    install -o root -g root -m 0400 "$key" "$staging/${creds.hostKey}"
     ${lib.concatStrings (lib.mapAttrsToList (file: src: ''
       install -o root -g root -m 0400 ${src} "$staging/${file}"
     '') g.credentials.files)}
     rm -f "$new"
     install -o microvm -g kvm -m 0600 /dev/null "$new"
     truncate -s 1M "$new"
-    mkfs.ext4 -q -F -O ^has_journal -L ${g.credentials.label} -E root_owner=0:0,root_perms=0700 -d "$staging" "$new"
-    mv -f "$new" ${g.credentials.image}
+    mkfs.ext4 -q -F -O ^has_journal -L ${creds.label} -E root_owner=0:0,root_perms=0700 -d "$staging" "$new"
+    mv -f "$new" ${image}
   '';
 
   # daddr pin: without it the port also opens on the host's LAN address, which the forward drop never sees.
@@ -98,22 +103,11 @@ in
               };
             };
           };
-          credentials = {
-            image = lib.mkOption {
-              type = lib.types.nullOr lib.types.str;
-              default = null;
-              description = "Read-only ext4 disk of credentials, rebuilt under /run before each VM start (microvm.credentialFiles throws for cloud-hypervisor).";
-            };
-            label = lib.mkOption {
-              type = lib.types.str;
-              default = "host-creds";
-              description = "Its ext4 label, which the guest mounts by.";
-            };
-            files = lib.mkOption {
-              type = lib.types.attrsOf lib.types.str;
-              default = { };
-              description = "File name on the disk -> host file (a sops template), copied root:root 0400.";
-            };
+          # Every guest gets the disk (microvm.credentialFiles throws for cloud-hypervisor): it carries its host key.
+          credentials.files = lib.mkOption {
+            type = lib.types.attrsOf lib.types.str;
+            default = { };
+            description = "File name on the guest's credential disk -> host file (a sops template), copied root:root 0400.";
           };
           serviceConfig = lib.mkOption {
             type = lib.types.attrsOf lib.types.anything;
@@ -209,6 +203,7 @@ in
         lib.nameValuePair "microvm@${name}" {
           overrideStrategy = "asDropin";   # layered over upstream's microvm@ template
           path = lib.mkIf (g.managed == "external") (lib.mkForce [ ]);   # as upstream does for host guests
+          restartTriggers = [ (builtins.toJSON g.credentials.files) ];   # a file added, renamed or repointed reaches the disk
           serviceConfig = lib.mkMerge [
             (lib.mapAttrs (_: lib.mkDefault) vmSandbox)
             { ReadWritePaths = [ "${config.microvm.stateDir}/${name}" ]; }
@@ -219,15 +214,20 @@ in
         }
       ) cfg.guests
       // lib.mapAttrs' (name: g:
-        lib.nameValuePair "microvm-credentials-${name}" (lib.mkIf (g.credentials.image != null) {
+        lib.nameValuePair "microvm-credentials-${name}" {
           description = "Credential disk for MicroVM '${name}'";
           # Fails closed: a guest never starts on a stale disk or none. Each start of the VM rebuilds it.
           before = [ "microvm@${name}.service" ];
           requiredBy = [ "microvm@${name}.service" ];
-          path = [ pkgs.coreutils pkgs.e2fsprogs ];
-          serviceConfig = { Type = "oneshot"; UMask = "0077"; };
+          path = [ pkgs.coreutils pkgs.e2fsprogs pkgs.openssh ];
+          serviceConfig = {
+            Type = "oneshot";
+            UMask = "0077";
+            StateDirectory = "microvm-credentials/${name}";
+            StateDirectoryMode = "0700";
+          };
           script = credentialScript name g;
-        })
+        }
       ) cfg.guests
       // {
         "microvm-virtiofsd@".serviceConfig = lib.mapAttrs (_: lib.mkDefault) virtiofsdSandbox;
@@ -240,7 +240,7 @@ in
             inherit name;
             inherit (g) ip mac vsockCid;
             inherit (bridge) gateway prefixLength;
-            credentials = { inherit (g.credentials) image label; files = lib.attrNames g.credentials.files; };
+            credentials = { image = creds.imageOf name; inherit (creds) label; files = lib.attrNames g.credentials.files; };
             operatorKeys = config.fleet.ssh.authorizedKeys;   # what a host-managed guest's operator gets (profiles/nixos/guest.nix)
           } // lib.filterAttrs (_: v: v != null) g.slot);
         }

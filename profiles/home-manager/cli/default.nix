@@ -4,7 +4,6 @@ let
     lib.mapAttrs (_: ip: {
       HostName = ip;
       ProxyJump = vmHost;
-      StrictHostKeyChecking = "accept-new";
     }) guests
   ) osConfig.fleet.microvms;
 in

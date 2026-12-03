@@ -12,7 +12,6 @@
       mac = "02:00:00:00:02:13";
       vsockCid = 5;
       serviceConfig.MemoryMax = "5G";   # guest RAM plus hypervisor overhead: the cap has to sit above microvm.mem
-      credentials.image = "/run/microvm-credentials/agent-alfredo-vm.img";   # files: ./agent-alfredo-vm/credentials.nix
     };
     # Built and installed by its own project (`qv-admin deploy`), which keeps the same values in its deploy
     # parameters and checks them against /etc/microvm-slots/agent-jorge-vm.json. Change both in one sitting.
@@ -22,7 +21,6 @@
       mac = "02:00:00:00:02:14";
       vsockCid = 6;
       serviceConfig.MemoryMax = "5G";   # above the guest's 4096 MiB
-      credentials.image = "/run/microvm-credentials/agent-jorge-vm.img";   # files: ./agent-jorge-vm/credentials.nix
       slot = {
         tap = "vm-jorge";
         volume = "/var/lib/microvms/agent-jorge-vm/jorge-state.img";   # the guest's one persistent volume

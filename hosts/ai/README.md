@@ -83,7 +83,9 @@ A guest holds no decryption key, so a guest that declares `sops.*` fails to eval
 own sops file in dotfiles-private, encrypted to the laptop and ai. ai decrypts them in `<guest>/credentials.nix`
 and writes a read-only disk before every start; the guest mounts it at `/run/credstore`, where units read
 their file as root (`EnvironmentFile=`, mount credentials). The disk is required by the VM, so a failed
-rebuild keeps the guest down, and a changed secret restarts it in the same switch. The slot also carries
+rebuild keeps the guest down, and a changed secret restarts it in the same switch. The disk also carries the
+guest's ML-DSA host key, minted once by ai (`/var/lib/microvm-credentials/<guest>/`) and pinned in
+`fleet.ssh.hostKeys`, so neither the guest's state nor a lost volume changes its identity. The slot also carries
 `fleet.ssh.authorizedKeys`, so an external guest admits the same operator keys.
 
 ## Models

@@ -20,10 +20,12 @@
     };
     authorizedKeysInHomedir = false;   # only declared keys; a stray ~/.ssh/authorized_keys grants nothing
   };
-  programs.ssh.knownHosts = lib.mapAttrs (name: publicKey: {
-    inherit publicKey;
-    extraHostNames = lib.optional (config.fleet.lan.hosts ? ${name}) config.fleet.lan.hosts.${name};
-  }) config.fleet.ssh.hostKeys;
+  programs.ssh.knownHosts =
+    let ips = config.fleet.lan.hosts // lib.concatMapAttrs (_: guests: guests) config.fleet.microvms;
+    in lib.mapAttrs (name: publicKey: {
+      inherit publicKey;
+      extraHostNames = lib.optional (ips ? ${name}) ips.${name};
+    }) config.fleet.ssh.hostKeys;
   services.resolved.settings.Resolve.LLMNR = false;   # nothing resolves through it; /etc/hosts + DNS cover the fleet
   security.sudo.extraConfig = "Defaults lecture=never";
 

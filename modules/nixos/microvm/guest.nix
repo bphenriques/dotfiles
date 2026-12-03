@@ -1,7 +1,7 @@
 { config, lib, inputs, ... }:
 let
   cfg = config.my.microvm.guest;
-  credstore = "/run/credstore";   # systemd's own: LoadCredential=<name> looks here
+  creds = import ./lib/credentials.nix;
 in
 {
   # No sops-nix: a guest holds no decryption key, so `sops.*` here fails to evaluate. Secrets come from the host.
@@ -15,19 +15,7 @@ in
     prefixLength = lib.mkOption { type = lib.types.int; };
     stateRoot = lib.mkOption {
       type = lib.types.str;
-      description = "Persistent dir for the SSH host key.";
-    };
-    credentials = {
-      image = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
-        default = null;
-        description = "Host path of the credential disk the host builds before each start, mounted read-only at /run/credstore.";
-      };
-      label = lib.mkOption {
-        type = lib.types.str;
-        default = "host-creds";
-        description = "Its ext4 label, as the host writes it.";
-      };
+      description = "Where the guest mounts its persistent volume; monitoring alerts on it.";
     };
     tap = lib.mkOption {
       type = lib.types.str;
@@ -102,18 +90,20 @@ in
     services.openssh = {
       enable = true;
       openFirewall = false;   # its unqualified `tcp dport 22 accept` would shadow the rule above
-      hostKeys = [{ path = "${cfg.stateRoot}/.ssh-host-keys/ssh_host_ed25519_key"; type = "ed25519"; }];
+      # Minted by the host and pinned in fleet.ssh.hostKeys, so the guest's own state cannot replace it.
+      hostKeys = [{ path = "${creds.mountPoint}/${creds.hostKey}"; type = "mldsa44-ed25519"; }];
+      generateHostKeys = false;
     };
 
-    microvm.volumes = lib.optional (cfg.credentials.image != null) {
-      inherit (cfg.credentials) image;
-      mountPoint = credstore;
+    microvm.volumes = [{
+      image = creds.imageOf config.networking.hostName;
+      mountPoint = creds.mountPoint;
       size = 0;
       autoCreate = false;
       readOnly = true;
-    };
-    fileSystems.${credstore} = lib.mkIf (cfg.credentials.image != null) {
-      device = lib.mkForce "/dev/disk/by-label/${cfg.credentials.label}";   # the host labels it; a volume `label` here warns
+    }];
+    fileSystems.${creds.mountPoint} = {
+      device = lib.mkForce "/dev/disk/by-label/${creds.label}";   # the host labels it; a volume `label` here warns
       options = [ "ro" ];
       neededForBoot = true;   # present before activation and any unit that reads it
       noCheck = true;   # rebuilt from scratch before every start; fsck fails on the read-only image
