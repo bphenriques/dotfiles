@@ -4,6 +4,7 @@ let
 
   hostKeyDir = "${cfg.stateRoot}/.ssh-host-keys";
   sshHostKey = "${hostKeyDir}/ssh_host_ed25519_key";
+  ageKeyFile = "${cfg.stateRoot}/.sops-age.key";
   hasSecrets = config.sops.secrets != { } || config.sops.templates != { };
 in
 {
@@ -20,7 +21,7 @@ in
     prefixLength = lib.mkOption { type = lib.types.int; };
     stateRoot = lib.mkOption {
       type = lib.types.str;
-      description = "Persistent dir for the SSH host key, also the sops identity.";
+      description = "Persistent dir for the SSH host key and the sops age key.";
     };
     tap = lib.mkOption {
       type = lib.types.str;
@@ -101,6 +102,7 @@ in
     fileSystems.${cfg.stateRoot}.neededForBoot = true; # Ensure identity is present when sops needs it
     sops = lib.mkIf hasSecrets {
       defaultSopsFile = private.sopsSecretsFile;
+      age.keyFile = ageKeyFile;
       age.sshKeyPaths = [ sshHostKey ];
     };
     system.activationScripts.sshHostKeyInit.text = ''
@@ -109,6 +111,11 @@ in
         ${pkgs.openssh}/bin/ssh-keygen -t ed25519 -N "" -f ${sshHostKey}
       fi
     '';
-    system.activationScripts.setupSecrets = lib.mkIf hasSecrets { deps = [ "sshHostKeyInit" ]; };
+    system.activationScripts.ageKeyInit.text = ''
+      if [ ! -e ${ageKeyFile} ]; then
+        (umask 077; ${pkgs.age}/bin/age-keygen -pq -o ${ageKeyFile})
+      fi
+    '';
+    system.activationScripts.setupSecrets = lib.mkIf hasSecrets { deps = [ "sshHostKeyInit" "ageKeyInit" ]; };
   };
 }

@@ -34,7 +34,6 @@ in
       "pi-zero".User = "pi";
       "rg353m".User = "ark";
       "pixel".User = "bruno";
-      "compute".StrictHostKeyChecking = "accept-new"; # one-time accept on first connection.
     } // guestBlocks;
   };
 

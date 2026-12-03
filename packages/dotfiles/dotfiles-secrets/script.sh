@@ -6,7 +6,13 @@ fatal() {
   exit 1
 }
 
-bw_get_item_field() { bw get item "$1" | jq -e --arg FIELD "$2" --raw-output '.fields[] | select(.name == $FIELD) | .value'; }
+# `bw get item` searches, so a similarly named item (a backup copy) makes it ambiguous. Match names exactly.
+bw_get_item() {
+  bw list items --search "$1" | jq -e --arg name "$1" \
+    '[.[] | select(.name == $name)] | if length == 1 then .[0] else error("expected one item named \($name), found \(length)") end'
+}
+bw_item_exists() { bw list items --search "$1" | jq -e --arg name "$1" 'any(.[]; .name == $name)' >/dev/null; }
+bw_get_item_field() { bw_get_item "$1" | jq -e --arg FIELD "$2" --raw-output '.fields[] | select(.name == $FIELD) | .value'; }
 
 fetch() {
   local secret_type="${1:-}"
@@ -18,7 +24,7 @@ fetch() {
   case "$secret_type" in
     sops-secret) bw_get_item_field "system-nixos-${host}" "sops-private" ;;
     luks-key) bw_get_item_field "system-nixos-${host}" "luks-interactive-password" ;;
-    ssh-private-key) bw get item "ssh-key-nixos-${host}" | jq -re '.sshKey.privateKey' ;;
+    ssh-private-key) bw_get_item "ssh-key-nixos-${host}" | jq -re '.sshKey.privateKey' ;;
     *) fatal "Unknown secret type: $secret_type" ;;
   esac
 }
@@ -32,13 +38,13 @@ init_host() {
   item_name="system-nixos-$host"
 
   # Check if item already exists
-  if bw get item "$item_name" >/dev/null 2>&1; then
+  if bw_item_exists "$item_name"; then
     fatal "Bitwarden item '$item_name' already exists. Delete it first or use a different host name."
   fi
 
   # Kept in memory, never written to disk.
   local age_key fields
-  age_key="$(age-keygen 2>/dev/null)"
+  age_key="$(age-keygen -pq 2>/dev/null)"
   # Bitwarden field types: 0=text, 1=hidden, 2=secure note (secureNote.type: 0=generic)
   # --arg briefly exposes these values in jq's argv (ps); acceptable for this single-user, rarely-run tool.
   fields=$(jq -n --arg sops "$age_key" '[{name: "sops-private", value: $sops, type: 1}]')
