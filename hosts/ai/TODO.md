@@ -162,3 +162,27 @@ Remaining questions:
 Only data point is [one 10-task coding benchmark on this chip](https://www.soothill.io/blog/2026/08/14/coding-model-benchmark-strix-halo/):
 gpt-oss-120b 9/10 at 50 tok/s, Qwen3.8-27B + MTP 8/10 at 22-25, qwen3.6-35B-A3B 6/10 at 60. Flash-Next untested
 there; its scores are vendor-only.
+
+## Inkling 2 Mini as `ai.model`
+
+Not a replacement for Flash-Next, worth rechecking. Measured 2026-12-02 on Gufo 0.39.0 (DFlash2 drafter), against
+Flash-Next on the same box: eight Alfredo-style tool calls in Portuguese (event, task, agenda, recipe filters, a
+meal wish) and one recipe translation to European Portuguese, temperature 0.
+
+|                                 | Flash-Next    | Inkling 2 Mini                  |
+| ------------------------------- | ------------- | ------------------------------- |
+| Tool calls right                | 8/8           | 8/8                             |
+| Median request, effort none/low | 1.35 / 2.28 s | 1.76 / 1.54 s                   |
+| Decode, `gufo bench` tg256      | 75 tok/s      | 160 tok/s                       |
+| Prefill, pp2048                 | ~1785 tok/s   | 2190 tok/s                      |
+| GTT at 128K x2                  | 90 GiB        | 28 GiB                          |
+| Load                            | 30-50 s       | 11 s                            |
+| PT-PT translation               | clean at low  | Brazilian words at none and low |
+
+- Thinking cannot be switched off: at `none` it still writes 100-300 characters per call.
+- The upside is memory: at 28 GiB the 27B, Qwen-Image, embeddings and the reranker fit beside it (~87 GiB), one
+  set and no swaps.
+- Against it: European Portuguese (Alfredo's replies, `drafts` translations) and coding, which is untested here;
+  Thinking Machines itself lists weaker instruction following.
+- To recheck, in order: the PT-PT translation, a coding comparison in omp, then a week as
+  `ai.model` with Flash-Next's files kept for a one-line revert.

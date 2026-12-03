@@ -251,6 +251,20 @@ in
       systemd.tmpfiles.settings."10-microvm-external" = lib.mapAttrs' (name: _:
         lib.nameValuePair "${config.microvm.stateDir}/${name}" { d = { user = "microvm"; group = "kvm"; mode = "0775"; }; }
       ) externalGuests;
+      # GC roots for the guest's runners, named as microvm.nix's tools name them (ssh-deploy.nix).
+      systemd.tmpfiles.rules = lib.concatLists (lib.mapAttrsToList (name: _: [
+        "L+ /nix/var/nix/gcroots/microvm/${name}        - - - - ${config.microvm.stateDir}/${name}/current"
+        "L+ /nix/var/nix/gcroots/microvm/booted-${name} - - - - ${config.microvm.stateDir}/${name}/booted"
+        "L+ /nix/var/nix/gcroots/microvm/old-${name}    - - - - ${config.microvm.stateDir}/${name}/old"
+      ]) externalGuests);
+      # The deploy tool swaps the links as adminUser (kvm) and restarts the guest with this rule.
+      security.sudo.extraRules = lib.mkIf (externalGuests != { }) [{
+        users = [ cfg.adminUser ];
+        commands = lib.mapAttrsToList (name: _: {
+          command = "/run/current-system/sw/bin/systemctl restart microvm@${name}.service";
+          options = [ "NOPASSWD" ];
+        }) externalGuests;
+      }];
       # A guest's volume holds its private keys and data: only the hypervisor's user may read it (upstream leaves
       # it 0644). `z` adjusts existing files at boot and on every switch.
       systemd.tmpfiles.settings."10-microvm-volumes"."${config.microvm.stateDir}/*/*.img".z = {

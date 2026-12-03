@@ -62,4 +62,15 @@ in
     "tokenizer.json" = "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4";
     "tokenizer.model" = "e594c8a90eb08d8bda498ff4747977dc827ae0c3c56b5c0d41a605a22d02ef03";
   };
+
+  "qwen3-reranker-0.6b" = hf "Qwen/Qwen3-Reranker-0.6B" "e61197ed45024b0ed8a2d74b80b4d909f1255473" {
+    "chat_template.jinja" = "6f682162495ec5b39fd9005c01b6aa2a74669379fe967039f1e2cbbe8752369d";
+    "config.json" = "d479c427a9ca5295218063d4f9aca4f297ab4ac27487cca7af42c84643d51ef0";
+    "generation_config.json" = "81051cd3f6e77013827148d0b8a6ead93f8ac390d5ab805f849199f0af6a08db";
+    "merges.txt" = "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5";
+    "model.safetensors" = "27cd75a405b9c1b46b59abfd88aaa209e6fed2a1972cde9b70e7659537c5e65b";
+    "tokenizer.json" = "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4";
+    "tokenizer_config.json" = "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0";
+    "vocab.json" = "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910";
+  };
 }

@@ -112,6 +112,10 @@ in
         type = lib.types.str;
         description = "Model id for document embeddings.";
       };
+      rerankModel = lib.mkOption {
+        type = lib.types.str;
+        description = "Model id for reranking search results.";
+      };
       contextLength = lib.mkOption {
         type = lib.types.ints.positive;
         description = "Context window the endpoint serves.";

@@ -108,7 +108,7 @@ in
       ntfy.enable = true;
       ntfy.remotePublishers.storage-backup.topics = [ "backup" "admin" ];
       ntfy.remotePublishers.laptop.topics = [ "public" ];
-      ntfy.remotePublishers.quero-ver.topics = [ "project-quero-ver" ]; # publisher runs on the laptop for now; copy its token by hand
+      ntfy.remotePublishers.quero-ver.topics = [ "project-quero-ver" ]; # the publisher runs in its microVM; copy its token by hand
       defaultTopic = "admin";
       topics = lib.mapAttrs (_: public: { inherit public; }) config.fleet.notifyTopics;
     };

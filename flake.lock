@@ -10,11 +10,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795534381,
-        "narHash": "sha256-fsB1MZ2fSSfWOyFFf3ss0NS4WZJcxDq3bGy4CYxAqq0=",
+        "lastModified": 1796254492,
+        "narHash": "sha256-wM7SMh7AxVNkhB2EHx6ch2rX5DcdrdVIidMjELTJGgE=",
         "owner": "bphenriques",
         "repo": "agents-alfredo",
-        "rev": "a0dd6fcacb0f09ad49c983a469ea381fa3772778",
+        "rev": "4ae6f647e98c2aa7c5327c6e486b7f0f833cc6dd",
         "type": "github"
       },
       "original": {

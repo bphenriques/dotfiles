@@ -68,6 +68,7 @@ in
     uncensoredModel = "qwen3.8-27b-uncensored";
     imageModel = "qwen-image-2.1-turbo";
     embeddingModel = "embeddinggemma-2";
+    rerankModel = "qwen3-reranker-0.6b";
     contextLength = 131072;             # per session; Hermes needs >=64K, 256K x2 overflows the GPU cap
   };
 

@@ -34,6 +34,7 @@ let
   settings = {
     # No recording of requests and replies: any client that can reach the server could read another's prompts.
     captureBuffer = 0;
+    helpagent.disable = true; # its MCP endpoint is one more surface on a root process, and unused
     healthCheckTimeout = 600; # Flash-Next reads ~110 GB when the page cache is cold
     models = {
       "qwen3.8-flash-next" = gufo "qwen3.8-flash-next" [
@@ -59,6 +60,7 @@ let
       ];
       "qwen-image-2.1-turbo" = gufo "qwen-image-2.1-turbo" [ "image" "--model" "/model" ];
       "embeddinggemma-2" = gufo "embeddinggemma-2" [ "embedding" "--model" "/model" ];
+      "qwen3-reranker-0.6b" = gufo "qwen3-reranker-0.6b" [ "rerank" "--model" "/model" ];
     };
 
     # The only combinations allowed to share the iGPU (README "Memory"); anything else swaps.
@@ -70,10 +72,11 @@ let
           uncensored = "qwen3.8-27b-uncensored";
           image = "qwen-image-2.1-turbo";
           embed = "embeddinggemma-2";
+          rerank = "qwen3-reranker-0.6b";
         };
         sets = {
-          text = "flash & embed";
-          images = "uncensored & image & embed";
+          text = "flash & embed & rerank";
+          images = "uncensored & image & embed & rerank";
         };
       };
     };
@@ -96,7 +99,7 @@ in
       message = "llama-swap: models.nix and the served models must list the same ids";
     }
     {
-      assertion = lib.all (m: settings.models ? ${m}) [ ai.model ai.uncensoredModel ai.imageModel ai.embeddingModel ];
+      assertion = lib.all (m: settings.models ? ${m}) [ ai.model ai.uncensoredModel ai.imageModel ai.embeddingModel ai.rerankModel ];
       message = "llama-swap: every model in fleet.ai must be served";
     }
   ];
