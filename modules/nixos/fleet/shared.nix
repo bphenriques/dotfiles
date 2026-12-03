@@ -19,7 +19,7 @@ in
       };
       hostKeys = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
-        description = "Pinned SSH host public key per fleet host, keyed by hostname";
+        description = "Pinned SSH host public key per fleet host and microVM guest, keyed by hostname";
       };
     };
 

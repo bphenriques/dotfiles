@@ -1,4 +1,4 @@
-{ lib, config, self, ... }:
+{ lib, config, ... }:
 {
   imports = [ ../settings.nix ];
 
@@ -31,9 +31,6 @@
 
   # Boot
   boot.tmp.cleanOnBoot = true;
-  system.nixos.label =
-    let date = self.lastModifiedDate or "00000000000000";
-    in "${builtins.substring 2 6 date}-${builtins.substring 8 6 date}"; # Format: YYMMdd-HHmmss (e.g. 250415-194532)
 
   # Localization
   time.timeZone = "Europe/Lisbon";

@@ -50,8 +50,8 @@ firmware change could move these offsets, so the script vets each record's tempe
 ```
   compute         ──┐                                     ┌──▶ llama-swap :11434  (chat, coding, images, embeddings)
   laptop          ──┼──▶ nftables, per-host allow ────────┤         │ starts and stops one Gufo container per model
-  agent-alfredo-vm ─┘    nothing behind it authenticates  └──▶ whisper    :8090   (speech-to-text)
-   (bridge, inference + whisper only)                               │
+  guests           ─┘    nothing behind it authenticates  └──▶ whisper    :8090   (speech-to-text)
+   (bridge: inference; whisper for alfredo)                         │
                                                                     ▼
                                                      Radeon 8060S iGPU, one pool
 
@@ -60,7 +60,7 @@ firmware change could move these offsets, so the script vets each record's tempe
 ```
 
 No endpoint authenticates, so reachability is the access control and `firewall.nix` is the whole
-gate: compute and laptop, nothing else. The guest's seal opens it only inference and whisper, on the bridge
+gate: compute and laptop, nothing else. The guests' seal opens only inference, plus whisper for alfredo, on the bridge
 address; see [`microvm/`](microvm) for its holes.
 
 llama-swap decides which models share the iGPU (see [Memory](#memory)); whisper's model sits in the
@@ -87,6 +87,23 @@ rebuild keeps the guest down, and a changed secret restarts it in the same switc
 guest's ML-DSA host key, minted once by ai (`/var/lib/microvm-credentials/<guest>/`) and pinned in
 `fleet.ssh.hostKeys`, so neither the guest's state nor a lost volume changes its identity. The slot also carries
 `fleet.ssh.authorizedKeys`, so an external guest admits the same operator keys.
+
+Adding a guest:
+
+1. Allocate `ip`, `mac` and `vsockCid` in [`guests/default.nix`](microvm/guests/default.nix); an external one also
+   sets `managed = "external"` and its `slot`.
+2. A host-managed one gets `guests/<name>/default.nix`, importing `profiles/nixos/guest.nix` and setting
+   `my.microvm.guest.{stateRoot,tap,ingress*}`.
+3. Secrets: `hosts/<name>/{default.nix,secrets.yaml}` in dotfiles-private (`.sops.yaml` already covers
+   `agent-*`), then `guests/<name>/credentials.nix`, imported in [`microvm/host.nix`](microvm/host.nix) beside
+   the guest's egress.
+4. Push dotfiles-private, `nix flake update dotfiles-private`, deploy ai.
+5. Pin its host key: put `ssh root@ai ssh-keygen -y -f /var/lib/microvm-credentials/<name>/ssh_host_mldsa44_ed25519_key`
+   in `fleet.ssh.hostKeys` and deploy the laptop (an external guest's project pins it too).
+
+Accepted: a guest escaping its VMM lands as the shared `microvm` user, which can reach the other guests' disks;
+`kvm` membership on ai is root-equivalent (the deploy user already is a nix trusted user); the laptop still admits
+the phone's and work laptop's Ed25519 keys until those clients support ML-DSA.
 
 ## Models
 

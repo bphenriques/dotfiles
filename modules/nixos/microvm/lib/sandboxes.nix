@@ -24,28 +24,4 @@
     RestrictAddressFamilies = [ "AF_UNIX" "AF_INET" "AF_INET6" "AF_NETLINK" ];
     SystemCallFilter = [ "@system-service" ];
   };
-
-  # Upstream runs virtiofsd as root with every capability. Not narrowed further: per-share ReadWritePaths, guest setuid.
-  virtiofsdSandbox = {
-    CapabilityBoundingSet = [
-      "CAP_SETPCAP"         # it drops its own caps at startup; without this it fails closed
-      "CAP_SYS_ADMIN"       # unshare/pivot_root for its own sandbox
-      "CAP_SYS_CHROOT"
-      "CAP_CHOWN"
-      "CAP_DAC_OVERRIDE"
-      "CAP_DAC_READ_SEARCH"
-      "CAP_FOWNER"
-      "CAP_FSETID"
-      "CAP_MKNOD"
-      "CAP_SETGID"
-      "CAP_SETUID"
-      "CAP_SETFCAP"
-    ];
-    NoNewPrivileges = true;
-    ProtectHome = true;     # no share source lives under /home
-    ProtectClock = true;
-    ProtectKernelModules = true;
-    ProtectKernelTunables = true;
-    RestrictRealtime = true;
-  };
 }

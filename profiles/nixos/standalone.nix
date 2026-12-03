@@ -1,4 +1,4 @@
-{ lib, config, ... }:
+{ lib, config, self, ... }:
 let
   fleetHosts = config.fleet.lan.hosts // lib.concatMapAttrs (_: guests: guests) config.fleet.microvms;
 in
@@ -7,6 +7,11 @@ in
     ./base.nix
     ./cli.nix
   ];
+
+  # Names boot entries; not on guests, which have no boot menu and would restart on every commit.
+  system.nixos.label =
+    let date = self.lastModifiedDate or "00000000000000";
+    in "${builtins.substring 2 6 date}-${builtins.substring 8 6 date}"; # Format: YYMMdd-HHmmss (e.g. 250415-194532)
 
   boot.loader.systemd-boot = {
     enable = true;

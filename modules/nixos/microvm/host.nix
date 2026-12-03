@@ -1,10 +1,10 @@
-# Host-agnostic microVM host: bridge, NAT, egress seal and per-guest taps, all driven by my.microvm.host.guests.
+# microVM host: bridge, NAT, egress seal, per-guest taps and credential disks, driven by my.microvm.host.guests. Assumes sops-nix.
 { config, lib, pkgs, self, inputs, ... }:
 let
   cfg = config.my.microvm.host;
   inherit (cfg) bridge;
 
-  inherit (import ./lib/sandboxes.nix) vmSandbox virtiofsdSandbox;
+  inherit (import ./lib/sandboxes.nix) vmSandbox;
   creds = import ./lib/credentials.nix;
 
   ownIp = config.fleet.lan.hosts.${config.networking.hostName} or null;
@@ -90,18 +90,9 @@ in
             '';
           };
           slot = lib.mkOption {
+            type = lib.types.attrsOf lib.types.anything;
             default = { };
-            description = "Values an external guest's image must match; published with the slot.";
-            type = lib.types.submodule {
-              freeformType = lib.types.attrsOf lib.types.anything;
-              options = {
-                tap = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Host-side tap name."; };
-                volume = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Host path of the guest's persistent volume."; };
-                stateRoot = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Where the guest mounts that volume."; };
-                ports = lib.mkOption { type = lib.types.nullOr (lib.types.attrsOf lib.types.port); default = null; description = "Named TCP ports the guest serves."; };
-                ingressFrom = lib.mkOption { type = lib.types.nullOr (lib.types.listOf lib.types.str); default = null; description = "Addresses the guest admits."; };
-              };
-            };
+            description = "Values an external guest's image must match (tap, volume, stateRoot, ports, ingressFrom); published with the slot.";
           };
           # Every guest gets the disk (microvm.credentialFiles throws for cloud-hypervisor): it carries its host key.
           credentials.files = lib.mkOption {
@@ -203,7 +194,10 @@ in
         lib.nameValuePair "microvm@${name}" {
           overrideStrategy = "asDropin";   # layered over upstream's microvm@ template
           path = lib.mkIf (g.managed == "external") (lib.mkForce [ ]);   # as upstream does for host guests
-          restartTriggers = [ (builtins.toJSON g.credentials.files) ];   # a file added, renamed or repointed reaches the disk
+          # A file added or repointed, or a template's text changed, reaches the disk; templates hold only placeholders.
+          restartTriggers = [ (builtins.toJSON g.credentials.files) ]
+            ++ lib.mapAttrsToList (_: t: t.content)
+              (lib.filterAttrs (_: t: lib.elem t.path (lib.attrValues g.credentials.files)) config.sops.templates);
           serviceConfig = lib.mkMerge [
             (lib.mapAttrs (_: lib.mkDefault) vmSandbox)
             { ReadWritePaths = [ "${config.microvm.stateDir}/${name}" ]; }
@@ -228,10 +222,7 @@ in
           };
           script = credentialScript name g;
         }
-      ) cfg.guests
-      // {
-        "microvm-virtiofsd@".serviceConfig = lib.mapAttrs (_: lib.mkDefault) virtiofsdSandbox;
-      };
+      ) cfg.guests;
 
       # Read by an external guest's deploy tool; no secrets.
       environment.etc = lib.mapAttrs' (name: g:
@@ -242,7 +233,7 @@ in
             inherit (bridge) gateway prefixLength;
             credentials = { image = creds.imageOf name; inherit (creds) label; files = lib.attrNames g.credentials.files; };
             operatorKeys = config.fleet.ssh.authorizedKeys;   # what a host-managed guest's operator gets (profiles/nixos/guest.nix)
-          } // lib.filterAttrs (_: v: v != null) g.slot);
+          } // g.slot);
         }
       ) externalGuests;
 
