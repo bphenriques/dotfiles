@@ -1,12 +1,4 @@
-{ pkgs, lib, osConfig, self, config, ... }:
-let
-  guestBlocks = lib.concatMapAttrs (vmHost: guests:
-    lib.mapAttrs (_: ip: {
-      HostName = ip;
-      ProxyJump = vmHost;
-    }) guests
-  ) osConfig.fleet.microvms;
-in
+{ pkgs, lib, self, config, ... }:
 {
   imports = [
     ./zsh.nix             # POSIX-ish shell
@@ -33,7 +25,7 @@ in
       "pi-zero".User = "pi";
       "rg353m".User = "ark";
       "pixel".User = "bruno";
-    } // guestBlocks;
+    };
   };
 
   programs.tealdeer = {

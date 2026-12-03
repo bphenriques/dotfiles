@@ -90,7 +90,7 @@ in
     services.openssh = {
       enable = true;
       openFirewall = false;   # its unqualified `tcp dport 22 accept` would shadow the rule above
-      # Minted by the host and pinned in fleet.ssh.hostKeys, so the guest's own state cannot replace it.
+      # Minted by the host, so the guest's own state cannot replace it.
       hostKeys = [{ path = "${creds.mountPoint}/${creds.hostKey}"; type = "mldsa44-ed25519"; }];
       generateHostKeys = false;
     };

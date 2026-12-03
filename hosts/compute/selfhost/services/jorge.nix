@@ -5,9 +5,7 @@ let
   guest = config.fleet.microvms.ai.agent-jorge-vm;
 in
 {
-  # A copy is in the guest's sops file (`jorge/api-key`), which ai decrypts onto the guest's credential disk
-  # (hosts/ai/microvm/guests/agent-jorge-vm/credentials.nix). To rotate: delete this file, re-copy it there, switch
-  # ai, restart the VM.
+  # A copy lives in the guest's sops file (`jorge/api-key`): to rotate, delete this file, re-copy it there, switch ai.
   selfhost.runtimeSecrets."jorge-api-server-key" = { }; # openssl rand -hex 32
 
   # Fronts the agent's API, for Open WebUI and phone clients.

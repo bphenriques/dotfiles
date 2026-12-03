@@ -1,6 +1,4 @@
-# The guest's credentials, decrypted here on ai and written onto its read-only credential disk before each start
-# (../../../../../modules/nixos/microvm/host.nix). The guest mounts it at /run/credstore.
-# The secrets stay in the guest's sops file, which ai's key must be a recipient of (dotfiles-private `.sops.yaml`).
+# Decrypted on ai and written onto the guest's read-only credential disk (hosts/ai/README.md#guests).
 { config, inputs, ... }:
 let
   name = "agent-alfredo-vm";

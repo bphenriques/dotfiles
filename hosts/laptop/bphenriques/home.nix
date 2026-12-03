@@ -1,4 +1,4 @@
-{ config, self, osConfig, ... }:
+{ config, lib, self, osConfig, ... }:
 let
   mkIcon = self.lib.builders.mkNerdFontIcon { textColor = config.lib.stylix.colors.withHashtag.base07; };
 
@@ -24,11 +24,20 @@ in
     "z ${config.home.homeDirectory}/.ssh    0700 ${config.home.username} users"
   ];
 
-  # GitHub disconnects instead of skipping an ML-DSA key, which the agent offers first.
-  programs.ssh.settings."github.com" = {
-    IdentitiesOnly = true;
-    IdentityFile = "~/.ssh/id_ed25519";
-  };
+  programs.ssh.settings = {
+    # First use records the ML-DSA host key (otherwise Ed25519 is preferred); a changed key is still refused.
+    "compute storage ai agent-*-vm" = {
+      StrictHostKeyChecking = "accept-new";
+      HostKeyAlgorithms = "^ssh-mldsa44-ed25519";
+    };
+    # GitHub disconnects instead of skipping an ML-DSA key, which the agent offers first.
+    "github.com" = {
+      IdentitiesOnly = true;
+      IdentityFile = "~/.ssh/id_ed25519";
+    };
+  } // lib.concatMapAttrs (vmHost: guests:
+    lib.mapAttrs (_: ip: { HostName = ip; ProxyJump = vmHost; }) guests
+  ) osConfig.fleet.microvms;
 
   gtk.gtk3.bookmarks = map (b: "file://${b.path} ${b.name}") config.my.programs.file-explorer.bookmarks;
 

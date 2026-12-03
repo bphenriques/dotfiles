@@ -17,13 +17,20 @@
 
 3. Create host directory: `hosts/<name>/` with `default.nix`, `hardware-configuration.nix`, `disko.nix`
 
-4. Bootstrap secrets in Bitwarden: `dotfiles-secrets <BITWARDEN_EMAIL> init-host <host> [--luks]`
+4. Bootstrap secrets in Bitwarden: `dotfiles-secrets <BITWARDEN_EMAIL> init-host <host>`. A local install also
+   needs an SSH key item `ssh-key-nixos-<host>`, registered as a read-only deploy key on dotfiles-private.
 
 5. Add the public key printed in step 4 (a post-quantum `age1pq1…` key) to `.sops.yaml` in `dotfiles-private`,
    with the rule `[ *laptop, *<host> ]`, then `sops updatekeys` and `sops rotate -i` its file
 
-After the first boot, pin its host key: add `ssh <host> cat /etc/ssh/ssh_host_mldsa44_ed25519_key.pub` to
-`fleet.ssh.hostKeys` in `hosts/shared.nix` and deploy the laptop.
+## After an install or reinstall
+
+A reinstalled host presents a new host key, which ssh refuses: `ssh-keygen -R <host>`, then connect once. After
+ai, also each guest IP (`ssh-keygen -R <ip>`) and querover's `nix/deploy/ai.known_hosts`.
+
+Rebuilding the laptop: restore `~/.ssh/id_mldsa44_ed25519` from its Bitwarden backup before
+`desktop-post-install`, which keeps an existing key. A new key reaches no host until it is in
+`fleet.ssh.authorizedKeys` and the fleet is deployed from a machine that still has access.
 
 ## Install locally
 

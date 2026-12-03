@@ -85,7 +85,7 @@ BW_SESSION="$(bw-session session "${bw_email}")"
 export BW_SESSION
 
 setup_ssh_key ed25519 id_ed25519 "GitHub, as an authentication and a signing key"
-setup_ssh_key mldsa44-ed25519 id_mldsa44_ed25519 "fleet.ssh.authorizedKeys in hosts/shared.nix, then deploy the fleet"
+[ "$(uname)" = Darwin ] || setup_ssh_key mldsa44-ed25519 id_mldsa44_ed25519 "back it up in Bitwarden; a new key needs fleet.ssh.authorizedKeys and a fleet deploy"
 clone_dotfiles
 ! test -d "${DOTFILES_LOCATION}/hosts/${host}" && fatal "No matching '${host}' under '${DOTFILES_LOCATION}/hosts'"
 import_age_private_key "${host}"

@@ -5,9 +5,6 @@ FLAKE_URL="${FLAKE_URL:-github:bphenriques/dotfiles/${BRANCH_NAME:-main}}"
 DOTFILES_LOCATION="${DOTFILES_LOCATION:-$HOME/.dotfiles}"
 SOPS_AGE_SYSTEM_FILE="/var/lib/sops-nix/system-keys.txt"
 
-# Where disko reads the LUKS password during an install. Named here so the cleanup traps and the writers agree.
-LUKS_TMP_FILE="/tmp/luks-interactive-password.key"
-
 fatal() {
   printf '[FAIL] %s\n' "$1" >&2
   exit 1
@@ -22,7 +19,6 @@ Install NixOS on a new machine.
 Usage:
   $0 remote  <host> <bw-email> <ssh-host>   Install remotely via nixos-anywhere
   $0 local   <host> <bw-email>              Install locally (booted from USB)
-  $0 rescue  <host> <bw-email>              Mount encrypted disks for recovery
 
 Prerequisites: see apps/nixos-install/README.md.
 
@@ -47,8 +43,8 @@ remote_install() {
   local ssh_host="$3"
   local -a extraArgs=()
 
-  # Ensure critical secrets are deleted (sops age key, luks key) even if the script fails
-  trap 'rm -rf "${post_format_files:-}" "${luks_files:-}" "${zfs_keys:-}"' EXIT
+  # Ensure critical secrets are deleted (sops age key, ZFS keys) even if the script fails
+  trap 'rm -rf "${post_format_files:-}" "${zfs_keys:-}"' EXIT
 
   # Pre-flight check: requires local clone (remote runs use FLAKE_URL for actual install)
   ! test -d "${DOTFILES_LOCATION}" && fatal "dotfiles folder not found: ${DOTFILES_LOCATION}"
@@ -67,9 +63,7 @@ remote_install() {
     fatal "Host sops key not found in Bitwarden (item: system-nixos-${host})"
   fi
 
-  # Native-encrypted pools need their key in the installer before disko runs, and on the installed root
-  # for every boot after. Pool names and key locations come from the host config; the value comes from
-  # its sops file, decrypted with the operator age key.
+  # Native-encrypted pools: the key comes from the host's sops file (operator age key), needed by disko and every boot.
   info "Checking for native-encrypted ZFS pools..."
   zfs_keys="$(mktemp -d)"
   sops_file="$(nix eval --raw "${FLAKE_URL}#nixosConfigurations.${host}.config.sops.defaultSopsFile" 2>/dev/null || true)"
@@ -85,17 +79,6 @@ remote_install() {
     extraArgs+=("--disk-encryption-keys" "$key_path" "${zfs_keys}/${pool}.key")
   done < <(nix eval --json "${FLAKE_URL}#nixosConfigurations.${host}.config.disko.devices.zpool" --apply builtins.attrNames | jq -r ".[]")
 
-  info "Checking for luks encryption keys..."
-  luks_files="$(mktemp -d)"
-  if dotfiles-secrets "$bw_email" exists luks-key "$host"; then
-    luks_local_file="${luks_files}/luks-interactive-password.key"
-    luks_disko_expected_file_location="$LUKS_TMP_FILE"
-
-    info "Fetching luks encryption key..."
-    dotfiles-secrets "$bw_email" fetch luks-key "$host" >"${luks_local_file}"
-    extraArgs+=("--disk-encryption-keys" "${luks_disko_expected_file_location}" "${luks_local_file}")
-  fi
-
   nixos-anywhere --flake "${FLAKE_URL}#${host}" --target-host "${ssh_host}" --ssh-option "IdentitiesOnly=yes" --extra-files "$post_format_files" "${extraArgs[@]}"
 }
 
@@ -104,9 +87,6 @@ local_install() {
   local host="$1"
   local bw_email="$2"
 
-  # Both are also removed eagerly below; this is the backstop for a failure in between.
-  trap 'sudo rm -f "$LUKS_TMP_FILE"' EXIT
-
   unlock_bitwarden "$bw_email"
 
   info "Fetching SSH deploy key due to private Github flakes..."
@@ -114,13 +94,7 @@ local_install() {
   dotfiles-secrets "$bw_email" fetch ssh-private-key "${host}" | sudo install -m 600 /dev/stdin /root/.ssh/id_ed25519
   sudo ssh-keygen -f /root/.ssh/id_ed25519 -y | sudo tee /root/.ssh/id_ed25519.pub >/dev/null
 
-  if dotfiles-secrets "$bw_email" exists luks-key "$host"; then
-    info "Fetching luks encryption key..."
-    dotfiles-secrets "$bw_email" fetch luks-key "$host" >"$LUKS_TMP_FILE"
-  fi
-
-  # The remote path decrypts pool keys from sops; a local install expects them already in place, so
-  # fail on the documented precondition rather than at zpool create with an unrelated error.
+  # A local install expects pool keys in place (README); fail here rather than at zpool create.
   local keylocation
   while read -r pool; do
     keylocation="$(nix eval --raw "${FLAKE_URL}#nixosConfigurations.${host}.config.disko.devices.zpool.${pool}.rootFsOptions.keylocation" 2>/dev/null || true)"
@@ -156,19 +130,6 @@ local_install() {
   reboot
 }
 
-rescue() {
-  [[ $# -eq 2 ]] || usage
-  local host="$1"
-  local bw_email="$2"
-
-  trap 'sudo rm -f "$LUKS_TMP_FILE"' EXIT
-
-  unlock_bitwarden "$bw_email"
-
-  dotfiles-secrets "$bw_email" fetch luks-key "$host" >"$LUKS_TMP_FILE" || fatal "No luks key available"
-  sudo disko --mode mount --root-mountpoint /mnt --flake "${FLAKE_URL}#${host}"
-}
-
 [[ $# -lt 1 ]] && usage
 
 case "$1" in
@@ -179,10 +140,6 @@ case "$1" in
   local)
     shift
     local_install "$@"
-    ;;
-  rescue)
-    shift
-    rescue "$@"
     ;;
   *) usage ;;
 esac

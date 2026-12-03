@@ -17,10 +17,6 @@ in
         type = lib.types.listOf lib.types.str;
         description = "SSH public keys authorized across all hosts";
       };
-      hostKeys = lib.mkOption {
-        type = lib.types.attrsOf lib.types.str;
-        description = "Pinned SSH host public key per fleet host and microVM guest, keyed by hostname";
-      };
     };
 
     dns = lib.mkOption {

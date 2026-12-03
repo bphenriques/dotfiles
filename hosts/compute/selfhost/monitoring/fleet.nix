@@ -71,7 +71,7 @@ in
     rules = [{
       name = "fleet";
       rules = [{
-        # Hosts only (guests have GuestDown); escalates the framework's 10m PrometheusTargetDown.
+        # Hosts only, escalating the framework's 10m PrometheusTargetDown (which also covers guests).
         alert = "FleetHostDown";
         expr = ''up{job="node",instance=~"${lib.concatStringsSep "|" (lib.attrNames hostEntries)}"} == 0'';
         "for" = "5m";
@@ -80,4 +80,14 @@ in
       }];
     }];
   };
+
+  # A host that is down takes its exporters and its guests' with it: one critical alert, not a target-down per scrape.
+  services.prometheus.alertmanager.configuration.inhibit_rules = [{
+    source_matchers = [ "alertname=FleetHostDown" ];
+    target_matchers = [ "alertname=PrometheusTargetDown" ];
+    equal = [ "instance" ];
+  }] ++ lib.mapAttrsToList (host: guests: {
+    source_matchers = [ "alertname=FleetHostDown" "instance=${host}" ];
+    target_matchers = [ "alertname=PrometheusTargetDown" ''instance=~"${lib.concatStringsSep "|" (lib.attrNames guests)}"'' ];
+  }) config.fleet.microvms;
 }

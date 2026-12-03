@@ -13,8 +13,7 @@
       vsockCid = 5;
       serviceConfig.MemoryMax = "5G";   # guest RAM plus hypervisor overhead: the cap has to sit above microvm.mem
     };
-    # Built and installed by its own project (`qv-admin deploy`), which keeps the same values in its deploy
-    # parameters and checks them against /etc/microvm-slots/agent-jorge-vm.json. Change both in one sitting.
+    # Built by its own project, which checks these values against its slot at deploy (agent-jorge-vm/README.md).
     agent-jorge-vm = {
       managed = "external";
       ip = "10.20.2.14";

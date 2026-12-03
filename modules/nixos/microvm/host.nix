@@ -4,7 +4,30 @@ let
   cfg = config.my.microvm.host;
   inherit (cfg) bridge;
 
-  inherit (import ./lib/sandboxes.nix) vmSandbox;
+  # Confines the unprivileged VMM to this VM's state; cloud-hypervisor is tap-native so empty caps don't break networking.
+  vmSandbox = {
+    ProtectSystem = "strict";
+    PrivateTmp = true;
+    ProtectHome = true;
+    NoNewPrivileges = true;
+    CapabilityBoundingSet = "";
+    LockPersonality = true;
+    RestrictSUIDSGID = true;
+    ProtectClock = true;
+    ProtectKernelTunables = true;
+    ProtectKernelModules = true;
+    ProtectControlGroups = true;
+    ProtectProc = "invisible";
+    ProcSubset = "pid";
+    DevicePolicy = "closed";
+    DeviceAllow = [ "/dev/kvm rw" "/dev/net/tun rw" ];
+    RestrictNamespaces = true;
+    SystemCallArchitectures = "native";
+    RestrictRealtime = true;
+    MemoryDenyWriteExecute = true;
+    RestrictAddressFamilies = [ "AF_UNIX" "AF_INET" "AF_INET6" "AF_NETLINK" ];
+    SystemCallFilter = [ "@system-service" ];
+  };
   creds = import ./lib/credentials.nix;
 
   ownIp = config.fleet.lan.hosts.${config.networking.hostName} or null;
@@ -19,8 +42,7 @@ let
   hostGuests = lib.filterAttrs (_: g: g.managed == "host") cfg.guests;
   externalGuests = lib.filterAttrs (_: g: g.managed == "external") cfg.guests;
 
-  # Plaintext stays on tmpfs under /run. The VMM opens the image itself, so it is microvm's; inside, only guest root reads it.
-  # The guest's SSH host key is minted here once and kept in the unit's state, so it survives the guest's volume.
+  # Plaintext stays on tmpfs; the VMM opens the image, so it is microvm's. The host key outlives the guest's volume.
   credentialScript = name: g: let image = creds.imageOf name; dir = dirOf image; in ''
     set -euo pipefail
     key="$STATE_DIRECTORY/${creds.hostKey}"
@@ -82,12 +104,7 @@ in
           managed = lib.mkOption {
             type = lib.types.enum [ "host" "external" ];
             default = "host";
-            description = ''
-              host: built from this flake and installed at each switch (microvm.vms).
-              external: built and installed by its own project; this host keeps only the slot (network, egress,
-              sandbox, autostart, credential disk, operator keys) and publishes it at /etc/microvm-slots/<name>.json for that
-              project's deploy tool to check.
-            '';
+            description = "host: built from this flake and installed at each switch. external: built by its own project, which deploys against this host's slot (/etc/microvm-slots/<name>.json).";
           };
           slot = lib.mkOption {
             type = lib.types.attrsOf lib.types.anything;
@@ -257,8 +274,7 @@ in
           options = [ "NOPASSWD" ];
         }) externalGuests;
       }];
-      # A guest's volume holds its private keys and data: only the hypervisor's user may read it (upstream leaves
-      # it 0644). `z` adjusts existing files at boot and on every switch.
+      # A guest's volume holds its data: only the hypervisor's user may read it (upstream leaves it 0644).
       systemd.tmpfiles.settings."10-microvm-volumes"."${config.microvm.stateDir}/*/*.img".z = {
         user = "microvm"; group = "kvm"; mode = "0600";
       };

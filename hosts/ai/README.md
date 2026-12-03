@@ -7,8 +7,8 @@ them through `fleet.ai`.
 
 It also hosts two sealed [guests](#guests), which reach them through their bridge gateway.
 
-Powered on over Wake-on-LAN when needed; suspend is off, so it is either running or off. What depends on
-it fails per request meanwhile and recovers on its own.
+Always on; suspend is off. What depends on it fails per request while it is down and recovers on its own,
+and `FleetHostDown` alerts.
 
 ## Hardware
 
@@ -84,9 +84,9 @@ own sops file in dotfiles-private, encrypted to the laptop and ai. ai decrypts t
 and writes a read-only disk before every start; the guest mounts it at `/run/credstore`, where units read
 their file as root (`EnvironmentFile=`, mount credentials). The disk is required by the VM, so a failed
 rebuild keeps the guest down, and a changed secret restarts it in the same switch. The disk also carries the
-guest's ML-DSA host key, minted once by ai (`/var/lib/microvm-credentials/<guest>/`) and pinned in
-`fleet.ssh.hostKeys`, so neither the guest's state nor a lost volume changes its identity. The slot also carries
-`fleet.ssh.authorizedKeys`, so an external guest admits the same operator keys.
+guest's ML-DSA host key, minted once by ai (`/var/lib/microvm-credentials/<guest>/`), so neither the guest's
+state nor a lost volume changes its identity. The slot also carries `fleet.ssh.authorizedKeys`, so an external
+guest admits the same operator keys.
 
 Adding a guest:
 
@@ -97,9 +97,9 @@ Adding a guest:
 3. Secrets: `hosts/<name>/{default.nix,secrets.yaml}` in dotfiles-private (`.sops.yaml` already covers
    `agent-*`), then `guests/<name>/credentials.nix`, imported in [`microvm/host.nix`](microvm/host.nix) beside
    the guest's egress.
-4. Push dotfiles-private, `nix flake update dotfiles-private`, deploy ai.
-5. Pin its host key: put `ssh root@ai ssh-keygen -y -f /var/lib/microvm-credentials/<name>/ssh_host_mldsa44_ed25519_key`
-   in `fleet.ssh.hostKeys` and deploy the laptop (an external guest's project pins it too).
+4. Push dotfiles-private, `nix flake update dotfiles-private`, deploy ai and compute (scrape target, alerts).
+5. An external guest's project pins its host key:
+   `ssh root@ai ssh-keygen -y -f /var/lib/microvm-credentials/<name>/ssh_host_mldsa44_ed25519_key`.
 
 Accepted: a guest escaping its VMM lands as the shared `microvm` user, which can reach the other guests' disks;
 `kvm` membership on ai is root-equivalent (the deploy user already is a nix trusted user); the laptop still admits

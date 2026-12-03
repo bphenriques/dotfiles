@@ -18,6 +18,5 @@ The project keeps the same slot values in its deploy parameters, and its deploy 
 
 ## Secrets
 
-In dotfiles-private `hosts/agent-jorge-vm/secrets.yaml`: `quero-ver/contact`, `quero-ver/ntfy-token`,
-`quero-ver/forge-token`, `jorge/api-key` (a copy of compute's `jorge-api-server-key`). `ai`'s key is a recipient of
-that file (`.sops.yaml`). After editing one, switch `ai`: it rebuilds the disk and restarts the VM.
+Its secrets are in dotfiles-private `hosts/agent-jorge-vm/secrets.yaml` ([`credentials.nix`](credentials.nix)). After
+editing one, switch `ai`: it rebuilds the disk and restarts the VM.

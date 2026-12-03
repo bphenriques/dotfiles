@@ -8,15 +8,7 @@ let
     if slots.${name}.stateRoot != null then slots.${name}.stateRoot
     else self.nixosConfigurations.${name}.config.my.microvm.guest.stateRoot;
 
-  guestScope = {
-    rules = [{
-      name = "guests";
-      rules = [
-        { alert = "GuestDown"; expr = ''up{instance=~"${lib.concatStringsSep "|" (lib.attrNames guests)}"} == 0''; for = "5m"; labels.severity = "warning"; annotations.summary = "{{ $labels.instance }} is unreachable"; }
-      ];
-    }];
-  };
-
+  # A guest that is down is the framework's PrometheusTargetDown; these add what that does not cover.
   mkScope = name: _:
     let
       stateRoot = stateRootOf name;
@@ -32,5 +24,5 @@ let
     };
 in
 {
-  selfhost.monitoring.scopes = lib.optionalAttrs (guests != { }) (lib.mapAttrs mkScope guests // { guests = guestScope; });
+  selfhost.monitoring.scopes = lib.mapAttrs mkScope guests;
 }

@@ -13,7 +13,7 @@ let
   };
 in
 {
-  mkMicrovmGuest = { hostName, system ? "x86_64-linux", configPath, guestPlacement, fleetFacts ? { } }:
+  mkMicrovmGuest = { hostName, system ? "x86_64-linux", configPath, guestPlacement, fleetFacts }:
     nixpkgs.lib.nixosSystem {
       inherit system;
       specialArgs = mkSpecialArgs { inherit hostName system; } // { inherit fleetFacts; };
