@@ -33,21 +33,23 @@ clone_dotfiles() {
   fi
 }
 
+# Creates ~/.ssh/<file> of <type> unless present, then shows where its public half goes.
 setup_ssh_key() {
-  if [ ! -f "$HOME/.ssh/id_ed25519" ]; then
-    info "SSH Key - Generating new key pair (you will be prompted for a passphrase)..."
+  local type="$1" file="$2" destination="$3"
+  if [ ! -f "$HOME/.ssh/$file" ]; then
+    info "SSH Key - Generating $file (you will be prompted for a passphrase)..."
     mkdir -p "$HOME/.ssh"
     chmod 700 "$HOME/.ssh"
-    ssh-keygen -t ed25519 -a 100 -f "$HOME/.ssh/id_ed25519" -C "${USER}@$(hostname)"
+    ssh-keygen -t "$type" -a 100 -f "$HOME/.ssh/$file" -C "${USER}@$(hostname)"
 
-    success "SSH Key - Generated at ~/.ssh/id_ed25519"
+    success "SSH Key - Generated at ~/.ssh/$file"
     echo ""
-    echo "Public key (add to GitHub as an authentication and a signing key):"
-    cat "$HOME/.ssh/id_ed25519.pub"
+    echo "Public key ($destination):"
+    cat "$HOME/.ssh/$file.pub"
     echo ""
-    read -rp "Add it to GitHub, then press Enter to continue..."
+    read -rp "Add it there, then press Enter to continue..."
   else
-    info "SSH Key - Already exists. Skipping."
+    info "SSH Key - $file already exists. Skipping."
   fi
 }
 
@@ -82,7 +84,8 @@ info "Unlocking Bitwarden account (${bw_email})..."
 BW_SESSION="$(bw-session session "${bw_email}")"
 export BW_SESSION
 
-setup_ssh_key
+setup_ssh_key ed25519 id_ed25519 "GitHub, as an authentication and a signing key"
+setup_ssh_key mldsa44-ed25519 id_mldsa44_ed25519 "fleet.ssh.authorizedKeys in hosts/shared.nix, then deploy the fleet"
 clone_dotfiles
 ! test -d "${DOTFILES_LOCATION}/hosts/${host}" && fatal "No matching '${host}' under '${DOTFILES_LOCATION}/hosts'"
 import_age_private_key "${host}"

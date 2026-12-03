@@ -96,6 +96,7 @@ in
       oidc = {
         pocket-id.enable = true;
         rotation.enable = true; # weekly @ 03:00
+        provider.signingAlgorithm = "ES384"; # rotated once with `pocket-id key-rotate --alg ES384` (2026-12-03)
       };
     };
 

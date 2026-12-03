@@ -221,9 +221,9 @@ in
       // lib.mapAttrs' (name: g:
         lib.nameValuePair "microvm-credentials-${name}" (lib.mkIf (g.credentials.image != null) {
           description = "Credential disk for MicroVM '${name}'";
-          # `wantedBy`, never `requiredBy`: Requires= would propagate this unit's restarts to the VM.
+          # Fails closed: a guest never starts on a stale disk or none. Each start of the VM rebuilds it.
           before = [ "microvm@${name}.service" ];
-          wantedBy = [ "microvm@${name}.service" ];
+          requiredBy = [ "microvm@${name}.service" ];
           path = [ pkgs.coreutils pkgs.e2fsprogs ];
           serviceConfig = { Type = "oneshot"; UMask = "0077"; };
           script = credentialScript name g;

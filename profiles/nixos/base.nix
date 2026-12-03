@@ -18,6 +18,7 @@
       MaxAuthTries = 3;
       LoginGraceTime = "30s";
     };
+    authorizedKeysInHomedir = false;   # only declared keys; a stray ~/.ssh/authorized_keys grants nothing
   };
   programs.ssh.knownHosts = lib.mapAttrs (name: publicKey: {
     inherit publicKey;

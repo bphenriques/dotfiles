@@ -19,7 +19,11 @@
 
 4. Bootstrap secrets in Bitwarden: `dotfiles-secrets <BITWARDEN_EMAIL> init-host <host> [--luks]`
 
-5. Add the public key printed in step 4 to `.sops.yaml` in `dotfiles-private`
+5. Add the public key printed in step 4 (a post-quantum `age1pq1…` key) to `.sops.yaml` in `dotfiles-private`,
+   with the rule `[ *laptop, *<host> ]`, then `sops updatekeys` and `sops rotate -i` its file
+
+After the first boot, pin its host key: add `ssh <host> cat /etc/ssh/ssh_host_mldsa44_ed25519_key.pub` to
+`fleet.ssh.hostKeys` in `hosts/shared.nix` and deploy the laptop.
 
 ## Install locally
 

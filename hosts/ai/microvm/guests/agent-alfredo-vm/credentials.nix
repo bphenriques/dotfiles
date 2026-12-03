@@ -4,13 +4,8 @@
 { config, inputs, ... }:
 let
   name = "agent-alfredo-vm";
-  secret = key: {
-    sopsFile = inputs.dotfiles-private.hosts.${name}.sopsSecretsFile;
-    inherit key;
-    # Its start rebuilds the disk first. With install-microvm in the same restart, a switch that also changes the
-    # guest boots the new runner: alone, the restart ran before install updated `current` (2026-12-03).
-    restartUnits = [ "install-microvm-${name}.service" "microvm@${name}.service" ];
-  };
+  sopsFile = inputs.dotfiles-private.hosts.${name}.sopsSecretsFile;
+  secret = key: { inherit sopsFile key; };
   placeholder = config.sops.placeholder;
 in
 {
@@ -29,6 +24,9 @@ in
     '';
     "${name}/hermes.env".content = "API_SERVER_KEY=${placeholder."${name}/api-key"}\n";
   };
+
+  # A changed secret restarts the guest in the switch's normal order, after install-microvm; its start rebuilds the disk.
+  systemd.services."microvm@${name}".restartTriggers = [ sopsFile ];
 
   my.microvm.host.guests.${name}.credentials.files = {
     "smb-credentials" = config.sops.templates."${name}/smb-credentials".path;

@@ -5,8 +5,7 @@ coding, images and embeddings, each model a [Gufo](https://github.com/gufo-org/g
 and whisper.cpp (native, Vulkan) serves speech-to-text. The chat UI and the laptop's coding agent reach
 them through `fleet.ai`.
 
-It also hosts the sealed [`agent-alfredo-vm`](microvm/guests/agent-alfredo-vm), which reaches them
-through its bridge gateway.
+It also hosts two sealed [guests](#guests), which reach them through their bridge gateway.
 
 Powered on over Wake-on-LAN when needed; suspend is off, so it is either running or off. What depends on
 it fails per request meanwhile and recovers on its own.
@@ -64,16 +63,6 @@ No endpoint authenticates, so reachability is the access control and `firewall.n
 gate: compute and laptop, nothing else. The guest's seal opens it only inference and whisper, on the bridge
 address; see [`microvm/`](microvm) for its holes.
 
-### Guest secrets
-
-A guest holds no decryption key: guests do not import sops-nix. Each keeps its own sops file in dotfiles-private,
-encrypted to the laptop and ai. ai decrypts it and writes the files onto a read-only disk before every start
-(`<guest>/credentials.nix`, set `credentials.image` in [`guests/default.nix`](microvm/guests/default.nix)), which
-the guest mounts at `/run/credstore`. Services read it with `LoadCredential=<name>`, or the path for root-run
-`EnvironmentFile`s and mounts. A changed secret restarts the guest in the same switch. An external guest's
-slot (`/etc/microvm-slots/<name>.json`) also carries `fleet.ssh.authorizedKeys`, which its deploy tool checks
-against the image, so operator keys stay the same on both kinds.
-
 llama-swap decides which models share the iGPU (see [Memory](#memory)); whisper's model sits in the
 separate VRAM carve-out.
 
@@ -83,6 +72,19 @@ start towards the LAN, the guests, the host or the internet, since the models ar
 each one through the port podman publishes on the host's loopback (output path, so the forward drop never sees it;
 replies are `ct established`). Containers on the same bridge can still reach each other (no `br_netfilter`); they
 are the same image serving local models, so that is accepted.
+
+## Guests
+
+Two sealed microVMs, allocated in [`guests/default.nix`](microvm/guests/default.nix): `agent-alfredo-vm` is
+built from this flake and installed at each switch; `agent-jorge-vm` is built by its own project, which keeps
+only the slot here (`/etc/microvm-slots/<name>.json`) and checks its image against it at deploy.
+
+A guest holds no decryption key, so a guest that declares `sops.*` fails to evaluate. Its secrets stay in its
+own sops file in dotfiles-private, encrypted to the laptop and ai. ai decrypts them in `<guest>/credentials.nix`
+and writes a read-only disk before every start; the guest mounts it at `/run/credstore`, where units read
+their file as root (`EnvironmentFile=`, mount credentials). The disk is required by the VM, so a failed
+rebuild keeps the guest down, and a changed secret restarts it in the same switch. The slot also carries
+`fleet.ssh.authorizedKeys`, so an external guest admits the same operator keys.
 
 ## Models
 

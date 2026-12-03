@@ -4,11 +4,8 @@
 { config, inputs, ... }:
 let
   name = "agent-jorge-vm";
-  secret = key: {
-    sopsFile = inputs.dotfiles-private.hosts.${name}.sopsSecretsFile;
-    inherit key;
-    restartUnits = [ "microvm@${name}.service" ];   # its start rebuilds the disk first
-  };
+  sopsFile = inputs.dotfiles-private.hosts.${name}.sopsSecretsFile;
+  secret = key: { inherit sopsFile key; };
   placeholder = config.sops.placeholder;
 in
 {
@@ -33,6 +30,9 @@ in
       API_SERVER_KEY=${placeholder."${name}/api-key"}
     '';
   };
+
+  # A changed secret restarts the guest in the switch's normal order; its start rebuilds the disk.
+  systemd.services."microvm@${name}".restartTriggers = [ sopsFile ];
 
   my.microvm.host.guests.${name}.credentials.files = {
     "quero-ver.env" = config.sops.templates."${name}/quero-ver.env".path;
