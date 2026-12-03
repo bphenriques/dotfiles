@@ -65,8 +65,8 @@ Git over SSH to gitea on compute, as the `personal-agent` service account declar
   manager starts processes outside it. The token reaches every calendar of the account, sharing included; only the
   sync's `collections` limits it to the shared one. Deleted events stay in Google's bin for 30 days; edits have no history.
 - **No backup of `/var/lib/hermes`.** It holds the agent's memory, sessions and tokens (~50M), all
-  rebuildable: what matters lives on the NAS, which is backed up. Losing it means a new SSH host key, so
-  re-key the guest's sops file from the laptop (`base-microvm`), sign in to Cookidoo and redo the forge key.
+  rebuildable: what matters lives on the NAS, which is backed up. Losing it means a new SSH host key
+  (`ssh-keygen -R` the guest), signing in to Cookidoo again and redoing the forge key.
 - **The API key crosses the LAN in plain HTTP** on the compute to ai hop; clients reach Traefik over TLS.
   Reading it takes an on-path attacker on the LAN, and the guest admits the API only from compute.
 - **ai's guest subnet is routable.** The guest's firewall is the single gate: a LAN host routed through
@@ -91,7 +91,7 @@ To rotate the Google client secret, add a secret to the client (Google Auth Plat
 
 ## Setup (one-time)
 
-1. **Storage** generates the SMB password (`/var/lib/homelab-secrets/smb-password-machine-agent-alfredo-vm`). Put it in `dotfiles-private/hosts/agent-alfredo-vm/secrets.yaml` as `smb.password` and `sops encrypt -i` it; the guest decrypts with its SSH host key.
+1. **Storage** generates the SMB password (`/var/lib/homelab-secrets/smb-password-machine-agent-alfredo-vm`). Put it in `dotfiles-private/hosts/agent-alfredo-vm/secrets.yaml` as `smb.password` and `sops encrypt -i` it. ai decrypts it for the guest ([credentials.nix](credentials.nix)).
 2. **API key**: copy `/var/lib/homelab-secrets/hermes-api-server-key` from compute into the same file as `hermes.api-key`, then deploy ai.
 3. **Forge**: generate the keypair here (`sudo -u hermes ssh-keygen -t ed25519 -N "" -C personal-agent@agent-alfredo-vm -f /var/lib/hermes/.ssh/id_ed25519`), declare the public half on compute, pin the host key (`sudo -u hermes sh -c 'ssh-keyscan -p 2222 <compute-ip> >> /var/lib/hermes/.ssh/known_hosts'`), then add `personal-agent` to the repository with write access in gitea, which the framework does not provision. Verify with `sudo -u hermes ssh -p 2222 -T gitea@<compute-ip>`.
 4. **Cookidoo**: sign in once with `sudo -u hermes cookidoo login`.

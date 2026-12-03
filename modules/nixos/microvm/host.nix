@@ -80,7 +80,7 @@ in
             description = ''
               host: built from this flake and installed at each switch (microvm.vms).
               external: built and installed by its own project; this host keeps only the slot (network, egress,
-              sandbox, autostart, credential disk) and publishes it at /etc/microvm-slots/<name>.json for that
+              sandbox, autostart, credential disk, operator keys) and publishes it at /etc/microvm-slots/<name>.json for that
               project's deploy tool to check.
             '';
           };
@@ -241,6 +241,7 @@ in
             inherit (g) ip mac vsockCid;
             inherit (bridge) gateway prefixLength;
             credentials = { inherit (g.credentials) image label; files = lib.attrNames g.credentials.files; };
+            operatorKeys = config.fleet.ssh.authorizedKeys;   # what a host-managed guest's operator gets (profiles/nixos/guest.nix)
           } // lib.filterAttrs (_: v: v != null) g.slot);
         }
       ) externalGuests;

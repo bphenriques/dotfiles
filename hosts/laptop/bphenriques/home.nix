@@ -24,6 +24,12 @@ in
     "z ${config.home.homeDirectory}/.ssh    0700 ${config.home.username} users"
   ];
 
+  # GitHub disconnects instead of skipping an ML-DSA key, which the agent offers first.
+  programs.ssh.settings."github.com" = {
+    IdentitiesOnly = true;
+    IdentityFile = "~/.ssh/id_ed25519";
+  };
+
   gtk.gtk3.bookmarks = map (b: "file://${b.path} ${b.name}") config.my.programs.file-explorer.bookmarks;
 
   my.programs.file-explorer = {

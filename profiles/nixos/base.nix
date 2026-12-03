@@ -36,10 +36,6 @@
   time.timeZone = "Europe/Lisbon";
   i18n.defaultLocale = "en_GB.UTF-8";
 
-  # Secrets: Ensure the secret sops file's permission do not diverge
-  systemd.tmpfiles.rules = lib.optional (config.sops.age.keyFile != null)
-    "z ${config.sops.age.keyFile} 0600 root root -";
-
   # Disable defaults that are not required
   programs.nano.enable = false;
   documentation.nixos.enable = false;

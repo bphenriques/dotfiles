@@ -7,7 +7,7 @@ let
   secret = key: {
     sopsFile = inputs.dotfiles-private.hosts.${name}.sopsSecretsFile;
     inherit key;
-    restartUnits = [ "microvm-credentials-${name}.service" ];   # the VM sees a new disk only at its next restart
+    restartUnits = [ "microvm@${name}.service" ];   # its start rebuilds the disk first
   };
   placeholder = config.sops.placeholder;
 in

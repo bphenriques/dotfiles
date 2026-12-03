@@ -3,7 +3,10 @@ let
   guests = import ./guests;
 in
 {
-  imports = [ ./guests/agent-jorge-vm/credentials.nix ];
+  imports = [
+    ./guests/agent-alfredo-vm/credentials.nix
+    ./guests/agent-jorge-vm/credentials.nix
+  ];
 
   my.microvm.host = {
     enable = true;

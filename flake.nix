@@ -121,6 +121,7 @@
           guestPlacement = {
             inherit (entry) ip mac vsockCid;
             inherit (table.bridge) gateway prefixLength;
+            credentials = entry.credentials or { };
           };
         }) (hostManaged table.guests)) (import ./hosts/microvms.nix);
       in {

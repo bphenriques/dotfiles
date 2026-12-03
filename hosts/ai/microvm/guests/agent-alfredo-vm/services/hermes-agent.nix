@@ -83,11 +83,11 @@ in
   # The mounts force their group with 0660, so membership is the whole of the agent's write access.
   users.users.hermes.extraGroups = [ "vault" "recipes" ];
 
-  # A copy of the key compute generates for Open WebUI (hosts/compute/selfhost/services/hermes.nix).
-  sops.secrets."hermes/api-key" = { };
-  sops.templates."hermes.env".content = "API_SERVER_KEY=${config.sops.placeholder."hermes/api-key"}\n";
-  services.hermes-agent.environmentFiles = [ config.sops.templates."hermes.env".path ];
-
-  # ProtectSystem = "strict" would otherwise keep the vault read-only whatever the group allows.
-  systemd.services.hermes-agent.serviceConfig.ReadWritePaths = [ alfredoVm.vaultRoot alfredoVm.recipesRoot ];
+  systemd.services.hermes-agent.serviceConfig = {
+    # The key compute generates for Open WebUI (hosts/compute/selfhost/services/hermes.nix), via ../credentials.nix.
+    # Not services.hermes-agent.environmentFiles, which copies it into HERMES_HOME where the agent can read it.
+    EnvironmentFile = "/run/credstore/hermes.env";
+    # ProtectSystem = "strict" would otherwise keep the vault read-only whatever the group allows.
+    ReadWritePaths = [ alfredoVm.vaultRoot alfredoVm.recipesRoot ];
+  };
 }

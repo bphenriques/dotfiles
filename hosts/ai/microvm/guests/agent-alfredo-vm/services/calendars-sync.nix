@@ -1,8 +1,10 @@
 # The calendars Alfredo reads and writes, kept as a vdir. See ../README.md for the one-time Google sign-in.
-{ config, lib, pkgs, alfredoVm, private, fleetFacts, ... }:
+{ lib, pkgs, alfredoVm, private, fleetFacts, ... }:
 let
   state = "${alfredoVm.stateRoot}/vdirsyncer";   # the Google token and the sync status
-  secret = name: config.sops.secrets."calendar/google/${name}".path;
+  # The agent runs the sync itself, so it reads copies of ../credentials.nix's files it cannot replace.
+  creds = "/run/calendars-credentials";
+  credFiles = [ "radicale-password" "google-client-id" "google-client-secret" ];
 
   conf = pkgs.writeText "vdirsyncer.conf" ''
     [general]
@@ -21,7 +23,7 @@ let
     type = "caldav"
     url = "${fleetFacts.publicUrls.radicale-dav}/${private.calendars.radicale}/"
     username = "personal-agent"
-    password.fetch = ["command", "cat", "${config.sops.secrets."radicale/password".path}"]
+    password.fetch = ["command", "cat", "${creds}/radicale-password"]
 
     [storage radicale_local]
     type = "filesystem"
@@ -39,8 +41,8 @@ let
     [storage google_remote]
     type = "google_calendar"
     token_file = "${state}/google-token.json"
-    client_id.fetch = ["command", "cat", "${secret "clientId"}"]
-    client_secret.fetch = ["command", "cat", "${secret "clientSecret"}"]
+    client_id.fetch = ["command", "cat", "${creds}/google-client-id"]
+    client_secret.fetch = ["command", "cat", "${creds}/google-client-secret"]
 
     [storage google_local]
     type = "filesystem"
@@ -73,9 +75,8 @@ in
 
   environment.systemPackages = [ vdirsyncer ];   # `sudo -u hermes vdirsyncer-alfredo discover` signs in once
 
-  sops.secrets."calendar/google/clientId".owner = "hermes";
-  sops.secrets."calendar/google/clientSecret".owner = "hermes";
-  sops.secrets."radicale/password".owner = "hermes";
+  systemd.tmpfiles.rules = [ "d ${creds} 0750 root hermes -" ]
+    ++ map (f: "C ${creds}/${f} 0440 root hermes - /run/credstore/${f}") credFiles;
 
   systemd.services.calendars-sync = {
     description = "Sync Alfredo's calendars with their servers";

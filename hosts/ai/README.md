@@ -64,6 +64,16 @@ No endpoint authenticates, so reachability is the access control and `firewall.n
 gate: compute and laptop, nothing else. The guest's seal opens it only inference and whisper, on the bridge
 address; see [`microvm/`](microvm) for its holes.
 
+### Guest secrets
+
+A guest holds no decryption key: guests do not import sops-nix. Each keeps its own sops file in dotfiles-private,
+encrypted to the laptop and ai. ai decrypts it and writes the files onto a read-only disk before every start
+(`<guest>/credentials.nix`, set `credentials.image` in [`guests/default.nix`](microvm/guests/default.nix)), which
+the guest mounts at `/run/credstore`. Services read it with `LoadCredential=<name>`, or the path for root-run
+`EnvironmentFile`s and mounts. A changed secret restarts the guest in the same switch. An external guest's
+slot (`/etc/microvm-slots/<name>.json`) also carries `fleet.ssh.authorizedKeys`, which its deploy tool checks
+against the image, so operator keys stay the same on both kinds.
+
 llama-swap decides which models share the iGPU (see [Memory](#memory)); whisper's model sits in the
 separate VRAM carve-out.
 

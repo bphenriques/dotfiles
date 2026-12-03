@@ -11,4 +11,6 @@
       { image = "hermes-state.img"; label = "hermes-state"; mountPoint = alfredoVm.stateRoot; size = 4096; } # host key + hermes state
     ];
   };
+
+  fileSystems.${alfredoVm.stateRoot}.neededForBoot = true;   # hermes-agent-setup writes HERMES_HOME during activation
 }

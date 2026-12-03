@@ -1,17 +1,11 @@
-{ config, lib, pkgs, inputs, private, ... }:
+{ config, lib, inputs, ... }:
 let
   cfg = config.my.microvm.guest;
-
-  hostKeyDir = "${cfg.stateRoot}/.ssh-host-keys";
-  sshHostKey = "${hostKeyDir}/ssh_host_ed25519_key";
-  ageKeyFile = "${cfg.stateRoot}/.sops-age.key";
-  hasSecrets = config.sops.secrets != { } || config.sops.templates != { };
+  credstore = "/run/credstore";   # systemd's own: LoadCredential=<name> looks here
 in
 {
-  imports = [
-    inputs.microvm.nixosModules.microvm
-    inputs.sops-nix.nixosModules.sops
-  ];
+  # No sops-nix: a guest holds no decryption key, so `sops.*` here fails to evaluate. Secrets come from the host.
+  imports = [ inputs.microvm.nixosModules.microvm ];
 
   options.my.microvm.guest = {
     ip = lib.mkOption { type = lib.types.str; };
@@ -21,7 +15,19 @@ in
     prefixLength = lib.mkOption { type = lib.types.int; };
     stateRoot = lib.mkOption {
       type = lib.types.str;
-      description = "Persistent dir for the SSH host key and the sops age key.";
+      description = "Persistent dir for the SSH host key.";
+    };
+    credentials = {
+      image = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Host path of the credential disk the host builds before each start, mounted read-only at /run/credstore.";
+      };
+      label = lib.mkOption {
+        type = lib.types.str;
+        default = "host-creds";
+        description = "Its ext4 label, as the host writes it.";
+      };
     };
     tap = lib.mkOption {
       type = lib.types.str;
@@ -96,26 +102,21 @@ in
     services.openssh = {
       enable = true;
       openFirewall = false;   # its unqualified `tcp dport 22 accept` would shadow the rule above
-      hostKeys = [{ path = sshHostKey; type = "ed25519"; }];
+      hostKeys = [{ path = "${cfg.stateRoot}/.ssh-host-keys/ssh_host_ed25519_key"; type = "ed25519"; }];
     };
 
-    fileSystems.${cfg.stateRoot}.neededForBoot = true; # Ensure identity is present when sops needs it
-    sops = lib.mkIf hasSecrets {
-      defaultSopsFile = private.sopsSecretsFile;
-      age.keyFile = ageKeyFile;
-      age.sshKeyPaths = [ sshHostKey ];
+    microvm.volumes = lib.optional (cfg.credentials.image != null) {
+      inherit (cfg.credentials) image;
+      mountPoint = credstore;
+      size = 0;
+      autoCreate = false;
+      readOnly = true;
     };
-    system.activationScripts.sshHostKeyInit.text = ''
-      if [ ! -e ${sshHostKey} ]; then
-        install -d -m 700 ${hostKeyDir}
-        ${pkgs.openssh}/bin/ssh-keygen -t ed25519 -N "" -f ${sshHostKey}
-      fi
-    '';
-    system.activationScripts.ageKeyInit.text = ''
-      if [ ! -e ${ageKeyFile} ]; then
-        (umask 077; ${pkgs.age}/bin/age-keygen -pq -o ${ageKeyFile})
-      fi
-    '';
-    system.activationScripts.setupSecrets = lib.mkIf hasSecrets { deps = [ "sshHostKeyInit" "ageKeyInit" ]; };
+    fileSystems.${credstore} = lib.mkIf (cfg.credentials.image != null) {
+      device = lib.mkForce "/dev/disk/by-label/${cfg.credentials.label}";   # the host labels it; a volume `label` here warns
+      options = [ "ro" ];
+      neededForBoot = true;   # present before activation and any unit that reads it
+      noCheck = true;   # rebuilt from scratch before every start; fsck fails on the read-only image
+    };
   };
 }

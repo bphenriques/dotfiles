@@ -6,7 +6,7 @@
   selfhost.storage.mounts.smb = {
     enable = true;
     hostname = config.fleet.lan.hosts.storage;
-    credentialsPath = config.sops.templates."smb-credentials".path;
+    credentialsPath = "/run/credstore/smb-credentials";   # ./credentials.nix
     shares = {
       notes = {
         localMount = alfredoVm.vaultRoot;
@@ -22,10 +22,4 @@
       };
     };
   };
-
-  sops.secrets."smb/password" = { };
-  sops.templates."smb-credentials".content = ''
-    username=machine-agent-alfredo-vm
-    password=${config.sops.placeholder."smb/password"}
-  '';
 }
