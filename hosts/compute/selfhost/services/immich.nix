@@ -100,6 +100,7 @@ lib.mkMerge [
       oauth = {
         autoRegister = true;
         defaultStorageQuota = 30; # GiB
+        signingAlgorithm = "ES384"; # Pocket-ID's key (`pocket-id key-rotate --alg ES384`); Immich does not read it from discovery
       };
 
       storageTemplate = {
