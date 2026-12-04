@@ -36,6 +36,9 @@ in
   # Secrets: Ensure the secret sops file's permission do not diverge
   systemd.tmpfiles.rules = lib.optional (config.sops.age.keyFile != null)
     "z ${config.sops.age.keyFile} 0600 root root -";
+  # Only the host's post-quantum key file decrypts; sops-nix would otherwise also load the SSH host keys.
+  sops.age.sshKeyPaths = [ ];
+  sops.gnupg.sshKeyPaths = [ ];
 
   # Invert { hostname = ip; } to { ip = [hostnames]; } for /etc/hosts.
   networking.hosts = lib.foldlAttrs (acc: name: ip: acc // { ${ip} = (acc.${ip} or [ ]) ++ [ name ]; }) { } fleetHosts;

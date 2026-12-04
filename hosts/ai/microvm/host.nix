@@ -29,7 +29,6 @@ in
           allowHostPorts = [ config.fleet.ai.endpoint.port config.fleet.ai.speechEndpoint.port ];   # inference and speech-to-text
           allowLan = [
             { host = "storage"; ports = [ 445 ]; }   # its NAS doors
-            { inherit (config.fleet.forge.sshEndpoint) host; ports = [ config.fleet.forge.sshEndpoint.port ]; }   # its own repo
             { host = "compute"; ports = [ 443 ]; }   # Traefik, for Radicale; it reaches every route, as a restricted WireGuard peer does
           ];
         };

@@ -91,17 +91,15 @@ Two grants, both runtime. Neither needs a commit or a deploy.
    renders the config as a QR to scan. `--conf` prints the config instead, for someone you cannot hand
    a screen to, which means sending a live credential: fine for the restricted tier, never for
    `--full-access`.
-2. **Identity**, once they are connected: `sudo pocket-id-manage guest invite <email> --firstName <name>`
-   creates the account in the `guests` group and emails a one-time link. Without SMTP, create the user
-   in the Pocket-ID admin UI and mint the link with `pocket-id one-time-access-token <username>`. It
-   signs them in once; they register a passkey from there.
+2. **Identity**, once they are connected: in the Pocket-ID admin UI, create the user in the `guests` group
+   and give them a one-time login code (there is no outbound mail). It signs them in once; they register a
+   passkey from there.
 
 Their Immich account appears on first login, at the quota in `selfhost/services/immich.nix`. Raise it
 per person in the Immich admin UI; it is set at creation and never reconciled, so the change sticks.
 Uploads land under their Pocket-ID username rather than a UUID.
 
-Offboarding is `pocket-id-manage guest remove <username>` plus `wg-manage remove <name>`. The first
-refuses anyone outside the `guests` group, so it cannot touch a household account. Deleting the
+Offboarding is deleting the user in the Pocket-ID admin UI plus `wg-manage remove <name>`. Deleting the
 Pocket-ID account ends access; the Immich data outlives it and is removed in the Immich admin UI.
 
 ## Setup

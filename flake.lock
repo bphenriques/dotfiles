@@ -2,19 +2,16 @@
   "nodes": {
     "agents-alfredo": {
       "inputs": {
-        "hermes-agent": [
-          "hermes-agent"
-        ],
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796254492,
-        "narHash": "sha256-wM7SMh7AxVNkhB2EHx6ch2rX5DcdrdVIidMjELTJGgE=",
+        "lastModified": 1796342913,
+        "narHash": "sha256-jCLdN5LgeWCpo1hLZpJI1WIlDVsff9KDEoQmY+scYTg=",
         "owner": "bphenriques",
         "repo": "agents-alfredo",
-        "rev": "4ae6f647e98c2aa7c5327c6e486b7f0f833cc6dd",
+        "rev": "6f81d2f78fc221c5de9b8e1574a20f5a1b54cb81",
         "type": "github"
       },
       "original": {
@@ -181,11 +178,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796334024,
-        "narHash": "sha256-0SAfHCy8gGNHEkS5Vd43XaUkuw2lbePLG89yv5aimkI=",
+        "lastModified": 1796341555,
+        "narHash": "sha256-KizHQRSjIteZFj5KosjcOMuNg/znJe6oqvvH6vWf30M=",
         "ref": "refs/heads/main",
-        "rev": "da487deada2d01f763105a7a84ea194f139abfed",
-        "revCount": 171,
+        "rev": "ce3acd6a433765513047ce151968ec16fe58a499",
+        "revCount": 174,
         "type": "git",
         "url": "ssh://git@github.com/bphenriques/dotfiles-private"
       },

@@ -64,7 +64,7 @@ in
     ];
   };
 
-  environment.systemPackages = [ alfredo.cookidoo alfredo.meals alfredo.drafts alfredo.agenda ]   # see the README's Ops
+  environment.systemPackages = [ alfredo.cookidoo alfredo.meals alfredo.agenda ]   # see the README's Ops
     # Hermes as the gateway runs it (user, home, PATH, workspace), for the laptop over SSH: `alfredo acp` is ACP on stdio for quick-key, `alfredo tui [session]` his own interface.
     ++ [ (pkgs.writeShellApplication {
       name = "alfredo";

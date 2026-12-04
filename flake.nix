@@ -21,7 +21,6 @@
     selfhost-nix.inputs.nixpkgs.follows = "nixpkgs";
     agents-alfredo.url = "github:bphenriques/agents-alfredo";                       # Household assistant
     agents-alfredo.inputs.nixpkgs.follows = "nixpkgs";
-    agents-alfredo.inputs.hermes-agent.follows = "hermes-agent";
     quick-key.url = "github:bphenriques/quick-key/v0.27.0";                         # Keyboard menu (Quickshell)
     quick-key.inputs.nixpkgs.follows = "nixpkgs";
     quick-key.inputs.home-manager.follows = "home-manager";
