@@ -185,3 +185,25 @@ meal wish) and one recipe translation to European Portuguese, temperature 0.
   Thinking Machines itself lists weaker instruction following.
 - To recheck, in order: the PT-PT translation, a coding comparison in omp, then a week as
   `ai.model` with Flash-Next's files kept for a one-line revert.
+
+## Qwen4 35B-A3B as `ai.model`
+
+Better than Flash-Next for Alfredo on every measure here; coding untested. Measured 2026-12-04 on Gufo 0.40.0
+(MTP head built into the weights), with the Inkling harness above.
+
+|                                 | Flash-Next                      | Qwen4 35B-A3B |
+| ------------------------------- | ------------------------------- | ------------- |
+| Tool calls right                | 8/8                             | 8/8           |
+| Median request, effort none/low | 1.35 / 2.28 s                   | 0.96 / 1.11 s |
+| Decode, `gufo bench` tg256      | 75 tok/s                        | 80 tok/s      |
+| Prefill, pp2048 / @ 32K         | ~1785 / ~1585 tok/s             | 3171 / 2813   |
+| GTT at 128K x2                  | 90 GiB                          | 34.7 GiB      |
+| Load                            | 30-50 s                         | 13 s          |
+| PT-PT translation               | clean at low, Brazilian at none | clean at both |
+
+- Thinking switches off, and at `low` it stays short (20-110 characters per call).
+- Translation slip: "cibouletes" (French) for "cebolinho"; otherwise liquidificadora, frigorífico, chávena, ananás.
+- Context is nearly free (hybrid linear attention): weights are 33.75 GiB, 128K x2 adds ~1 GiB.
+- Qwen's own numbers put it behind Flash-Next on Terminal Bench (21.2 vs 24.2) and FrontierCode (16.1 vs 27.1).
+- Memory: Qwen4, an uncensored Qwen4, Qwen-Image, embeddings and the reranker come to ~104 GiB, 8 over the cap.
+- Next: a coding comparison in omp with Qwen4 served beside Flash-Next.

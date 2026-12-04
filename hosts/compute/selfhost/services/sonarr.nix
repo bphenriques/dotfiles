@@ -5,7 +5,6 @@
     configureAfter = [ "transmission.service" ]; # sonarr does connection tests when configuring
     rootFolders = [{
       path = "${config.fleet.shares.media.root}/tv";
-      defaultQualityProfile = config.my.media.sonarr.profiles.default.name;
     }];
     downloadClients = [{
       name = "Transmission";

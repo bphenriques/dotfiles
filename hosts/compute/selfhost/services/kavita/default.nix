@@ -41,6 +41,7 @@ in
         access.allowedGroups = with config.selfhost.groups; [ guests users admin ];
         access.model = "oidc";
         access.oidc = {
+          pkce = true;
           callbackURLs = [
             "${serviceCfg.publicUrl}/signin-oidc"
             "${serviceCfg.publicUrl}/signout-callback-oidc"

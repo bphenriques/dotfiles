@@ -6,7 +6,7 @@
   selfhost.storage.mounts.smb = {
     enable = true;
     hostname = config.fleet.lan.hosts.storage;
-    credentialsPath = "/run/credstore/smb-credentials";   # ./credentials.nix
+    credentialsFile = "/run/credstore/smb-credentials";   # ./credentials.nix
     shares = {
       notes = {
         localMount = alfredoVm.vaultRoot;

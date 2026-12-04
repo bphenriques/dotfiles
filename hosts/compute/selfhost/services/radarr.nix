@@ -5,7 +5,6 @@
     configureAfter = [ "transmission.service" ];  # radarr does connection tests when configuring
     rootFolders = [{
       path = "${config.fleet.shares.media.root}/movies";
-      defaultQualityProfile = config.my.media.radarr.profiles.default.name;
     }];
     downloadClients = [
       {

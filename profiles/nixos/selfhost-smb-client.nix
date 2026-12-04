@@ -8,7 +8,7 @@ in
   selfhost.storage.mounts.smb = {
     enable = true;
     hostname = config.fleet.lan.hosts.storage;
-    credentialsPath = config.sops.templates."homelab-samba-credentials".path;
+    credentialsFile = config.sops.templates."homelab-samba-credentials".path;
   };
 
   # User services (mpd) hold shares open; stop them before the shares and network go down or shutdown hangs.

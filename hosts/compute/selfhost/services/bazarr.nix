@@ -9,8 +9,6 @@
 
   selfhost.apps.bazarr = {
     enable = true;
-    sonarr = { };
-    radarr = { };
 
     languageProfiles = [{
       name = "English";
