@@ -28,8 +28,8 @@ in
         agent-alfredo-vm.egress = {
           allowHostPorts = [ config.fleet.ai.endpoint.port config.fleet.ai.speechEndpoint.port ];   # inference and speech-to-text
           allowLan = [
-            { host = "storage"; ports = [ 445 ]; }   # its NAS doors
-            { host = "compute"; ports = [ 443 ]; }   # Traefik, for Radicale; it reaches every route, as a restricted WireGuard peer does
+            { host = "storage"; ports = [ 445 ]; }   # its NAS door
+            { host = "compute"; ports = [ 443 ]; }   # Traefik, for Radicale and the vault; it reaches every route, as a restricted WireGuard peer does
           ];
         };
       }

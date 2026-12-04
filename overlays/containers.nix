@@ -12,15 +12,15 @@ _final: prev: let
     };
     livesync-cli = {
       image = "ghcr.io/vrtmrz/livesync-cli";
-      version = "1.0.42";
-      digest = "sha256:0044b787488a3479fa23a22e27e203f7f689ee6b0d7025a9169c7e3de87d0620";
+      version = "1.0.54";
+      digest = "sha256:8f4f4530abfea55690d59e6a558c5149a08d449b0bbde36431fa33cc4408af76";
       tagSuffix = "-cli";
       homepage = "https://github.com/vrtmrz/obsidian-livesync";
     };
     gufo = {
       image = "ghcr.io/gufo-org/toolboxes/gufo-runtime";
-      version = "0.39.0";
-      digest = "sha256:c4579d8353bbcc9a310d662aa4e2c0c4003899163dc3cd72c54ef3ad4b00139d";
+      version = "0.40.0";
+      digest = "sha256:5879bce86eafb25d8fcd2e60098461487b44084f5d31fd932ebf772038e7afec";
       homepage = "https://github.com/gufo-org/gufo";
     };
   };

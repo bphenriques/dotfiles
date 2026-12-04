@@ -178,11 +178,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796341555,
-        "narHash": "sha256-KizHQRSjIteZFj5KosjcOMuNg/znJe6oqvvH6vWf30M=",
+        "lastModified": 1796423919,
+        "narHash": "sha256-CVFEYG3wTvopkq1Dp34HoiFXt/aU+AmpWhB5bpVr1KE=",
         "ref": "refs/heads/main",
-        "rev": "ce3acd6a433765513047ce151968ec16fe58a499",
-        "revCount": 174,
+        "rev": "a07f8b247b462cb4d2b0d020825dfa72761e0eed",
+        "revCount": 176,
         "type": "git",
         "url": "ssh://git@github.com/bphenriques/dotfiles-private"
       },

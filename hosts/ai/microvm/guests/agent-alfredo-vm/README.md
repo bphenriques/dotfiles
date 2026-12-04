@@ -3,8 +3,8 @@
 A **sealed** cloud-hypervisor microVM on [`ai`](../../..) running `hermes-agent` as a personal assistant reachable via [the chat UI](../../../../compute/selfhost/services/open-webui) on compute:
 
 - Inference stays on the host, reached through the bridge gateway; tools and memory stay in the guest
-- Egress is internet-only plus four holes: the gateway on `11434` and `8090` (inference, whisper), `storage:445` (its NAS doors) and `compute:443` (Traefik, for Radicale; it reaches every route, as a restricted WireGuard peer does), never the rest of the LAN
-- The vault and recipes come from the NAS as its own SMB principal, `machine-agent-alfredo-vm`, through doors that expose only those folders ([storage](../../../../storage/README.md))
+- Egress is internet-only plus four holes: the gateway on `11434` and `8090` (inference, whisper), `storage:445` (its NAS doors) and `compute:443` (Traefik, for Radicale and the vault; it reaches every route, as a restricted WireGuard peer does), never the rest of the LAN
+- Recipes come from the NAS as its own SMB principal, `machine-agent-alfredo-vm`, through a door that exposes only that folder ([storage](../../../../storage/README.md)). The vault comes through compute (below)
 - The API (`:8642`) admits only compute (`ingressFrom`), which routes to ai's bridge and fronts it with Traefik. The key is generated on compute and copied into this guest's sops, like the SMB password; the one credential of its own is the Cookidoo token (see below)
 
 ## What the agent may do to the vault
@@ -14,17 +14,22 @@ so check them in this order:
 
 | layer                              | what it grants                                                                                                                                         | how a failure reads            |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
-| SMB door on storage                | `machine-agent-alfredo-vm` is granted `rw` on `notes` only; the mount forces `gid=5000` with `0660`, so hermes's `vault` group is the write permission | mount fails, or `EACCES`       |
+| WebDAV door on compute             | `vault-webdav` admits `personal-agent` to the vault folder only; the mount forces `gid=5000` with `0660`, so hermes's `vault` group is the write permission | `EIO` (door down) or `EACCES` |
 | `ReadWritePaths` on `hermes-agent` | `ProtectSystem = "strict"` makes everything read-only, so the vault path is listed explicitly                                                          | `EROFS`, read-only file system |
 
 Nothing withholds deletion. A client-side `tools.exclude` used to, but mcpvault offers its tools
-regardless, so it only ever hid them from the model. Recovery is the real backstop: the B2 backup of
-the share, plus CouchDB's retained revisions.
+regardless, so it only ever hid them from the model. Recovery is the real backstop: the share's ZFS
+snapshots (every two hours) and its B2 backup. CouchDB keeps little history once compacted.
+
+The vault is mounted from compute rather than the NAS because writes must land through compute's own
+mount to raise the inotify events its sync daemon syncs ([compute README](../../../../compute/README.md#obsidian-livesync)).
+They reach the other devices within seconds. Its password is generated on compute and copied into this
+guest's sops, like the API key.
 
 Filing conventions live in the vault's own root `AGENTS.md`, so they are edited in Obsidian rather
 than redeployed.
 
-The share is also mounted `noexec`, and the sync daemon ignores every dotted path, so `.obsidian/`
+Files on the mount stay `0660` (it refuses `chmod`), so nothing there runs, and the sync daemon ignores every dotted path, so `.obsidian/`
 plugin code never enters the vault sync and is not reachable this way.
 
 ## Calendars
@@ -50,8 +55,8 @@ To iterate on it, deploy with `--override-input agents-alfredo ~/workdir/agents-
 
 - **The agent can be steered by what it reads.** Web pages, captions and notes reach a model that writes the vault,
   drafts and promotes recipes, changes calendars and fetches any URL, so a prompt injection can alter notes or send
-  what it read out in a URL. It has no shell, so it cannot reach the tokens or run code. The folder-scoped NAS
-  principal and the B2 backup bound the rest; nothing prevents it.
+  what it read out in a URL. It has no shell, so it cannot reach the tokens or run code. The folder-scoped doors (the vault on
+  compute, recipes on the NAS) and the B2 backup bound the rest; nothing prevents it.
 - **`hermes` can read the Google token.** The sync runs as `hermes`, and a sandbox would not hold: hermes's user
   manager starts processes outside it. The token reaches every calendar of the account, sharing included; only the
   sync's `collections` limits it to the shared one. Deleted events stay in Google's bin for 30 days; edits have no history.
@@ -62,6 +67,12 @@ To iterate on it, deploy with `--override-input agents-alfredo ~/workdir/agents-
   Reading it takes an on-path attacker on the LAN, and the guest admits the API only from compute.
 - **ai's guest subnet is routable.** The guest's firewall is the single gate: a LAN host routed through
   ai reaches none of its ports (tested from storage), compute reaches only `9100` and the API.
+- **`vault.<domain>` admits only ai's address**, so the LAN and WireGuard peers cannot reach it. ai NATs its
+  guests, so `agent-jorge-vm` can still try the password, which is the lock (no rate limit). The door's process sees
+  only the vault folder, not the rest of the share.
+- **Vault writes buffer in RAM for about a second** before upload, so a guest stop inside that window loses them.
+- **Nothing alerts if `vault-mount` dies.** The door on compute is probed; the guest mount is not. Vault tools fail
+  with `EIO` until it restarts.
 
 ## Ops
 

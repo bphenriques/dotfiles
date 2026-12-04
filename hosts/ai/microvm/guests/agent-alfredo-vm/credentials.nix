@@ -11,6 +11,7 @@ in
     "${name}/smb-password" = secret "smb/password";
     "${name}/api-key" = secret "hermes/api-key";   # a copy of compute's key for Open WebUI
     "${name}/radicale-password" = secret "radicale/password";
+    "${name}/vault-webdav-password" = secret "vault-webdav/password";   # a copy of compute's, for the vault door
     "${name}/google-client-id" = secret "calendar/google/clientId";
     "${name}/google-client-secret" = secret "calendar/google/clientSecret";
   };
@@ -30,6 +31,7 @@ in
     "smb-credentials" = config.sops.templates."${name}/smb-credentials".path;
     "hermes.env" = config.sops.templates."${name}/hermes.env".path;
     "radicale-password" = config.sops.secrets."${name}/radicale-password".path;
+    "vault-webdav-password" = config.sops.secrets."${name}/vault-webdav-password".path;
     "google-client-id" = config.sops.secrets."${name}/google-client-id".path;
     "google-client-secret" = config.sops.secrets."${name}/google-client-secret".path;
   };

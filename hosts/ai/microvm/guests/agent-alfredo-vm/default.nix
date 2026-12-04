@@ -7,6 +7,7 @@ in
     ../../../../../profiles/nixos/guest.nix
     ./microvm.nix
     ./shares.nix
+    ./webdav.nix
     ./services
   ];
 

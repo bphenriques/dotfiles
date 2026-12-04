@@ -188,7 +188,7 @@ meal wish) and one recipe translation to European Portuguese, temperature 0.
 
 ## Qwen4 35B-A3B as `ai.model`
 
-Better than Flash-Next for Alfredo on every measure here; coding untested. Measured 2026-12-04 on Gufo 0.40.0
+Not worth switching Alfredo alone. Measured 2026-12-04 on Gufo 0.40.0
 (MTP head built into the weights), with the Inkling harness above.
 
 |                                 | Flash-Next                      | Qwen4 35B-A3B |
@@ -206,4 +206,15 @@ Better than Flash-Next for Alfredo on every measure here; coding untested. Measu
 - Context is nearly free (hybrid linear attention): weights are 33.75 GiB, 128K x2 adds ~1 GiB.
 - Qwen's own numbers put it behind Flash-Next on Terminal Bench (21.2 vs 24.2) and FrontierCode (16.1 vs 27.1).
 - Memory: Qwen4, an uncensored Qwen4, Qwen-Image, embeddings and the reranker come to ~104 GiB, 8 over the cap.
-- Next: a coding comparison in omp with Qwen4 served beside Flash-Next.
+- Flash-Next and Qwen4 cannot both stay loaded (~125 GiB), so Alfredo on Qwen4 with omp on Flash-Next means swaps.
+- Qwen's assistant benchmarks lean slightly to Flash-Next (APEX 59.0 vs 61.0, Work360 42.9 vs 43.7, Briefcase
+  1486 vs 1567); AutomationBench to Qwen4 (57.9 vs 55.9). Nothing official on tool calls or Portuguese.
+- The gain for short agenda turns is ~0.4 s per model call warm, ~4 s cold. Recheck only if Qwen4 can also take
+  over coding, which would leave one resident model and no swaps.
+- Image role, 2026-12-04: stock Qwen4 calls `generate_image`/`edit_image` correctly but refuses lawful adult art,
+  and described an image in Galician ("A imaxe mostra..."). AtomicChat's uncensored GGUF (AD-Q4_K_M) does not load:
+  Gufo rejects its Q5_0 `per_layer_token_embd`. Needs an uncensored UD-Q4_K_XL, or Gufo support for Q5_0.
+- Images role, 2026-12-04: stock Qwen4 refuses lawful adult prompts (the 27B uncensored writes them), and once
+  answered a Portuguese prompt in Galician. AtomicChat's uncensored Qwen4 (`AD-Q4_K_M`) does not load on Gufo
+  0.40.0: "per_layer_token_embd.weight has unsupported format Q5_0". Recheck when Gufo takes it or a UD-Q4_K_XL
+  uncensored build has a track record.

@@ -16,7 +16,7 @@ let
   };
 in
 {
-  imports = [ ./configure.nix ./setup-uri.nix ];
+  imports = [ ./configure.nix ./setup-uri.nix ./webdav.nix ];
 
   selfhost = {
     # No port: the daemon only calls out. The entry carries the automount ordering and failure notification.
