@@ -30,7 +30,6 @@
   selfhost.services.radarr = {
     meta.category = "media automation";
     storage.mounts = [ "media" ];
-    storage.users = [ "radarr" ];
     integrations.notify.topic = "admin";
     integrations.homepage.group = "Admin";
     extraConfig.landingPage.enable = true;

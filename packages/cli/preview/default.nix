@@ -9,8 +9,6 @@ pkgs.writeShellApplication {
     pkgs.jq          # Preview JSON
     pkgs.yq          # Preview YAML
     pkgs.unzip       # Preview zip contents
-    pkgs.imagemagick # Preview PDFs
-    pkgs.ghostscript # Preview PDFs
   ];
   text = lib.fileContents ./script.sh;
   meta.platforms = lib.platforms.all;

@@ -1,4 +1,4 @@
-{ config, lib, pkgs, osConfig, ... }:
+{ config, lib, pkgs, ... }:
 {
   imports = [
     ./fuzzel.nix            # Application launcher

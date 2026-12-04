@@ -3,7 +3,6 @@
   selfhost.services.bazarr = {
     meta.category = "media automation";
     storage.mounts = [ "media" ];
-    storage.users = [ "bazarr" ];
     integrations.homepage.group = "Admin";
     extraConfig.landingPage = { enable = true; listed = false; };
   };

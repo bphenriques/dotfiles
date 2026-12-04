@@ -52,7 +52,6 @@ in
   # Outcome of troubleshooting ~2% idle CPU with no traffic: two schedulers, no busy-wait.
   systemd.services.couchdb = {
     environment.ERL_ZFLAGS = "+S 2:2 +SDcpu 2:2 +sbwt none +sbwtdcpu none +sbwtdio none";
-    environment.ERL_EPMD_ADDRESS = "127.0.0.1";   # the port mapper daemon binds 0.0.0.0:4369 by default
     serviceConfig.RuntimeDirectory = "couchdb";
   };
 }

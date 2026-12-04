@@ -28,7 +28,6 @@
   selfhost.services.sonarr = {
     meta.category = "media automation";
     storage.mounts = [ "media" ];
-    storage.users = [ "sonarr" ];
     integrations.notify.topic = "admin"; # health/manual-interaction flags: ops signal, not family-facing
     integrations.homepage.group = "Admin";
     extraConfig.landingPage.enable = true;

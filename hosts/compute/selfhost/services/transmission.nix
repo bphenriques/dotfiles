@@ -7,7 +7,6 @@ in
     apps.transmission.enable = true;
     services.transmission = {
       storage.mounts = [ "media" ];
-      storage.users = [ config.services.transmission.user ];
       integrations.notify.topic = "download";
       extraConfig.landingPage = { enable = true; listed = false; };
     };

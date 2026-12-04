@@ -84,9 +84,7 @@ lib.mkMerge [
         subdomain = "photos";
         access.allowedGroups = with config.selfhost.groups; [ admin users guests ];  # Guests need invite to join
         extraConfig.landingPage.enable = true;
-        systemdServices = [ "immich-server" ];
         storage.mounts = photoUsers ++ mediaMounts;
-        storage.users = [ "immich" ];
       };
 
       users = lib.genAttrs photoUsers (user: { services.immich.libraries = mkLibraries user; });

@@ -1,6 +1,7 @@
 # Agent VM
 
 A **sealed** cloud-hypervisor microVM on [`ai`](../../..) running `hermes-agent` as a personal assistant reachable via [the chat UI](../../../../compute/selfhost/services/open-webui) on compute:
+
 - Inference stays on the host, reached through the bridge gateway; tools and memory stay in the guest
 - Egress is internet-only plus four holes: the gateway on `11434` and `8090` (inference, whisper), `storage:445` (its NAS doors) and `compute:443` (Traefik, for Radicale; it reaches every route, as a restricted WireGuard peer does), never the rest of the LAN
 - The vault and recipes come from the NAS as its own SMB principal, `machine-agent-alfredo-vm`, through doors that expose only those folders ([storage](../../../../storage/README.md))
@@ -11,10 +12,10 @@ A **sealed** cloud-hypervisor microVM on [`ai`](../../..) running `hermes-agent`
 Full read and write, including delete and rename. Two layers grant it, and each fails differently,
 so check them in this order:
 
-| layer                              | what it grants                                                                                                                          | how a failure reads            |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| layer                              | what it grants                                                                                                                                         | how a failure reads            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
 | SMB door on storage                | `machine-agent-alfredo-vm` is granted `rw` on `notes` only; the mount forces `gid=5000` with `0660`, so hermes's `vault` group is the write permission | mount fails, or `EACCES`       |
-| `ReadWritePaths` on `hermes-agent` | `ProtectSystem = "strict"` makes everything read-only, so the vault path is listed explicitly                                           | `EROFS`, read-only file system |
+| `ReadWritePaths` on `hermes-agent` | `ProtectSystem = "strict"` makes everything read-only, so the vault path is listed explicitly                                                          | `EROFS`, read-only file system |
 
 Nothing withholds deletion. A client-side `tools.exclude` used to, but mcpvault offers its tools
 regardless, so it only ever hid them from the model. Recovery is the real backstop: the B2 backup of

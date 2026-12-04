@@ -1,7 +1,5 @@
 #shellcheck shell=bash
 
-set -e
-
 # shellcheck disable=SC2016
 usage() {
   cat <<'EOF'
@@ -18,11 +16,9 @@ EOF
 
 # Adapted from https://gist.github.com/seanh/d3d1a6dfa4b7d5d9f135984ae913cf0f
 create_session() {
-  test -z "$1" && echo "EMAIL not provided" >&2 && exit 1
+  test -z "${1:-}" && echo "EMAIL not provided" >&2 && exit 1
 
-  # Fast path: caller already has a session token. Trust it, skip
-  # login/unlock checks (which themselves can hang on bw's implicit
-  # sync) and the explicit `bw sync` below.
+  # Trusted as is: bw's login and unlock checks can hang on its implicit sync.
   if [ -n "${BW_SESSION:-}" ]; then
     echo "$BW_SESSION"
     return
@@ -36,7 +32,7 @@ create_session() {
     BW_SESSION="$(bw unlock --raw)"
   fi
 
-  # Never emit an empty token: it would silently break the caller's `export BW_SESSION=`.
+  # An empty token would silently break the caller's `export BW_SESSION=`.
   test -n "${BW_SESSION:-}" || {
     echo "No session token available; set BW_SESSION manually (see --help)" >&2
     exit 1

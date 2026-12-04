@@ -1,5 +1,5 @@
 # The model containers' own podman network, kept off the LAN, the host and the internet (see ../README.md#architecture).
-{ ... }:
+_:
 let
   name = "llama-swap";
   interface = "llmbr0";

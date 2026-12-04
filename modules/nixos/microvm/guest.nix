@@ -47,7 +47,7 @@ in
           Address = "${cfg.ip}/${toString cfg.prefixLength}";
           Gateway = cfg.gateway;
           DNS = config.fleet.dns;
-          LinkLocalAddressing = "ipv4";   # v4-only: the host's seal is v4-only, so v6 would bypass it
+          LinkLocalAddressing = "ipv4";   # the host drops v6 from guests
           IPv6AcceptRA = false;
         };
       };
@@ -97,7 +97,7 @@ in
 
     microvm.volumes = [{
       image = creds.imageOf config.networking.hostName;
-      mountPoint = creds.mountPoint;
+      inherit (creds) mountPoint;
       size = 0;
       autoCreate = false;
       readOnly = true;

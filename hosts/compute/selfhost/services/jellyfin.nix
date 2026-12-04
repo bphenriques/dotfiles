@@ -106,7 +106,6 @@ lib.mkMerge [
 
       services.jellyfin = {
         storage.mounts = [ "media" ];
-        storage.users = [ "jellyfin" ];
         extraConfig.landingPage.enable = true;
       };
     };

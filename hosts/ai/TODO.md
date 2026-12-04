@@ -7,9 +7,9 @@ Nothing here is agreed.
 [`fan-curve.nix`](hardware/fan-curve.nix) rewrites only the two records below 45C. Everything from 55C
 up is factory, and factory never exceeds **32%**, at any temperature:
 
-| Temp                      | 55C | 65C | 75C | 85C | 90C | above |
-| ------------------------- | --- | --- | --- | --- | --- | ----- |
-| Ours (= factory)          | 22% | 23% | 25% | 28% | 32% | 32%   |
+| Temp                       | 55C | 65C | 75C | 85C | 90C | above |
+| -------------------------- | --- | --- | --- | --- | --- | ----- |
+| Ours (= factory)           | 22% | 23% | 25% | 28% | 32% | 32%   |
 | `silenzioso`, interpolated | 15% | 22% | 31% | 55% | 75% | 100%  |
 
 The last record holds for everything above it, so there is no band that ever spins the fans harder
@@ -46,8 +46,8 @@ the survey and measurements that led there.
 Measured 2026-10-25 on Ollama 0.40.2-rocm. Short prompts are a 300-word story (prose) and a Python module with
 tests (code); the long prompt is 10K tokens.
 
-| Model                         | Prose tok/s | Code tok/s | Prefill tok/s @10K | MTP acceptance        |
-| ----------------------------- | ----------- | ---------- | ------------------ | --------------------- |
+| Model                          | Prose tok/s | Code tok/s | Prefill tok/s @10K | MTP acceptance         |
+| ------------------------------ | ----------- | ---------- | ------------------ | ---------------------- |
 | `qwen3.6:35b-a3b` (`ai.model`) | 64-67       | 83         | 1102               | 43-48% prose, 82% code |
 | `qwen3.8:27b` (`codingModel`)  | 15-16       | 24-29      | 277-334            | 28-33% prose, 76% code |
 
@@ -83,13 +83,12 @@ text models and no embeddings. As of 2026-10-29 it cuts near-daily releases (v0.
 `/embeddings` (EmbeddingGemma 2) and moved to ROCm 10.1. Flash-Next peaks at ~89-91 GiB, so it still cannot sit
 beside the 22 GB `ai.model` under the 112 GiB limit.
 
-Measured 2026-11-16, Gufo 0.34.0 (podman), Flash-Next UD-Q4_K_XL plus the shared MTP head, `--sessions 2
---context 65536`, 100 GiB `ttm.pages_limit`, Ollama and ComfyUI stopped:
+Measured 2026-11-16, Gufo 0.34.0 (podman), Flash-Next UD-Q4_K_XL plus the shared MTP head, `--sessions 2 --context 65536`, 100 GiB `ttm.pages_limit`, Ollama and ComfyUI stopped:
 
-| Flash-Next             | Prose tok/s | Code tok/s | pp @12K | pp / tg @43K | pp / tg @61K | Load | GTT / RAM      |
-| ---------------------- | ----------- | ---------- | ------- | ------------ | ------------ | ---- | -------------- |
-| Gufo                   | 43          | 66         | 1668    | 1631 / 54    | 1632 / 50    | 23-43s | 88G / 3-5G   |
-| Ollama (IQ4_XS, above) | 27-28       | 46         | 465     | 391 / 27 @36K | 328 / 25    | ~85s | 67G / +28G table |
+| Flash-Next             | Prose tok/s | Code tok/s | pp @12K | pp / tg @43K  | pp / tg @61K | Load   | GTT / RAM        |
+| ---------------------- | ----------- | ---------- | ------- | ------------- | ------------ | ------ | ---------------- |
+| Gufo                   | 43          | 66         | 1668    | 1631 / 54     | 1632 / 50    | 23-43s | 88G / 3-5G       |
+| Ollama (IQ4_XS, above) | 27-28       | 46         | 465     | 391 / 27 @36K | 328 / 25     | ~85s   | 67G / +28G table |
 
 - Alfredo-shaped turns (11.8K system prompt, six tools): cold 7.0s to first token (Ollama: 9.5s on
   `qwen3.6:35b-a3b`, 25s on Flash-Next), warm 0.24s, tool turn 1.2s total. Live Hermes traffic: cold 8.7s at
@@ -123,9 +122,9 @@ Measuring Flash-Next imported into Ollama is the cheapest next test: if it holds
 Measured 2026-10-29, Ollama 0.40.13-rocm (llama.cpp b11963), unsloth UD-IQ4_XS, same prompts as above.
 The unsloth root MTP head is byte-identical to ggml-org's.
 
-| Flash-Next variant  | Prose tok/s | Code tok/s | pp @10K | pp / tg @36K | pp / tg @62K | Acceptance prose / code | GTT |
-| ------------------- | ----------- | ---------- | ------- | ------------ | ------------ | ----------------------- | --- |
-| No speculation      | 22.5        | 22.6       | 486     | 409 / 16.7   | 351 / 13.4   |                         | 62G |
+| Flash-Next variant   | Prose tok/s | Code tok/s | pp @10K | pp / tg @36K | pp / tg @62K | Acceptance prose / code | GTT |
+| -------------------- | ----------- | ---------- | ------- | ------------ | ------------ | ----------------------- | --- |
+| No speculation       | 22.5        | 22.6       | 486     | 409 / 16.7   | 351 / 13.4   |                         | 62G |
 | `DRAFT` ggml-org MTP | 27-28       | 46         | 465     | 391 / 27.3   | 328 / 25.0   | 36-39% / 86%            | 66G |
 | `DRAFT` DFlash       | 27          | 48         | 477     | 400 / 26.9   | 342 / 18.6   | 29-30% / 75%            | 64G |
 

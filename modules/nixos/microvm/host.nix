@@ -64,14 +64,17 @@ let
 
   # daddr pin: without it the port also opens on the host's LAN address, which the forward drop never sees.
   inputRules =
-    lib.mapAttrsToList (name: g:
+    [ v6Drop ]
+    ++ lib.mapAttrsToList (name: g:
       ''iifname "${bridge.name}" ip saddr ${g.ip} ip daddr ${bridge.gateway} tcp dport { ${lib.concatMapStringsSep ", " toString g.egress.allowHostPorts} } accept comment "${name} to host"''
     ) hostPortGuests
     ++ [ ''iifname "${bridge.name}" ct state new drop comment "Guests never initiate to the host (return traffic is ct established)"'' ];
+  # `ip saddr` never matches v6, which would fall through to nixos-fw's per-interface openings.
+  v6Drop = ''iifname "${bridge.name}" meta nfproto ipv6 drop comment "Guests are v4-only"'';
 
   # Order matters: replies, then per-guest accepts, then the RFC1918 drop.
   forwardRules =
-    [ ''iifname "${bridge.name}" ct state established,related accept comment "Replies to connections guests admitted"'' ]
+    [ v6Drop ''iifname "${bridge.name}" ct state established,related accept comment "Replies to connections guests admitted"'' ]
     ++ map (e: ''iifname "${bridge.name}" ip saddr ${e.ip} ip daddr ${e.target} tcp dport { ${lib.concatMapStringsSep ", " toString e.ports} } accept comment "${e.name} to ${e.label}"'') egressEntries
     ++ [ ''iifname "${bridge.name}" ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } drop comment "Guests: internet-only, never the LAN"'' ];
 in
@@ -178,7 +181,7 @@ in
 
       # Not firewall.extraForwardRules: those no-op unless filterForward=true, then leak the LAN.
       networking.nftables.tables.microvm-containment = {
-        family = "ip";
+        family = "inet";
         content = ''
           chain forward {
             type filter hook forward priority filter - 1; policy accept;

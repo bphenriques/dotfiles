@@ -115,13 +115,13 @@ does not list may not load: Flash-Next only runs unsloth's UD-Q4_K_XL.
 `qwen3.8-27b-uncensored` is gated behind a click-through on Hugging Face, so its two files are placed by hand
 in `/var/lib/llama-swap/models/qwen3.8-27b-uncensored/` (names and hashes in `models.nix`).
 
-| Model                    | Serves                                       | GTT     |
-| ------------------------ | -------------------------------------------- | ------- |
-| `qwen3.8-flash-next`     | Alfredo, the chat UI, coding (two sessions)  | 90 GiB  |
-| `qwen3.8-27b-uncensored` | the chat UI, with vision                     | 24 GiB  |
-| `qwen-image-2.1-turbo`   | image generation and editing                 | 32 GiB  |
-| `embeddinggemma-2`       | the chat UI's document search                | 1 GiB   |
-| `qwen3-reranker-0.6b`    | Alfredo's recipe search                      | 1.5 GiB |
+| Model                    | Serves                                      | GTT     |
+| ------------------------ | ------------------------------------------- | ------- |
+| `qwen3.8-flash-next`     | Alfredo, the chat UI, coding (two sessions) | 90 GiB  |
+| `qwen3.8-27b-uncensored` | the chat UI, with vision                    | 24 GiB  |
+| `qwen-image-2.1-turbo`   | image generation and editing                | 32 GiB  |
+| `embeddinggemma-2`       | the chat UI's document search               | 1 GiB   |
+| `qwen3-reranker-0.6b`    | Alfredo's recipe search                     | 1.5 GiB |
 
 ## Memory
 
@@ -130,10 +130,10 @@ the kernel OOM killer, or a panic when killed GPU processes do not release memor
 llama-swap's matrix allows two combinations and swaps between them, so a request can only be slow, never
 overcommit:
 
-| Set      | Models                                           | GTT      | RAM left |
-| -------- | ------------------------------------------------ | -------- | -------- |
-| `text`   | Flash-Next, embeddings, reranker                 | 92 GiB   | 23 GiB   |
-| `images` | uncensored 27B, Qwen-Image, embeddings, reranker | 60 GiB   | 56 GiB   |
+| Set      | Models                                           | GTT    | RAM left |
+| -------- | ------------------------------------------------ | ------ | -------- |
+| `text`   | Flash-Next, embeddings, reranker                 | 92 GiB | 23 GiB   |
+| `images` | uncensored 27B, Qwen-Image, embeddings, reranker | 60 GiB | 56 GiB   |
 
 The cap is 96 GiB: `text` plus headroom. Flash-Next is preloaded at boot. A swap takes 25-40 s with the
 weights in page cache, so the first chat after an image (or the first image after a chat) waits that long.

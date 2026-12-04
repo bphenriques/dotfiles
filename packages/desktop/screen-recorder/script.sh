@@ -59,7 +59,14 @@ stop() {
   fi
   : >"$STATE_FILE"
   pkill --signal INT --exact wl-screenrec
-  timeout 5 pidwait --exact wl-screenrec || pkill --signal KILL --exact wl-screenrec
+  # pidwait returns 1 when it has already exited; timeout's 124 means it is still running.
+  local rc=0
+  timeout 5 pidwait --exact wl-screenrec || rc=$?
+  case $rc in
+    0 | 1) ;;
+    124) pkill --signal KILL --exact wl-screenrec ;;
+    *) return "$rc" ;;
+  esac
 }
 
 # Start, or stop the running recording; a press while one is still saving only says so, and one during region selection does nothing.

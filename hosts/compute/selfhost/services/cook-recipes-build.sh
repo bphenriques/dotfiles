@@ -19,10 +19,10 @@ while true; do
   build=$(mktemp -d "$state/builds/XXXXXX")
   cook build web --base-path "$library" "$build"
   ln -sfn "$build" "$state/site.new"
-  [ -L "$state/site" ] || rm -rf "$state/site"   # the first run replaces the plain directory older builds left
+  [ -L "$state/site" ] || rm -rf "$state/site" # the first run replaces the plain directory older builds left
   mv -T "$state/site.new" "$state/site"
   find "$state/builds" -mindepth 1 -maxdepth 1 ! -path "$build" -exec rm -rf {} +
-  echo "$current" > "$state/fingerprint"
+  echo "$current" >"$state/fingerprint"
   after=$(fingerprint)
   [ "$after" = "$current" ] && break
   current=$after

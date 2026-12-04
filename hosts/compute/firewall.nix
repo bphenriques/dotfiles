@@ -3,6 +3,7 @@ let
   wg = config.selfhost.apps.wireguard.interface;
 in
 {
+  networking.nftables.enable = true;
   services.openssh.openFirewall = false; # Firewall is managed manually to ensure SSH is restricted (e.g., podman cant access)
   networking.firewall.interfaces = {
     bond0.allowedTCPPorts = [ 22 ];

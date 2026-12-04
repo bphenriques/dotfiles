@@ -19,7 +19,7 @@ __proj_select() {
 }
 
 if [ ! -d "${PROJ_ROOT}" ]; then
-  printf "Error! PROJ_ROOT is not set or not a directory!"
+  echo "PROJ_ROOT is not set or not a directory" >&2
   exit 1
 fi
 
@@ -37,7 +37,7 @@ case "${1:-}" in
     if [ -d "${result}" ]; then
       printf %s "${result}"
     else
-      printf "Error: no match found for %s" "${search}"
+      echo "No match found for ${search}" >&2
       exit 2
     fi
     ;;

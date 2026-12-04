@@ -33,7 +33,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       sub-gray = "yes";                     # Improve image subtitles quality (convert to grayscale).
 
       # Tweaks to video rendering
-      profile = "gpu-hq";
+      profile = "high-quality";
       vo = "gpu-next";  # See https://github.com/mpv-player/mpv/wiki/GPU-Next-vs-GPU
       gpu-api = "vulkan";
       hwdec = "auto-safe";

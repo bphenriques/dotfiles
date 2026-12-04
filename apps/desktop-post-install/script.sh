@@ -67,7 +67,7 @@ import_age_private_key() {
 
   # Append key if not already present (idempotent)
   mkdir -p "$(dirname "$SOPS_AGE_KEY_FILE")"
-  [ -e "$SOPS_AGE_KEY_FILE" ] || install -m 0600 /dev/null "$SOPS_AGE_KEY_FILE"   # never world-readable, not even briefly
+  [ -e "$SOPS_AGE_KEY_FILE" ] || install -m 0600 /dev/null "$SOPS_AGE_KEY_FILE" # never world-readable, not even briefly
   grep --quiet --fixed-strings -- "$key" "$SOPS_AGE_KEY_FILE" 2>/dev/null || echo "$key" >>"$SOPS_AGE_KEY_FILE"
 
   success "Sops - Added to ${SOPS_AGE_KEY_FILE}"

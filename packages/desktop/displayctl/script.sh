@@ -22,7 +22,10 @@ current() {
 wanted() {
   local setup
   setup=$(setup "$1")
-  if [ -z "$setup" ]; then echo laptop; return; fi
+  if [ -z "$setup" ]; then
+    echo laptop
+    return
+  fi
   jq -r --arg setup "$setup" '.[$setup] // "external"' "$state" 2>/dev/null || echo external
 }
 

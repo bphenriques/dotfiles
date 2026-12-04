@@ -5,7 +5,9 @@ Work Macbook Pro using [nix-darwin](https://github.com/nix-darwin/nix-darwin). K
 ## Install
 
 1. Install Nix with the Lix installer ([nix-darwin prerequisites](https://github.com/nix-darwin/nix-darwin#prerequisites)).
+
 2. Install [Homebrew](https://brew.sh), skipping its "add to PATH" step as `nix-darwin` handles it.
+
 3. Set up the SSH key, repositories, host and secrets:
 
    ```shell

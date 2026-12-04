@@ -26,15 +26,14 @@ in
       "docker"
       "docker-compose"
 
-      # Scala (JDK via SDKMAN on work-macos; see hosts/work-macos/sdkman.nix)
+      # Scala (JDK via SDKMAN, ./sdkman.nix)
       "bazelisk"
       "sbt"
       "scala-cli"
       "metals"
 
       # Typescript
-      "nvm"     # Node version
-      "yarn"    # Package manager:
+      "yarn"    # Package manager
       "pnpm@10" # Package Manager: Requires brew link --overwrite pnpm@10
     ];
   };

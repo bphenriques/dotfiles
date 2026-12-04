@@ -13,6 +13,6 @@
 
   programs.git.ignores = [
     ".idea"
-    ".iml"
+    "*.iml"
   ];
 }

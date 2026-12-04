@@ -3,7 +3,10 @@
 # canned assistant (quick-key's docs-shots), over a terminal showing fastfetch, on an empty workspace.
 # Usage: bash take.sh <quick-key checkout>
 set -euo pipefail
-pgrep -x hyprlock >/dev/null && { echo "Session locked: unlock first." >&2; exit 1; }
+pgrep -x hyprlock >/dev/null && {
+  echo "Session locked: unlock first." >&2
+  exit 1
+}
 
 here=$(dirname "$(realpath "$0")")
 qk=$(realpath "${1:?usage: take.sh <quick-key checkout>}")
@@ -23,7 +26,7 @@ jq '
       + if .start then { allDay: false, start: "\(date(.day))T\(.start)", end: "\(date(.day))T\(.end)" }
         else { allDay: true, start: date(.day), end: date(.day + (.days // 1) - 1) } end
       | with_entries(select(.value != null))) }
-' "$qk/.agents/skills/record-tour/scripts/events.json" > "$work/events.json"
+' "$qk/.agents/skills/record-tour/scripts/events.json" >"$work/events.json"
 
 # The live config with those events, no Wi-Fi entry (its status names the network) and the canned assistant.
 mkdir -p "$work/config/quick-key"
@@ -32,7 +35,7 @@ ln -s "${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/themes" "$work/config/quick-k
 jq --arg file "$work/events.json" --arg agent "$python $docs/agent.py" '
   .calendar.file = $file | del(.calendar.remind) | .menu.entries |= map(select(.list != "wifi"))
   | .plugins.ask.ask = $agent
-' "${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/config.json" > "$work/config/quick-key/config.json"
+' "${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/config.json" >"$work/config/quick-key/config.json"
 
 output=$(niri msg --json focused-output | jq -r .name)
 back=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .idx')
@@ -44,20 +47,31 @@ sleep 3
 window=$(niri msg --json windows | jq '.[] | select(.title == "dotfiles-shots") | .id')
 
 cp -r --no-preserve=mode "$qk/packages/quick-key" "$work/shell"
-XDG_CONFIG_HOME=$work/config quickshell -p "$work/shell" > "$work/qs.log" 2>&1 &
+XDG_CONFIG_HOME=$work/config quickshell -p "$work/shell" >"$work/qs.log" 2>&1 &
 pid=$!
 trap 'quickshell kill --pid $pid >/dev/null 2>&1 || kill $pid; [ -n "$window" ] && niri msg action close-window --id "$window"; niri msg action focus-workspace "$back"; rm -rf "$work"' EXIT
 wlrctl pointer move -100000 -100000
 sleep 4
 
-shot() { sleep 1.5; grim -s 1 -o "$output" "$here/$1.png"; }
+shot() {
+  sleep 1.5
+  grim -s 1 -o "$output" "$here/$1.png"
+}
 ipc() { quickshell ipc --pid "$pid" call "$@"; }
 
-ipc menu toggle; shot menu-top; ipc menu toggle; sleep 0.5
-ipc menu toggleEntry c; shot menu-calendar; ipc menu toggleEntry c; sleep 0.5
-ipc ask activate; sleep 1
+ipc menu toggle
+shot menu-top
+ipc menu toggle
+sleep 0.5
+ipc menu toggleEntry c
+shot menu-calendar
+ipc menu toggleEntry c
+sleep 0.5
+ipc ask activate
+sleep 1
 wtype -k Shift_L
-wtype "What's on this week?"; wtype -k Return
+wtype "What's on this week?"
+wtype -k Return
 shot ask
 ipc ask activate
 ls -la "$here"/*.png

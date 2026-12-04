@@ -57,7 +57,7 @@ case "$action" in
   copy) wl-copy --type text/uri-list "file://$destination" ;;
   folder) xdg-open "$(dirname -- "$destination")" >/dev/null 2>&1 || true ;;
   delete)
-    gio trash -- "$destination" &&
-      notify-send --app-name "Screenshot" --urgency low --icon user-trash "Moved to trash" "$(basename "$destination")"
+    gio trash -- "$destination" \
+      && notify-send --app-name "Screenshot" --urgency low --icon user-trash "Moved to trash" "$(basename "$destination")"
     ;;
 esac

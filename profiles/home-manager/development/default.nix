@@ -1,4 +1,4 @@
-{ lib, pkgs, config, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ./git.nix             # Version control

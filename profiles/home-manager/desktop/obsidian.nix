@@ -2,7 +2,7 @@
 {
   home.packages = [ pkgs.obsidian ];
 
-  my.programs.niri.windowRules.byApp = [
+  my.programs.niri.windowRules.byApp = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
     ''
       window-rule {
         match app-id="obsidian"

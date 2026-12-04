@@ -131,7 +131,7 @@ handle_event() {
     player) refresh_current_state ;;
     mixer) LAST_MIXER=$SECONDS ;;
   esac
-  if (( SECONDS - LAST_MIXER < 10 )); then
+  if ((SECONDS - LAST_MIXER < 10)); then
     volume="$(mpc volume | grep -Eo '[0-9]+' || true)" # mpc volume may return 'n/a' when unavailable
   fi
   if [[ -n $volume ]]; then

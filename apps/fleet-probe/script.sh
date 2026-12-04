@@ -15,7 +15,10 @@ while read -r from control host port want label; do
     echo "== $from =="
     # An unreachable source would score every probe "blocked".
     ssh -n -o BatchMode=yes -o ConnectTimeout=8 "$from" true 2>/dev/null \
-      || { echo "ABORT: cannot ssh to $from" >&2; exit 2; }
+      || {
+        echo "ABORT: cannot ssh to $from" >&2
+        exit 2
+      }
   fi
   if ! reach "$control" "$host" "$port"; then
     printf 'SKIP  %-34s %s:%s unreachable from %s\n' "$label" "$host" "$port" "$control"
@@ -30,5 +33,8 @@ while read -r from control host port want label; do
   fi
 done <<<"$PROBES"
 
-[ -n "$current" ] || { echo "no probes from $only" >&2; exit 2; }
+[ -n "$current" ] || {
+  echo "no probes from $only" >&2
+  exit 2
+}
 exit "$fail"

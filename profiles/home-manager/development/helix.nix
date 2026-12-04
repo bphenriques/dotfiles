@@ -10,7 +10,6 @@
       pkgs.marksman                                # LSP for Markdown
       pkgs.bash-language-server                    # LSP for Bash
       pkgs.yaml-language-server                    # LSP for YAML
-      pkgs.vscode-json-languageserver              # LSP for JSON
       pkgs.vscode-langservers-extracted            # LSP for HTML/CSS/JSON/ESLint
       pkgs.typescript-language-server              # LSP for Typescript
       pkgs.texlab                                  # LSP for LaTeX
@@ -21,12 +20,11 @@
     ];
 
     languages = {
-      languages = [
-        { name = "rust";    auto-format = false; }
-        { name = "scala";   auto-format = false; }
-        { name = "markdown"; language-servers = [ "marksman" "ltex-ls" ]; }
+      language = [
+        { name = "markdown"; language-servers = [ "marksman" ]; }   # without upstream's markdown-oxide
         {
           name = "nix";
+          language-servers = [ "nil" ];   # without upstream's nixd
           auto-pairs = {
             "=" = ";";
             "(" = ")";
@@ -39,12 +37,6 @@
         }
       ];
 
-      language-server = {
-        ltex-ls = {
-          command = "ltex-ls";
-          config = { ltex = { language = "en-GB"; }; };
-        };
-      };
     };
 
     settings = {
