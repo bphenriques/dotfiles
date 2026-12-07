@@ -120,10 +120,10 @@
       "listed": true,
       "order": 1
     },
-    "papra": {
+    "paperless": {
       "category": "productivity",
-      "displayName": "Papra",
-      "homepage": "https://papra.app",
+      "displayName": "Paperless",
+      "homepage": "https://docs.paperless-ngx.com",
       "listed": true,
       "order": 1
     },

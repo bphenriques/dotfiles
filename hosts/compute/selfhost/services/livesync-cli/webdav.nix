@@ -37,7 +37,7 @@ in
     description = "WebDAV door onto the Obsidian vault";
     wantedBy = [ "multi-user.target" ];
     environment = {
-      RCLONE_USER = "personal-agent";
+      RCLONE_USER = config.fleet.agents.alfredo.serviceAccount;
       RCLONE_CONFIG = "/dev/null"; # everything is on the command line
     };
     serviceConfig = {

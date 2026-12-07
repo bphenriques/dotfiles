@@ -92,13 +92,27 @@ in
       description = "Notification topics, as topic -> readable without authentication.";
     };
 
+    agents = lib.mkOption {
+      description = "Personal agents by name: the account providers know each by, and its name in the chat UI.";
+      type = lib.types.attrsOf (lib.types.submodule {
+        options = {
+          serviceAccount = lib.mkOption { type = lib.types.str; description = "Its principal on Radicale, Paperless and the vault door."; };
+          displayName = lib.mkOption { type = lib.types.str; description = "The model name its API advertises, shown in the chat UI."; };
+        };
+      });
+    };
+
     ai = {
       endpoint = endpoint "OpenAI-compatible inference API.";
       speechEndpoint = endpoint "Speech-to-text API (whisper.cpp server).";
       assistantEndpoint = endpoint "Assistant's OpenAI-compatible API.";
-      model = lib.mkOption {
+      agentModel = lib.mkOption {
         type = lib.types.str;
-        description = "Default model id for the assistant, the chat UI and coding agents.";
+        description = "Model id for agents and the chat UI.";
+      };
+      codingModel = lib.mkOption {
+        type = lib.types.str;
+        description = "Model id for coding agents.";
       };
       uncensoredModel = lib.mkOption {
         type = lib.types.str;

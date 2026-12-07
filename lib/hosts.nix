@@ -28,10 +28,10 @@ in
       ];
     };
 
-  mkNixosHost = { hostName, system ? "x86_64-linux", configPath, extraOverlays ? [] }:
+  mkNixosHost = { hostName, system ? "x86_64-linux", configPath, extraOverlays ? [], fleetFacts ? null }:
     nixpkgs.lib.nixosSystem {
       inherit system;
-      specialArgs = mkSpecialArgs { inherit hostName system; };
+      specialArgs = mkSpecialArgs { inherit hostName system; } // { inherit fleetFacts; };
       # microvm-guest turns whatever imports it into a guest, so only mkMicrovmGuest takes it.
       modules = attrValues (removeAttrs self.nixosModules [ "microvm-guest" ]) ++ [
         { nixpkgs.overlays = attrValues self.overlays ++ extraOverlays; }

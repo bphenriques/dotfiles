@@ -17,6 +17,14 @@ _final: prev: let
       tagSuffix = "-cli";
       homepage = "https://github.com/vrtmrz/obsidian-livesync";
     };
+    # Paperless 3.5 speaks Gotenberg 8's routes, and nixpkgs ships 9. Stay on 8.x, and drop this for nixpkgs'
+    # services.gotenberg once a Paperless release supports 9 (https://github.com/paperless-ngx/paperless-ngx/issues/14839).
+    gotenberg = {
+      image = "docker.io/gotenberg/gotenberg";
+      version = "8.38";
+      digest = "sha256:aa552cc115db488e0f0bcb07446aac13071ad51505b642c84bb894500907b42b";
+      homepage = "https://gotenberg.dev";
+    };
     gufo = {
       image = "ghcr.io/gufo-org/toolboxes/gufo-runtime";
       version = "0.40.0";

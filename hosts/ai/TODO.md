@@ -162,7 +162,7 @@ Only data point is [one 10-task coding benchmark on this chip](https://www.sooth
 gpt-oss-120b 9/10 at 50 tok/s, Qwen3.8-27B + MTP 8/10 at 22-25, qwen3.6-35B-A3B 6/10 at 60. Flash-Next untested
 there; its scores are vendor-only.
 
-## Inkling 2 Mini as `ai.model`
+## Inkling 2 Mini as `ai.agentModel`
 
 Not a replacement for Flash-Next, worth rechecking. Measured 2026-12-02 on Gufo 0.39.0 (DFlash2 drafter), against
 Flash-Next on the same box: eight Alfredo-style tool calls in Portuguese (event, task, agenda, recipe filters, a
@@ -184,9 +184,9 @@ meal wish) and one recipe translation to European Portuguese, temperature 0.
 - Against it: European Portuguese (Alfredo's replies, `drafts` translations) and coding, which is untested here;
   Thinking Machines itself lists weaker instruction following.
 - To recheck, in order: the PT-PT translation, a coding comparison in omp, then a week as
-  `ai.model` with Flash-Next's files kept for a one-line revert.
+  `ai.agentModel` with Flash-Next's files kept for a one-line revert.
 
-## Qwen4 35B-A3B as `ai.model`
+## Qwen4 35B-A3B as `ai.agentModel`
 
 Not worth switching Alfredo alone. Measured 2026-12-04 on Gufo 0.40.0
 (MTP head built into the weights), with the Inkling harness above.
@@ -218,3 +218,18 @@ Not worth switching Alfredo alone. Measured 2026-12-04 on Gufo 0.40.0
   answered a Portuguese prompt in Galician. AtomicChat's uncensored Qwen4 (`AD-Q4_K_M`) does not load on Gufo
   0.40.0: "per_layer_token_embd.weight has unsupported format Q5_0". Recheck when Gufo takes it or a UD-Q4_K_XL
   uncensored build has a track record.
+- PT-PT, 2026-12-04 (Alfredo's persona, 16 cases x temperature 0 and 3x 0.7, effort none and low, both models):
+  short replies (agenda, events, recipe lists, thanks) are clean on both. In longer prose Flash-Next is idiomatic
+  (carolino, malandrinho, lume brando, quantidades exactas) with rare Brazilian words (creme de leite, cinza,
+  sanduíche); Qwen4 avoids those but invents or garbles words (fiumbres, abacaguate, semiloro, lacticinioso, "uvas
+  sem grains", "a parte gorda da leite") and uses geleia, laticínios, centralizado.
+- Looped Qwen4 (2026-12-05, one post by @jasontitus, nothing published): a 22.8 MB adapter over frozen Qwen4 35B-A3B
+  that likely re-runs layers 3 times per token. Claims LiveCodeBench v6 48.3 -> 66.7%, AIME 2024 86.7 -> 93.3%.
+  Targets reasoning (code, math), not Portuguese, and slows every token. Recheck as a coding model if it ships and
+  Gufo runs it.
+
+## Check whether Alfredo's calendar tool can add attendees
+
+The egress allow-list stops the agent sending what it read to a host of its choosing, but a calendar event with
+attendees would make Google mail an invite carrying it. Check `agents-alfredo/tools/agenda` for attendee or
+organizer fields on events it writes to the shared Google calendar. Low priority: the tool is rarely used.

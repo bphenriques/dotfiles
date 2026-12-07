@@ -1,5 +1,5 @@
 # The calendars Alfredo reads and writes, kept as a vdir. See ../README.md for the one-time Google sign-in.
-{ lib, pkgs, alfredoVm, private, fleetFacts, ... }:
+{ config, lib, pkgs, alfredoVm, private, fleetFacts, ... }:
 let
   state = "${alfredoVm.stateRoot}/vdirsyncer";   # the Google token and the sync status
   # The agent runs the sync itself, so it reads copies of ../credentials.nix's files it cannot replace.
@@ -22,7 +22,7 @@ let
     [storage radicale_remote]
     type = "caldav"
     url = "${fleetFacts.publicUrls.radicale-dav}/${private.calendars.radicale}/"
-    username = "personal-agent"
+    username = "${config.fleet.agents.alfredo.serviceAccount}"
     password.fetch = ["command", "cat", "${creds}/radicale-password"]
 
     [storage radicale_local]

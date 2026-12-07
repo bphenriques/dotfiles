@@ -51,6 +51,11 @@ in
     public = true;
   };
 
+  agents.alfredo = {
+    serviceAccount = "personal-agent";
+    displayName = "Alfredo";
+  };
+
   ai = {
     endpoint = {
       host = lan.hosts.ai;
@@ -64,7 +69,8 @@ in
       host = microvmTables.ai.guests.agent-alfredo-vm.ip;
       port = 8642;
     };
-    model = "qwen3.8-flash-next";
+    agentModel = "qwen3.8-flash-next";
+    codingModel = "qwen3.8-flash-next";
     uncensoredModel = "qwen3.8-27b-uncensored";
     imageModel = "qwen-image-2.1-turbo";
     embeddingModel = "embeddinggemma-2";

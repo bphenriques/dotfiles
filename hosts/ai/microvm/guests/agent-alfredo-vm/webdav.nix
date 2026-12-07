@@ -24,7 +24,7 @@ in
       # Group-owned 0660 like the SMB mount it replaced. 1s caches match compute's side, so phone edits show within ~2s.
       ExecStart = lib.concatStringsSep " " [
         (lib.getExe vaultMount) ":webdav:" alfredoVm.vaultRoot
-        "--webdav-url" fleetFacts.publicUrls.vault-webdav "--webdav-vendor rclone --webdav-user personal-agent"
+        "--webdav-url" fleetFacts.publicUrls.vault-webdav "--webdav-vendor rclone --webdav-user ${config.fleet.agents.alfredo.serviceAccount}"
         "--allow-other --default-permissions --uid 0 --gid ${toString config.users.groups.vault.gid} --umask 007"
         "--dir-cache-time 1s --vfs-cache-mode writes --vfs-write-back 1s --cache-dir /var/cache/vault-mount"
       ];

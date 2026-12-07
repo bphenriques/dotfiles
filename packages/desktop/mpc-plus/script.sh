@@ -193,6 +193,8 @@ case "${1:-}" in
   stop) mpc stop ;;
   previous) mpc prev ;;
   next) mpc next ;;
+  seek-backward) mpc seek "-${2:-10}" >/dev/null ;;
+  seek-forward) mpc seek "+${2:-10}" >/dev/null ;;
   volume-increase) mpc volume "+${2:-5}" ;;
   volume-decrease) mpc volume "-${2:-5}" ;;
   play-shuffled) mpc random on && mpc clear && mpc add / && mpc play ;;

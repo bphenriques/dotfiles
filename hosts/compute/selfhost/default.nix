@@ -152,7 +152,7 @@ in
 
     users = private.users // extraUsers;
 
-    serviceAccounts.personal-agent = {
+    serviceAccounts.${config.fleet.agents.alfredo.serviceAccount} = {
       description = "agent-alfredo-vm's principal";
       services.radicale.enable = true;   # its generated password is copied into the guest's secrets for calendars-sync
     };

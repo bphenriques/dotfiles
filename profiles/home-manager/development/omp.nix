@@ -22,7 +22,7 @@ let
     api = "openai-completions";
     auth = "none";
     models = [{
-      id = ai.model;
+      id = ai.codingModel;
       reasoning = true;
       input = [ "text" "image" ];
       contextWindow = ai.contextLength;
@@ -45,8 +45,8 @@ in
         secrets.enabled = true;       # Redact credentials before they reach the provider.
 
         # `/model` switches until the next switch restores these; `:high` reaches Gufo as reasoning_effort.
-        modelRoles.default = "ai/${ai.model}:high";
-        modelRoles.tiny = "ai/${ai.model}";   # pinned so background tasks stay local
+        modelRoles.default = "ai/${ai.codingModel}:high";
+        modelRoles.tiny = "ai/${ai.codingModel}";   # pinned so background tasks stay local
 
         # Nix owns the version.
         startup.checkUpdate = false;

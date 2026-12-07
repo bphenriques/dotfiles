@@ -57,13 +57,14 @@ in
     access.model = "forwardAuth";
     access.allowedGroups = [ config.selfhost.groups.users config.selfhost.groups.admin ];
     healthcheck.path = "/saude";    # answers without the proxy's signature
+    healthcheck.probeModule = "http_any";   # the page answers HTTP/1.0, which http_2xx refuses
     systemdServices = [ ];          # served from the guest
     # The session cookie stops here: the guest has no use for it.
     traefik.middlewares.quero-ver-backstage-no-cookie.headers.customRequestHeaders.Cookie = "";
   };
 
   # The guest's identity on gitea: a key made in the guest on first boot. Read-only: the guest only clones and pulls.
-  # Separate from Alfredo's `personal-agent`, so a leak of one does not reach the other's repositories.
+  # Separate from Alfredo's account, so a leak of one does not reach the other's repositories.
   # Registration is add-only: a key removed here stays on the account until removed in gitea's UI.
   selfhost.serviceAccounts.quero-ver-agent = {
     description = "agent-jorge-vm's principal, for git over SSH to the quero-ver repository";

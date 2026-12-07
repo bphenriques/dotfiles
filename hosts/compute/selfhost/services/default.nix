@@ -25,7 +25,7 @@ in
     ./couchdb.nix
     ./livesync-cli
     ./filebrowser.nix
-    ./papra.nix
+    ./paperless.nix
     ./open-webui
     ./hermes.nix
     ./jorge.nix

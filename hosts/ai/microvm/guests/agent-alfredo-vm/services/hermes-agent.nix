@@ -25,7 +25,6 @@ in
     documents."AGENTS.md" = alfredo.workspace;
     addToSystemPackages = true;   # `hermes` CLI in the guest, for debugging against the live state
 
-    extraPackages = alfredo.packages;
     inherit (alfredo) mcpServers;
 
     settings = lib.mkMerge [
@@ -34,11 +33,11 @@ in
         # Only injected when the module renders config.yaml itself, which configFile above bypasses.
         terminal.cwd = config.services.hermes-agent.workingDirectory;
 
-        providers.ai = aiEndpoint // { model = config.fleet.ai.model; };
+        providers.ai = aiEndpoint // { model = config.fleet.ai.agentModel; };
 
         model = aiEndpoint // {
           provider = "custom:ai";
-          default = config.fleet.ai.model;
+          default = config.fleet.ai.agentModel;
           context_length = config.fleet.ai.contextLength;
 
           # Detection only probes endpoints it judges local; ours is across the LAN, so declare it.
@@ -48,7 +47,7 @@ in
         compression.enabled = true;            # auto-summarise old turns
 
         # `provider: auto` would resolve to an unauthenticated cloud chain; base_url keeps it on the ai host.
-        auxiliary.compression = aiEndpoint // { model = config.fleet.ai.model; };
+        auxiliary.compression = aiEndpoint // { model = config.fleet.ai.agentModel; };
 
         # Fired concurrently with the answer and doubled every turn's latency.
         auxiliary.title_generation.enabled = false;
@@ -58,6 +57,7 @@ in
           extra = {
             host = "0.0.0.0";
             inherit (config.fleet.ai.assistantEndpoint) port;
+            model_name = config.fleet.agents.alfredo.displayName;   # what the chat UI lists
           };
         };
       }
@@ -82,6 +82,12 @@ in
 
   # The mounts force their group with 0660, so membership is the whole of the agent's write access.
   users.users.hermes.extraGroups = [ "vault" "recipes" ];
+
+  # The documents tool runs as hermes, in and out of this unit (`alfredo acp`), so it reads a copy it cannot replace.
+  systemd.tmpfiles.rules = [
+    "d /run/documents-credentials 0750 root hermes -"
+    "C /run/documents-credentials/paperless-password 0440 root hermes - /run/credstore/paperless-password"
+  ];
 
   systemd.services.hermes-agent.serviceConfig = {
     # The key compute generates for Open WebUI (hosts/compute/selfhost/services/hermes.nix), via ../credentials.nix.

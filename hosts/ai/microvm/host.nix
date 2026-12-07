@@ -5,6 +5,7 @@ in
 {
   imports = [
     ./guests/agent-alfredo-vm/credentials.nix
+    ./guests/agent-alfredo-vm/egress.nix
     ./guests/agent-jorge-vm/credentials.nix
   ];
 

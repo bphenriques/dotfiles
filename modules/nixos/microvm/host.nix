@@ -39,6 +39,7 @@ let
   guestSshTargets = lib.concatMapStringsSep " " (g: "${g.ip}:22") (lib.attrValues cfg.guests);
 
   hostPortGuests = lib.filterAttrs (_: g: g.egress.allowHostPorts != [ ]) cfg.guests;
+  udpHostPortGuests = lib.filterAttrs (_: g: g.egress.allowHostUdpPorts != [ ]) cfg.guests;
   hostGuests = lib.filterAttrs (_: g: g.managed == "host") cfg.guests;
   externalGuests = lib.filterAttrs (_: g: g.managed == "external") cfg.guests;
 
@@ -68,6 +69,9 @@ let
     ++ lib.mapAttrsToList (name: g:
       ''iifname "${bridge.name}" ip saddr ${g.ip} ip daddr ${bridge.gateway} tcp dport { ${lib.concatMapStringsSep ", " toString g.egress.allowHostPorts} } accept comment "${name} to host"''
     ) hostPortGuests
+    ++ lib.mapAttrsToList (name: g:
+      ''iifname "${bridge.name}" ip saddr ${g.ip} ip daddr ${bridge.gateway} udp dport { ${lib.concatMapStringsSep ", " toString g.egress.allowHostUdpPorts} } accept comment "${name} to host"''
+    ) udpHostPortGuests
     ++ [ ''iifname "${bridge.name}" ct state new drop comment "Guests never initiate to the host (return traffic is ct established)"'' ];
   # `ip saddr` never matches v6, which would fall through to nixos-fw's per-interface openings.
   v6Drop = ''iifname "${bridge.name}" meta nfproto ipv6 drop comment "Guests are v4-only"'';
@@ -132,6 +136,13 @@ in
             example = [ 2222 ];
           };
 
+          egress.allowHostUdpPorts = lib.mkOption {
+            type = lib.types.listOf lib.types.port;
+            default = [ ];
+            description = "UDP ports on the host's bridge address this guest may reach.";
+            example = [ 53 ];
+          };
+
           egress.allowLan = lib.mkOption {
             default = [ ];
             description = "LAN hosts and TCP ports this guest may reach.";
@@ -170,8 +181,10 @@ in
       '';
 
       # nixos-fw also sees these packets (priority 0), so open the ports there too, bridge only.
-      networking.firewall.interfaces.${bridge.name}.allowedTCPPorts =
-        lib.unique (lib.concatMap (g: g.egress.allowHostPorts) (lib.attrValues hostPortGuests));
+      networking.firewall.interfaces.${bridge.name} = {
+        allowedTCPPorts = lib.unique (lib.concatMap (g: g.egress.allowHostPorts) (lib.attrValues hostPortGuests));
+        allowedUDPPorts = lib.unique (lib.concatMap (g: g.egress.allowHostUdpPorts) (lib.attrValues udpHostPortGuests));
+      };
 
       networking.nat = {
         enable = true;

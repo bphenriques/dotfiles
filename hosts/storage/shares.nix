@@ -165,7 +165,11 @@ in
   };
 
   config = {
-    my.storage.shares = personal // household;
+    my.storage.shares = lib.mkMerge [
+      (personal // household)
+      # compute's Paperless sandboxes this path, so it must exist before Paperless starts.
+      { bphenriques.directories = [ "documents/paperless" ]; }
+    ];
 
     # Same rule as the SMB clients.
     fleet.shares = lib.mapAttrs (name: share: {

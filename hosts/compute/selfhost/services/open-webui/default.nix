@@ -3,7 +3,8 @@ let
   cfg = config.selfhost;
   inherit (config.fleet) ai;
 
-  hermesModel = "hermes-agent";
+  alfredo = config.fleet.agents.alfredo.displayName;
+  hermesModel = "hermes-agent"; # what Jorge's API advertises
   aiUrl = "http://${ai.endpoint.host}:${toString ai.endpoint.port}/v1";
   aiKey = "none"; # dummy; llama-swap needs no auth
 
@@ -12,15 +13,15 @@ let
     {
       url = aiUrl;
       key = aiKey;
-      model_ids = [ ai.model ai.uncensoredModel ];
+      model_ids = lib.unique [ ai.agentModel ai.codingModel ai.uncensoredModel ];
     }
     {
       url = "http://${ai.assistantEndpoint.host}:${toString ai.assistantEndpoint.port}/v1";
       key = cfg.runtimePlaceholder."hermes-api-server-key";
-      model_ids = [ hermesModel ]; # hermes re-exports the raw models, which would double the dropdown
+      model_ids = [ alfredo ]; # hermes re-exports the raw models, which would double the dropdown
     }
     {
-      # Both agents advertise `hermes-agent`; the URL prefix tells them apart.
+      # Upstream's default name, told apart by the prefix.
       url = "${cfg.services.jorge.url}/v1";
       key = cfg.runtimePlaceholder."jorge-api-server-key";
       model_ids = [ hermesModel ];
@@ -52,7 +53,7 @@ in
 
     environment = {
       ENABLE_OLLAMA_API = "False"; # otherwise it probes for an Ollama that is not on this host
-      DEFAULT_MODELS = hermesModel;
+      DEFAULT_MODELS = alfredo;
 
       # Each is a whole extra generation per message, queued in front of the answer.
       ENABLE_TITLE_GENERATION = "False";

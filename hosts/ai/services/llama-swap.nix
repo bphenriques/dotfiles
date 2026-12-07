@@ -81,7 +81,7 @@ let
       };
     };
 
-    hooks.on_startup.preload = [ ai.model ];
+    hooks.on_startup.preload = [ ai.agentModel ];
   };
 
   configFile = (pkgs.formats.yaml { }).generate "llama-swap.yaml" settings;
@@ -99,7 +99,7 @@ in
       message = "llama-swap: models.nix and the served models must list the same ids";
     }
     {
-      assertion = lib.all (m: settings.models ? ${m}) [ ai.model ai.uncensoredModel ai.imageModel ai.embeddingModel ai.rerankModel ];
+      assertion = lib.all (m: settings.models ? ${m}) [ ai.agentModel ai.codingModel ai.uncensoredModel ai.imageModel ai.embeddingModel ai.rerankModel ];
       message = "llama-swap: every model in fleet.ai must be served";
     }
   ];
