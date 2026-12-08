@@ -35,10 +35,6 @@ let
           enable = true;
           passwordFile = config.selfhost.runtimeSecrets.guest-jellyfin-initial-credentials.path;
         };
-        kavita = {
-          enable = true;
-          passwordFile = config.selfhost.runtimeSecrets.guest-kavita-initial-credentials.path;
-        };
         seerr = {
           enable = true;
           permissions = {
@@ -95,7 +91,7 @@ in
       forwardAuth.tinyauth.enable = true;
       oidc = {
         pocket-id.enable = true;
-        rotation.enable = true; # weekly @ 03:00
+        rotation.enable = true;
         provider.signingAlgorithm = "ES384"; # rotated once with `pocket-id key-rotate --alg ES384` (2026-12-03)
       };
     };
@@ -147,7 +143,7 @@ in
     monitoring = {
       enable = true;
       alertmanager.enable = true;
-      retentionSize = "5GB";   # ~15 targets × ~200 metrics × 60s ≈ 4.7 GB/year; size is the effective bound
+      retentionSize = "5GB";   # size, not time, is the effective bound
     };
 
     users = private.users // extraUsers;
@@ -199,7 +195,6 @@ in
   selfhost.runtimeSecrets = {
     home-jellyfin-initial-credentials.restartUnits = [ "jellyfin-configure.service" ];
     guest-jellyfin-initial-credentials.restartUnits = [ "jellyfin-configure.service" ];
-    guest-kavita-initial-credentials.restartUnits = [ "kavita-configure.service" ];
   };
 
   systemd.services.sshd.serviceConfig.Slice = "critical.slice";

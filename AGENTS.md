@@ -28,10 +28,10 @@ Flake inputs with a local checkout. Edit them there, never in a scratch clone.
 - Every `.nix` under `modules/nixos` is imported into every host by `mkNixosHost`, so it must declare options and stay inert until enabled. `microvm/guest.nix` is excluded there because importing it makes the importer a guest; only `mkMicrovmGuest` takes it.
 - Profiles layer as `base.nix` (every machine, guests included) then `standalone.nix` (non-guests, imports base), then one kind: `headless.nix`, `graphical/` or `guest.nix`. Everything else is additive and picked per host.
 - home-manager profiles are split by audience: `base.nix` (with `cli/`) and `desktop/` reach every home-manager machine, macOS included; `graphical/` and `music/` are the Linux laptop only. Every platform-specific setting carries an explicit `isLinux`/`isDarwin` gate wherever it sits. `imports` stay outside it (a `pkgs`-based gate around them recurses), so a `default.nix` gates its settings with `config = lib.mkIf …`.
-- Fleet facts (`hosts/shared.nix`) reach modules only as the typed `config.fleet.*`, on every NixOS host, microVM guest and darwin host. home-manager reads `osConfig.fleet.*`.
+- Fleet facts (`hosts/shared.nix`) reach modules only as the typed `config.fleet.*`, on every NixOS host, microVM guest and darwin host. home-manager reads `osConfig.fleet.*`. Facts derived from other hosts' config (public URLs, the domain) are `self.lib.fleet`.
 - `fleet.*` is facts that are the same fleet-wide or a host's view of a shared fleet resource; `my.*` is mechanism and host-local option trees this repo defines.
 - Package overrides (`nixpkgs.overlays`, `overrideAttrs` of a nixpkgs package) live in `overlays/`, one file per concern registered in `overlays/default.nix`, never inline in a host. Temporary ones say what upstream change lets them go. Exception: bundling a host's own assets into a package (homepage's wallpaper and favicon) is host config and stays inline.
-- New option trees are declared under `modules/`. A host declares options itself only to extend a tree it consumes (as kavita and seerr do for `selfhost.users`), or when the defaults derive from host-only config (`my.storage` reads this host's disko pool).
+- New option trees are declared under `modules/`. A host declares options itself only to extend a tree it consumes, or when the defaults derive from host-only config (`my.storage` reads this host's disko pool).
 
 ## Naming Conventions
 

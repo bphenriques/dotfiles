@@ -1,4 +1,4 @@
-{ config, lib, pkgs, fleetFacts, alfredoVm, private, inputs, calendarsSync, ... }:
+{ config, lib, pkgs, self, alfredoVm, private, inputs, calendarsSync, ... }:
 let
   inherit (config.my.microvm.guest) gateway;
 in
@@ -13,7 +13,7 @@ in
     inherit pkgs;
     facts = {
       inherit (alfredoVm) vaultRoot recipesRoot stateRoot;
-      recipesUrl = fleetFacts.publicUrls.cook-recipes;
+      recipesUrl = self.lib.fleet.publicUrls.cook-recipes;
       speechUrl = "http://${gateway}:${toString config.fleet.ai.speechEndpoint.port}/inference";
       modelUrl = "http://${gateway}:${toString config.fleet.ai.endpoint.port}/v1";
       model = config.fleet.ai.agentModel;
@@ -23,7 +23,7 @@ in
       defaultCalendar = private.calendars.default;
       syncCalendars = lib.getExe calendarsSync;
       budgetRoot = "${alfredoVm.vaultRoot}/finance";
-      paperlessUrl = fleetFacts.publicUrls.paperless;
+      paperlessUrl = self.lib.fleet.publicUrls.paperless;
       paperlessUser = config.fleet.agents.alfredo.serviceAccount;
       paperlessPasswordFile = "/run/documents-credentials/paperless-password";   # ./hermes-agent.nix
     };

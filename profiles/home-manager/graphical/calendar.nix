@@ -14,21 +14,25 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     plugins.tasks = {
       file = tasksFile;
       inherit (exec) done reopen sync add;
-      glyph = self.lib.glyphs."md-format_list_checks";
+      icon = self.lib.glyphs."md-format_list_checks";
     };
     # Ask on top, the tasks pinned below it on the top level only, then the menu and the bar.
     menu.layout = [ "input" { level = "t"; } "body" "bar" ];
     menu.bar.left = [
-      ({ key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; bar.right = [ sync ]; } // lib.optionalAttrs hasAgent { input = agentInput "Add an event..." "From the menu's Calendar input: an event to add, or an answer to your question"; })
-      # The next event beside the clock, for a glance.
-      { desc = "Next"; status = "calendar"; format = "{when} {title}|{more}"; }
+      ({ key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; bar.right = [ sync ]; submenu = [
+        { key = "l"; desc = "Calendars..."; icon = self.lib.glyphs."md-calendar_multiple"; status = "calendars"; width = 960; view = "calendar"; layout = [ { level = "l"; } "body" "bar" ]; submenu = [
+          { key = "l"; desc = "Calendars"; icon = self.lib.glyphs."md-calendar_check"; list = "calendars"; width = 320; }
+        ]; }
+      ]; } // lib.optionalAttrs hasAgent { input = agentInput "Add an event..." "From the menu's Calendar input: an event to add, or an answer to your question"; })
     ];
+    # The next event centred, apart from the clock.
+    menu.bar.center = [ { desc = "Next"; status = "calendar"; format = "{when} {title}|{more}"; } ];
   };
 
   my.quick-key.entries.tasks = [
     { key = "t"; desc = "Tasks"; list = "tasks"; limit = 3; input = if hasAgent then agentInput "Add a task..." "From the menu's Tasks input: a task to add, or an answer to your question" else { desc = "Add a task..."; }; submenu = [
-      { key = "s"; desc = "Sort"; action = "sort"; }
-      { key = "c"; desc = "Done"; action = "completed"; }
+      { key = "s"; desc = "Sort..."; action = "sort"; }
+      { key = "h"; desc = "Done..."; action = "completed"; }
       (sync // { key = "y"; })
     ]; }
   ];

@@ -7,7 +7,7 @@ NixOS based NAS hosting the data supporting my homelab.
 - **Model**: Beelink ME Pro
 - **CPU**: Intel N150 (4 E-cores, shared CPU/iGPU die)
 - **RAM**: 16GB
-- **Storage**: 2 x 12TB Toshiba HDWG21C mirror (`tank`), native ZFS encryption, `recordsize=1M`
+- **Storage**: 2 x 12TB Toshiba HDWG21C mirror (`tank`), native ZFS encryption, `recordsize=1M` for media and Immich
 - **UPS**: EATON Ellipse ECO 650 over USB
 
 ## Architecture
@@ -18,6 +18,7 @@ NixOS based NAS hosting the data supporting my homelab.
                                            ▼
                           tank  ─ 2 x 12TB mirror, encrypted
                             ├── users/<person>     one dataset each
+                            ├── immich ── uploads, encoded-video
                             ├── media ── books, gaming, music
                             │     movies/tv/downloads share the parent
                             │     dataset so hardlinks work
@@ -26,10 +27,10 @@ NixOS based NAS hosting the data supporting my homelab.
   sanoid ──────────────────────────────────┤ snapshots → .zfs → Previous Versions
                                            │
   rustic (03:00) ──────────────────────────┴───▶ Backblaze B2
-                                                 (repo shared with compute)
+                                                 (repo shared with compute; a share's .gitignore lists what it leaves out)
 
   node + smartctl + zfs exporters ────────────▶ compute Prometheus
-  NUT upsd (3493) ────────────────────────────▶ compute upsmon
+  NUT upsd (3493) ────────────────────────────▶ compute and ai upsmon
   UPS ──USB──▶ storage
 ```
 

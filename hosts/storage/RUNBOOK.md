@@ -67,7 +67,7 @@ requires, so it takes down every share rather than just the new one.
 sudo zfs create -o mountpoint=/srv/storage/archive tank/archive
 ```
 
-Then declare it in `disko/pool.nix`, add a share in `shares/default.nix` if it should be exported, and
+Then declare it in `disko/pool.nix`, add a share in `shares.nix` if it should be exported, and
 rebuild. `dataset` and `childDatasets` derive themselves, and a dataset nested under an existing share
 is adopted by it without a share of its own.
 

@@ -85,11 +85,9 @@ in
     "f ${configDir}/scripts.yaml 0644 ${User} ${Group} -"
   ];
 
-  # Matter controller: bridges HA to Matter/Thread devices via websocket (port 5580).
   services.matter-server.enable = true;
 
-  # OpenThread Border Router: bridges the ZBT-2 dongle's Thread radio to the IP network.
-  # Home Assistant connects to OTBR's REST API (port 8091) for Thread/Matter device management.
+  # Bridges the ZBT-2 dongle's Thread radio to the LAN; Home Assistant drives it over its REST API (8091).
   services.openthread-border-router = {
     enable = true;
     backboneInterfaces = [ "bond0" ];
@@ -107,8 +105,7 @@ in
     oifname "${config.services.openthread-border-router.interfaceName}" accept
   '';
 
-  # Gate OTBR on the dongle being plugged: the .device unit starts it on hotplug
-  # (wantedBy), bindsTo stops it on unplug, so it never restart-loops when absent.
+  # Started by the dongle's .device unit and stopped on unplug, so it never restart-loops without it.
   systemd.services.otbr-agent = {
     after = [ dongleUnit ];
     bindsTo = [ dongleUnit ];
@@ -119,7 +116,6 @@ in
     after = [ "otbr-agent.service" ];
     wants = [ "otbr-agent.service" ];
     serviceConfig = {
-      Restart = "on-failure";
       RestartSec = "10s";
       RestartMaxDelaySec = "5min";
       RestartSteps = 5;

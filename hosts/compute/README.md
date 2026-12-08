@@ -121,7 +121,7 @@ Steps not worth automating: unstable APIs, wizard-driven, or tolerable one-time.
 
 ### Pocket-ID
 
-Register admin passkey via browser (accept the invite received via email)
+Mint an enrolment link with `pocket-id one-time-access-token <user>`, open it, and register a passkey.
 
 ### Home Assistant
 
@@ -180,9 +180,6 @@ The headless `livesync-cli` daemon mirrors the vault into the NAS share. It sees
 compute's own mount, but writes from other machines over SMB raise no inotify events here, so they
 never reach CouchDB. Alfredo therefore mounts the vault from `vault-webdav`, a WebDAV door that writes through this mount. The rule: watchers live on compute;
 machine writers that need a live reaction write through compute; human writers get scheduled scans.
-
-Upgrading from a release before 1.0.5x stops the daemon on unowned runtime state. CouchDB is the
-authoritative copy, so stop the unit and run the container once with `fetch --force` (never `rebuild`).
 
 ### Radicale
 

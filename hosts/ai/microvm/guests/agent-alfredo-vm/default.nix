@@ -15,7 +15,6 @@ in
 
   my.microvm.guest = {
     inherit (alfredoVm) stateRoot;                              # hermes state
-    tap = "vm-alfredo";                                         # vm-<hostname> would exceed IFNAMSIZ
     ingressPorts = [ config.fleet.ai.assistantEndpoint.port ]; # hermes API, fronted by compute's Traefik
     ingressFrom = [ config.fleet.lan.hosts.compute ];          # Traefik, Open WebUI and Prometheus
   };

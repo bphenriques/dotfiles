@@ -12,9 +12,9 @@ in
     ./immich.nix
     ./jellyfin.nix
     ./kapowarr.nix
-    ./kavita
+    ./kavita.nix
     ./navidrome.nix
-    ./seerr
+    ./seerr.nix
     ./prowlarr
     ./romm.nix
     ./homepage

@@ -10,7 +10,7 @@ in
   programs.quick-key.settings.plugins.ask = {
     title = "Alfredo";
     shortcut = key;
-    glyph = self.lib.glyphs."fa-user_tie";
+    icon = self.lib.glyphs."fa-user_tie";
     ask = "ssh ${sshHost} alfredo acp";   # the API key never leaves the guest
     cwd = self.nixosConfigurations.${sshHost}.config.services.hermes-agent.workingDirectory;
     # Whatever he writes to the agenda shows here once synced, from any surface: after any of its tools that write (all but list_*).

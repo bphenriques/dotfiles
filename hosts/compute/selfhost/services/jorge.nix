@@ -6,7 +6,7 @@ let
 in
 {
   # A copy lives in the guest's sops file (`jorge/api-key`): to rotate, delete this file, re-copy it there, switch ai.
-  selfhost.runtimeSecrets."jorge-api-server-key" = { }; # openssl rand -hex 32
+  selfhost.runtimeSecrets."jorge-api-server-key" = { };
 
   # Fronts the agent's API, for Open WebUI and phone clients.
   selfhost.services.jorge = {
@@ -63,9 +63,7 @@ in
     traefik.middlewares.quero-ver-backstage-no-cookie.headers.customRequestHeaders.Cookie = "";
   };
 
-  # The guest's identity on gitea: a key made in the guest on first boot. Read-only: the guest only clones and pulls.
-  # Separate from Alfredo's account, so a leak of one does not reach the other's repositories.
-  # Registration is add-only: a key removed here stays on the account until removed in gitea's UI.
+  # A read-only key the guest makes on first boot, apart from Alfredo's; removing it here leaves it in gitea.
   selfhost.serviceAccounts.quero-ver-agent = {
     description = "agent-jorge-vm's principal, for git over SSH to the quero-ver repository";
     services.gitea = {

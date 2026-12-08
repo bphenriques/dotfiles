@@ -171,12 +171,6 @@ in
       { bphenriques.directories = [ "documents/paperless" ]; }
     ];
 
-    # Same rule as the SMB clients.
-    fleet.shares = lib.mapAttrs (name: share: {
-      inherit (share) root backup;
-      personal = private.users ? ${name};
-    }) cfg.shares;
-
     users.groups = lib.mapAttrs' (name: share: lib.nameValuePair "storage-${name}" { inherit (share) gid; }) cfg.shares;
 
     # Not boot-time tmpfiles: the pool mounts `nofail`, and this must fail closed rather than write to root.

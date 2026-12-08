@@ -11,7 +11,7 @@ in
 
   my.microvm.host = {
     enable = true;
-    uplink = "eth0";
+    uplink = config.systemd.network.links."10-lan".linkConfig.Name;
     adminUser = config.users.users.bphenriques.name;
     inherit (guests) bridge;
     guests = lib.mkMerge [

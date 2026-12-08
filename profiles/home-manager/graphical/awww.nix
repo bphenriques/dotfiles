@@ -11,7 +11,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   home.packages = [ self.packages.awww-util ];
 
   programs.quick-key.settings = {
-    plugins.wallpaper = { type = "command"; file = stateFile; glyph = self.lib.glyphs."md-wallpaper"; };
+    plugins.wallpaper = { type = "command"; file = stateFile; icon = self.lib.glyphs."md-wallpaper"; };
   };
 
   my.quick-key.entries.wallpaper = [

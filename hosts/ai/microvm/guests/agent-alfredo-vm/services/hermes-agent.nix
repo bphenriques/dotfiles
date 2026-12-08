@@ -40,7 +40,7 @@ in
           default = config.fleet.ai.agentModel;
           context_length = config.fleet.ai.contextLength;
 
-          # Detection only probes endpoints it judges local; ours is across the LAN, so declare it.
+          # Its probes know Ollama and public catalogs, not llama-swap, so declare it.
           supports_vision = true;
         };
 
@@ -51,6 +51,13 @@ in
 
         # Fired concurrently with the answer and doubled every turn's latency.
         auxiliary.title_generation.enabled = false;
+
+        # Only the Nix store's code runs: no catalog installs (the Mobile connector is a default) or update checks.
+        security.allow_lazy_installs = false;
+        plugins.auto_update_check_hours = 0;
+        # Cloud-model picker lists, refreshed every 20 min, and release banners: egress blocks both.
+        model_catalog.enabled = false;
+        updates.check = false;
 
         platforms.api_server = {
           enabled = true;

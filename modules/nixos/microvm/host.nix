@@ -108,6 +108,10 @@ in
           ip = lib.mkOption { type = lib.types.str; };
           mac = lib.mkOption { type = lib.types.str; };
           vsockCid = lib.mkOption { type = lib.types.int; };
+          tap = lib.mkOption {
+            type = lib.types.strMatching "vm-.{1,12}";
+            description = "Host-side tap name: `vm-` and at most 15 characters (IFNAMSIZ).";
+          };
           managed = lib.mkOption {
             type = lib.types.enum [ "host" "external" ];
             default = "host";
@@ -116,7 +120,7 @@ in
           slot = lib.mkOption {
             type = lib.types.attrsOf lib.types.anything;
             default = { };
-            description = "Values an external guest's image must match (tap, volume, stateRoot, ports, ingressFrom); published with the slot.";
+            description = "Values an external guest's image must match (volume, stateRoot, ports, ingressFrom); published with the slot.";
           };
           # Every guest gets the disk (microvm.credentialFiles throws for cloud-hypervisor): it carries its host key.
           credentials.files = lib.mkOption {
@@ -207,6 +211,21 @@ in
         '';
       };
 
+      # The seal above keys on source address, which a guest picks; this pins each tap to its own MAC and address.
+      networking.nftables.tables.microvm-antispoof = {
+        family = "bridge";
+        content = ''
+          chain prerouting {
+            type filter hook prerouting priority filter; policy accept;
+            ${lib.concatStringsSep "\n  " (lib.concatLists (lib.mapAttrsToList (name: g: [
+              ''iifname "${g.tap}" ether saddr != ${g.mac} drop comment "${name}: own MAC only"''
+              ''iifname "${g.tap}" ether type ip ip saddr != ${g.ip} drop comment "${name}: own address only"''
+              ''iifname "${g.tap}" ether type arp arp saddr ip != ${g.ip} drop comment "${name}: own address only"''
+            ]) cfg.guests))}
+          }
+        '';
+      };
+
       systemd.network = {
         netdevs."20-${bridge.name}".netdevConfig = { Kind = "bridge"; Name = bridge.name; };
         networks."20-${bridge.name}" = {
@@ -234,8 +253,6 @@ in
           serviceConfig = lib.mkMerge [
             (lib.mapAttrs (_: lib.mkDefault) vmSandbox)
             { ReadWritePaths = [ "${config.microvm.stateDir}/${name}" ]; }
-            # Upstream sets it for host guests only; readiness comes over vsock.
-            (lib.mkIf (g.managed == "external") { Type = "notify"; })
             g.serviceConfig
           ];
         }
@@ -262,7 +279,7 @@ in
         lib.nameValuePair "microvm-slots/${name}.json" {
           text = builtins.toJSON ({
             inherit name;
-            inherit (g) ip mac vsockCid;
+            inherit (g) ip mac vsockCid tap;
             inherit (bridge) gateway prefixLength;
             credentials = { image = creds.imageOf name; inherit (creds) label; files = lib.attrNames g.credentials.files; };
             operatorKeys = config.fleet.ssh.authorizedKeys;   # what a host-managed guest's operator gets (profiles/nixos/guest.nix)
@@ -272,6 +289,7 @@ in
 
       microvm.vms = lib.mapAttrs (_: _: { flake = self; restartIfChanged = true; }) hostGuests;   # upstream defaults it false for flake-defined VMs
       microvm.autostart = lib.attrNames externalGuests;   # upstream adds the host guests itself
+      microvm.host.useNotifySockets = true;   # every guest has a vsock CID and reports readiness over it
       # Upstream makes the state directory for host guests only; the sandbox's ReadWritePaths needs it to exist.
       systemd.tmpfiles.settings."10-microvm-external" = lib.mapAttrs' (name: _:
         lib.nameValuePair "${config.microvm.stateDir}/${name}" { d = { user = "microvm"; group = "kvm"; mode = "0775"; }; }

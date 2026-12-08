@@ -25,9 +25,9 @@ let
 
   # Windows' Win+P without Duplicate: niri cannot mirror yet.
   layouts = [
-    { id = "laptop";   label = "Laptop only";   icon = self.lib.glyphs."md-laptop"; }
-    { id = "external"; label = "External only"; icon = self.lib.glyphs."md-monitor"; }
-    { id = "extend";   label = "Extend";        icon = self.lib.glyphs."md-monitor_multiple"; }
+    { id = "laptop"; desc = "Laptop only";   icon = self.lib.glyphs."md-laptop"; }
+    { id = "external"; desc = "External only"; icon = self.lib.glyphs."md-monitor"; }
+    { id = "extend"; desc = "Extend";        icon = self.lib.glyphs."md-monitor_multiple"; }
   ];
 
   menuKey = "d";

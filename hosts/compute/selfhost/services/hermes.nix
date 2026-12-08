@@ -4,7 +4,7 @@ let
 in
 {
   # A copy lives in the guest's sops file, which ai decrypts for it: to rotate, delete this file and re-copy it there.
-  selfhost.runtimeSecrets."hermes-api-server-key" = { }; # openssl rand -hex 32
+  selfhost.runtimeSecrets."hermes-api-server-key" = { };
 
   # Fronts the guest's API for phone clients.
   selfhost.services.hermes = {

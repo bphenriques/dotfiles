@@ -17,11 +17,7 @@ in
       type = lib.types.str;
       description = "Where the guest mounts its persistent volume; monitoring alerts on it.";
     };
-    tap = lib.mkOption {
-      type = lib.types.str;
-      default = "vm-${config.networking.hostName}";
-      description = "Host-side tap name.";
-    };
+    tap = lib.mkOption { type = lib.types.str; description = "Host-side tap name, allocated and validated in the host table."; };
     ingressPorts = lib.mkOption {
       type = lib.types.listOf lib.types.port;
       default = [ ];
@@ -42,12 +38,12 @@ in
       wait-online = { enable = true; timeout = 30; };   # microvm.nix masks it, leaving network-online.target a no-op
       networks."10-lan" = {
         matchConfig.MACAddress = cfg.mac;   # virtio gives unpredictable enp0sN names; match by MAC
-        linkConfig.RequiredForOnline = "routable";   # the default `degraded` is already met by the IPv4LL address
+        linkConfig.RequiredForOnline = "routable";   # the static address and its gateway, not just carrier
         networkConfig = {
           Address = "${cfg.ip}/${toString cfg.prefixLength}";
           Gateway = cfg.gateway;
           DNS = config.fleet.dns;
-          LinkLocalAddressing = "ipv4";   # the host drops v6 from guests
+          LinkLocalAddressing = "no";   # static only; the host drops v6 and anything not from the allocated address
           IPv6AcceptRA = false;
         };
       };
@@ -80,10 +76,6 @@ in
       {
         assertion = with config.networking.firewall; trustedInterfaces == [ "lo" ] && allowedTCPPorts == [ ] && allowedUDPPorts == [ ] && interfaces == { };
         message = "microvm guest ${config.networking.hostName}: firewall widened beyond its source-pinned rules, which are what keep sshd and node-exporter off other interfaces";
-      }
-      {
-        assertion = lib.hasPrefix "vm-" cfg.tap && builtins.stringLength cfg.tap <= 15;
-        message = "microvm guest ${config.networking.hostName}: tap `${cfg.tap}` must start with `vm-` and be at most 15 characters (IFNAMSIZ); set my.microvm.guest.tap";
       }
     ];
 

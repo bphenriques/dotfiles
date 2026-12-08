@@ -33,7 +33,10 @@
     };
     links."10-lan" = {
       matchConfig.MACAddress = private.settings.network.lanMAC;
-      linkConfig.WakeOnLan = "magic";
+      linkConfig = {
+        WakeOnLan = "magic";
+        Name = "lan0"; # the first matching .link wins, so without a name this one kept the kernel's probe-order ethN
+      };
     };
   };
 

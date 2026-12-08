@@ -15,12 +15,6 @@
             default = null;
             description = "Absolute local root.";
           };
-
-          backup = lib.mkOption {
-            type = lib.types.bool;
-            default = false;
-            description = "Whether to include this share in the off-site backup.";
-          };
         };
       }
     );

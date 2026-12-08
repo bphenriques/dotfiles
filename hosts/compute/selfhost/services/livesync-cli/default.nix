@@ -27,8 +27,6 @@ in
       storage.mounts = [ vault.owner ];
       storage.users = [ livesyncUser.name ];
     };
-
-    storage.mounts.smb.shares.${vault.owner}.systemd.dependentServices = [ "podman-livesync-cli" ];
   };
 
   users.groups.${livesyncUser.group} = { inherit (livesyncUser) gid; };

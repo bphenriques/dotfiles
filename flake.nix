@@ -3,11 +3,9 @@
   nixConfig = {
     extra-substituters = [
       "https://nix-community.cachix.org"
-      "https://nixpkgs-wayland.cachix.org"
    ];
     extra-trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "nixpkgs-wayland.cachix.org-1:3lwxaILxMRkVhehr5StQprHdEo4IrE8sRho9R9HOLYA="
    ];
   };
 
@@ -21,7 +19,7 @@
     selfhost-nix.inputs.nixpkgs.follows = "nixpkgs";
     agents-alfredo.url = "github:bphenriques/agents-alfredo";                       # Household assistant
     agents-alfredo.inputs.nixpkgs.follows = "nixpkgs";
-    quick-key.url = "github:bphenriques/quick-key/v0.27.8";                         # Keyboard menu (Quickshell)
+    quick-key.url = "github:bphenriques/quick-key/v0.33.2";                         # Keyboard menu (Quickshell)
     quick-key.inputs.nixpkgs.follows = "nixpkgs";
     quick-key.inputs.home-manager.follows = "home-manager";
 
@@ -38,15 +36,17 @@
     disko.url = "github:nix-community/disko";                           # Declaratively describe my disks layout
     disko.inputs.nixpkgs.follows = "nixpkgs";
     treefmt-nix.url = "github:numtide/treefmt-nix";                     # Unified formatter for multiple languages
+    treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
     nix-index-database.url = "github:nix-community/nix-index-database"; # Pre-built nix-index database for comma
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
 
     ## Extra packages
     nur.url = "github:nix-community/nur";                               # Collection of packages. Use it for Firefox extensions
+    nur.inputs.nixpkgs.follows = "nixpkgs";
     microvm.url = "github:microvm-nix/microvm.nix";                     # Lightweight, isolated guests
     microvm.inputs.nixpkgs.follows = "nixpkgs";
-    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.5";   # Local-LLM assistant
-    # Own nixpkgs until hermes stops patching patchelf: the patch targets 0.19.2 and nixpkgs is back on 0.15.2.
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";    # Local-LLM assistant
+    # Keeps upstream's tested nixpkgs, as omp does.
     hermes-agent.inputs.home-manager.follows = "home-manager";
     omp.url = "github:can1357/oh-my-pi/v19.4.0";                        # Terminal coding agent. No binary cache, so keep upstream's tested nixpkgs.
 
@@ -62,9 +62,6 @@
       inherit (generators) forAllSystems readModulesAttrs;
       inherit (hostBuilders) mkNixosHost mkMicrovmGuest mkDarwinHost;
 
-      evalChecks = system: nixpkgs.lib.mapAttrs'
-        (name: cfg: nixpkgs.lib.nameValuePair "nixos-${name}" cfg.config.system.build.toplevel)
-        (nixpkgs.lib.filterAttrs (_: cfg: cfg.pkgs.stdenv.hostPlatform.system == system) self.nixosConfigurations);
       treefmtEval = forAllSystems (system: treefmt-nix.lib.evalModule nixpkgs.legacyPackages.${system} ./treefmt.nix);
       fleetFacts = import ./lib/fleet.nix {
         inherit (self) nixosConfigurations;
@@ -72,6 +69,8 @@
         producers = [ "compute" ];   # selfhost hosts that supply landing-page services
       };
     in {
+      # Facts derived from the hosts (public URLs, domain), for a host that consumes another's services.
+      lib.fleet = fleetFacts;
       # Nerd Font glyphs by name, e.g. self.lib.glyphs."md-cog".
       lib.glyphs =
         let
@@ -98,7 +97,7 @@
               || { echo "fleet.json is stale: nix run .#fleet-json" >&2; exit 1; }
             touch "$out"
           '';
-        } // evalChecks system);
+        });
       formatter = forAllSystems (system: treefmtEval.${system}.config.build.wrapper);
       devShells = forAllSystems (system: {
         default = import ./shell.nix { pkgs = nixpkgs.legacyPackages.${system}; };
@@ -116,9 +115,8 @@
         microvmGuests = nixpkgs.lib.concatMapAttrs (host: table: nixpkgs.lib.mapAttrs (name: entry: mkMicrovmGuest {
           hostName = name;
           configPath = ./hosts/${host}/microvm/guests/${name};
-          inherit fleetFacts;
           guestPlacement = {
-            inherit (entry) ip mac vsockCid;
+            inherit (entry) ip mac vsockCid tap;
             inherit (table.bridge) gateway prefixLength;
           };
         }) (hostManaged table.guests)) (import ./hosts/microvms.nix);
@@ -139,7 +137,6 @@
         ai = mkNixosHost {
           hostName = "ai";
           configPath = ./hosts/ai;
-          inherit fleetFacts;   # Alfredo's egress forwards compute's names to compute
         };
       } // microvmGuests;
 

@@ -90,10 +90,10 @@ guest admits the same operator keys.
 
 Adding a guest:
 
-1. Allocate `ip`, `mac` and `vsockCid` in [`guests/default.nix`](microvm/guests/default.nix); an external one also
+1. Allocate `ip`, `mac`, `vsockCid` and `tap` in [`guests/default.nix`](microvm/guests/default.nix); an external one also
    sets `managed = "external"` and its `slot`.
 2. A host-managed one gets `guests/<name>/default.nix`, importing `profiles/nixos/guest.nix` and setting
-   `my.microvm.guest.{stateRoot,tap,ingress*}`.
+   `my.microvm.guest.{stateRoot,ingress*}`.
 3. Secrets: `hosts/<name>/{default.nix,secrets.yaml}` in dotfiles-private (`.sops.yaml` already covers
    `agent-*`), then `guests/<name>/credentials.nix`, imported in [`microvm/host.nix`](microvm/host.nix) beside
    the guest's egress.

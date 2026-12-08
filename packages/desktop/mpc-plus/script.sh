@@ -34,7 +34,7 @@ radio_items() {
   list_radio_stream | while read -r pl; do
     active=false
     [[ -n $current ]] && mpc -f '%file%' playlist "$pl" | grep -qxF "$current" && active=true
-    jq -cn --arg id "$pl" --arg icon "$icon" --argjson active "$active" '{id: $id, label: ($id | sub("^radio[-_ ]*"; "") | (.[:1] | ascii_upcase) + .[1:]), icon: $icon, active: $active}'
+    jq -cn --arg id "$pl" --arg icon "$icon" --argjson active "$active" '{id: $id, desc: ($id | sub("^radio[-_ ]*"; "") | (.[:1] | ascii_upcase) + .[1:]), icon: $icon, active: $active}'
   done | jq -cs '{items: ., empty: "No radio playlists"}'
 }
 
@@ -171,7 +171,7 @@ config_list_servers() { find -L "${MPC_PLUS_CONFIG_DIR}" -type f -name '*.json' 
 
 # quick-key items (a state line): each configured server, the one in use lit.
 server_items() {
-  config_list_servers | LC_ALL=C sort | jq -cR --arg icon "$1" --arg current "$MPD_HOST_DISPLAY_NAME" '{id: ., label: ((.[:1] | ascii_upcase) + .[1:]), icon: $icon, active: (. == $current)}' | jq -cs '{items: .}'
+  config_list_servers | LC_ALL=C sort | jq -cR --arg icon "$1" --arg current "$MPD_HOST_DISPLAY_NAME" '{id: ., desc: ((.[:1] | ascii_upcase) + .[1:]), icon: $icon, active: (. == $current)}' | jq -cs '{items: .}'
 }
 config_set_server() {
   local selected="$1"

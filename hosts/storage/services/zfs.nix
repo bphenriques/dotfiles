@@ -11,11 +11,15 @@ in
   };
 
   services.zfs = {
-    autoScrub = {
-      enable = true;
-      interval = "monthly";
+    autoScrub.enable = true;
+    trim.enable = false; # the pool is HDDs, which refuse it; fstrim covers the NVMe
+    # Checksum errors a scrub repaired leave the pool ONLINE, so no metric alert fires; ZED reports them.
+    zed.settings = {
+      ZED_NTFY_URL = config.selfhost.notify.url;
+      ZED_NTFY_TOPIC = "admin";
+      # The host's ntfy publisher token, read when each zedlet sources zed.rc, so never in the store.
+      ZED_NTFY_ACCESS_TOKEN = "$(cat ${config.sops.secrets."notify/backup-token".path})";
     };
-    trim.enable = true;
   };
 
   systemd.services.zfs-mount.enable = false; # Disko declares every dataset mountpoint, this would race and fail.

@@ -42,7 +42,7 @@ in
     content = ''
       OPENAI_API_BASE_URLS=${lib.concatMapStringsSep ";" (b: b.url) backends}
       OPENAI_API_KEYS=${lib.concatMapStringsSep ";" (b: b.key) backends}
-      OPENAI_API_CONFIGS=${builtins.toJSON (lib.listToAttrs (map (b: lib.nameValuePair b.url ({ inherit (b) model_ids; } // lib.optionalAttrs (b ? prefix_id) { inherit (b) prefix_id; })) backends))}
+      OPENAI_API_CONFIGS=${builtins.toJSON (lib.listToAttrs (lib.imap0 (i: b: lib.nameValuePair (toString i) (removeAttrs b [ "url" "key" ])) backends))}
     '';
     restartUnits = [ "open-webui.service" ];
   };

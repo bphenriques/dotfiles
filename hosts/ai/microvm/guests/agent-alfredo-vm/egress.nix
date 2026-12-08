@@ -1,5 +1,5 @@
 # Alfredo reaches the internet only by these names, each with its subdomains (README: "Egress allow-list").
-{ config, fleetFacts, ... }:
+{ config, self, ... }:
 let
   inherit (config.my.microvm.host) bridge;
   ip = config.my.microvm.host.guests.agent-alfredo-vm.ip;
@@ -32,7 +32,7 @@ in
       address = "/#/";       # anything not listed does not exist
       # Compute's names resolve on compute, to the doors the containment table already governs.
       server = map (d: "/${d}/${config.fleet.dns}") web
-        ++ [ "/${fleetFacts.domain}/${config.fleet.lan.hosts.compute}" ];
+        ++ [ "/${self.lib.fleet.domain}/${config.fleet.lan.hosts.compute}" ];
       nftset = map (d: "/${d}/4#inet#alfredo-egress#web") web;
     };
   };

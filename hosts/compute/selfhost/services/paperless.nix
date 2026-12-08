@@ -3,7 +3,6 @@
 let
   inherit (config.fleet) ai;
   aiUrl = "http://${ai.endpoint.host}:${toString ai.endpoint.port}/v1";
-  paperless = config.services.paperless;
 in
 {
   selfhost = {
@@ -11,28 +10,14 @@ in
     services.paperless = {
       storage.mounts = [ "bphenriques" ];
       extraConfig.landingPage.enable = true;
-      # The documents live on the share, which storage backs up; this keeps the database and its metadata.
-      # Not ordered after Paperless: the exporter stops it while it runs, which would stop a unit that requires it.
-      backup.package = pkgs.writeShellApplication {
-        name = "backup-paperless";
-        runtimeInputs = [ config.systemd.package pkgs.coreutils ];
-        text = ''
-          systemctl start --wait paperless-exporter.service   # upstream's unit is Type=simple: a plain start returns at once
-          cp -a ${paperless.exporter.directory}/. "$OUTPUT_DIR"/
-        '';
-      };
     };
     serviceAccounts.${config.fleet.agents.alfredo.serviceAccount}.services.paperless.enable = true;   # its password is copied into agent-alfredo-vm's secrets
-
-    internal.listeningPorts = [
-      { name = "paperless/tika"; host = config.services.tika.listenAddress; inherit (config.services.tika) port; }
-      { name = "paperless/gotenberg"; host = "127.0.0.1"; inherit (config.services.gotenberg) port; }
-    ];
   };
 
   services.paperless = {
     mediaDir = "${config.fleet.shares.bphenriques.root}/documents/paperless";
     configureTika = true;   # mail bodies (DEGIRO confirmations); idle cost measured at ~0.15% of a core
+    # The documents live on the share, which storage backs up; the framework backs up this database export.
     exporter = {
       enable = true;
       onCalendar = null;
@@ -48,7 +33,6 @@ in
       PAPERLESS_AI_LLM_MODEL = ai.agentModel;   # the model llama-swap keeps loaded
       PAPERLESS_AI_LLM_OUTPUT_LANGUAGE = "pt-pt";   # titles, tags and types in European Portuguese, not mixed
       PAPERLESS_AI_LLM_EMBEDDING_BACKEND = "openai-like";
-      PAPERLESS_AI_LLM_EMBEDDING_API_KEY = "none";
       PAPERLESS_AI_LLM_EMBEDDING_MODEL = ai.embeddingModel;
       # llama-index otherwise downloads these into its read-only store path; drop once nixpkgs' paperless-ngx sets it.
       # A string: the module would JSON-encode a derivation, quotes included.
@@ -59,7 +43,7 @@ in
 
       # Fewer wakeups at idle.
       PAPERLESS_EMAIL_TASK_CRON = "*/30 * * * *";
-      PAPERLESS_TRAIN_TASK_CRON = "5 3 * * *";
+      PAPERLESS_TRAIN_TASK_CRON = "5 4 * * *"; # after the 03:00 backup, whose export stops Paperless
       PAPERLESS_SANITY_TASK_CRON = "30 0 1 * *";   # reads every file over the share
     };
   };
@@ -79,5 +63,4 @@ in
     # Chromium crashes under the host default of 100 pids, which counts its threads.
     extraOptions = [ "--memory=1g" "--pids-limit=512" ];
   };
-  systemd.services.tika.serviceConfig.SuccessExitStatus = "143";   # how a JVM reports the SIGTERM that stops it
 }

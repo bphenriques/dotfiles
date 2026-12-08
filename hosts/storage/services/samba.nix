@@ -1,4 +1,4 @@
-# The SMB view over ../shares; another transport reads the same inventory and its own per-share block.
+# The SMB view over ../shares.nix: each share's `smb` block, exported by Samba.
 { config, lib, ... }:
 let
   cfg = config.my.storage;
@@ -22,7 +22,7 @@ in
 {
   selfhost.storage.shares.smb = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false; # scoped to the LAN in ../firewall.nix
     shares =
       lib.mapAttrs (_: share: share.smb // { path = share.root; }) cfg.shares
       // lib.mapAttrs (_: door: {

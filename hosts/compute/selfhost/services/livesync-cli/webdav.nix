@@ -12,7 +12,6 @@ in
   selfhost.runtimeSecrets.vault-webdav-password.restartUnits = [ "vault-webdav.service" ];
   selfhost.runtimeTemplates."vault-webdav.env" = {
     content = "RCLONE_PASS=${cfg.runtimePlaceholder.vault-webdav-password}\n";
-    owner = "vault-webdav";
     restartUnits = [ "vault-webdav.service" ];
   };
 

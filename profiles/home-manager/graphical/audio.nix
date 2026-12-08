@@ -7,7 +7,7 @@ let
   maxVolume = 150;   # percent, for the keys and the menu alike
   volume = kind: [ "${wpctl} set-volume ${default.${kind}} 5%-" "${wpctl} set-volume -l ${toString (maxVolume / 100.0)} ${default.${kind}} 5%+" ];
   mute = kind: "${wpctl} set-mute ${default.${kind}} toggle";
-  menuPins = map (pin: { inherit (pin) match label; icon = glyphs.${pin.type}; });
+  menuPins = map (pin: { inherit (pin) match; desc = pin.label; icon = glyphs.${pin.type}; });
 in
 lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   programs.quick-key.settings.audio.max = maxVolume;
