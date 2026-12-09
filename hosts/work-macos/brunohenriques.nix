@@ -54,7 +54,7 @@ in
 
   # Other
   programs.pyenv.enable = true;
-  programs.ssh.includes = [ "$HOME/.ssh/iterable-config.local" ];
+  programs.ssh.includes = [ "~/.ssh/iterable-config.local" ];   # tilde only: OpenSSH Include does not expand $HOME
   programs.ssh.settings.laptop = {
     HostName = osConfig.fleet.lan.hosts.laptop;
     User = "bphenriques";

@@ -14,7 +14,7 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    includes = [ "$HOME/.ssh/config.local" ];
+    includes = [ "~/.ssh/config.local" ];   # tilde only: OpenSSH Include does not expand $HOME
     settings = {
       "*" = {
         SetEnv.TERM = "xterm-256color";   # Sane default across different terminals. Don't need more.

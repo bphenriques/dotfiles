@@ -26,7 +26,7 @@ in
     ./livesync-cli
     ./filebrowser.nix
     ./paperless.nix
-    ./open-webui
+    ./open-webui.nix
     ./hermes.nix
     ./jorge.nix
   ];

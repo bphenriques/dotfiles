@@ -17,6 +17,8 @@ in
     ./bphenriques
   ];
 
+
+  networking.firewall.allowedTCPPorts = [ 50000 ];
   boot = {
     kernelPackages = pkgs.linuxKernel.packages.linux_7_3;
     loader = {
