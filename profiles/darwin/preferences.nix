@@ -29,7 +29,7 @@ _:
         AppleShowAllExtensions = true;              # Show extensions in Finder by default.
         FXEnableExtensionChangeWarning = false;     # Disable warning when changing file extension.
         ShowPathbar = true;                         # Show breadcrumbs.
-        FXPreferredViewStyle = "clmv";              # Show preview window by default.
+        FXPreferredViewStyle = "clmv";              # column view
         _FXSortFoldersFirst = true;                 # Show folders first.
         _FXSortFoldersFirstOnDesktop = true;        # Show folders first on desktop.
         FXDefaultSearchScope = "SCcf";              # Search the current folder by default.

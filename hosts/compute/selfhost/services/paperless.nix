@@ -34,8 +34,7 @@ in
       PAPERLESS_AI_LLM_OUTPUT_LANGUAGE = "pt-pt";   # titles, tags and types in European Portuguese, not mixed
       PAPERLESS_AI_LLM_EMBEDDING_BACKEND = "openai-like";
       PAPERLESS_AI_LLM_EMBEDDING_MODEL = ai.embeddingModel;
-      # llama-index otherwise downloads these into its read-only store path; drop once nixpkgs' paperless-ngx sets it.
-      # A string: the module would JSON-encode a derivation, quotes included.
+      # llama-index would fetch these into its read-only store path (drop once nixpkgs sets it). A string, not a derivation.
       NLTK_DATA = "${pkgs.symlinkJoin {
         name = "paperless-nltk-data";
         paths = with pkgs.nltk-data; [ stopwords punkt-tab ];
@@ -48,8 +47,7 @@ in
     };
   };
 
-  # The container below stands in for nixpkgs' Gotenberg 9 (see overlays/containers.nix).
-  # Paperless reads its Gotenberg endpoint from these. 3000 is tinyauth's.
+  # The container stands in for nixpkgs' Gotenberg 9 (overlays/containers.nix). Paperless reads its endpoint from these.
   services.gotenberg = {
     enable = lib.mkForce false;
     port = 3002;

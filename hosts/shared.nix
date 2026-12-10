@@ -72,7 +72,7 @@ in
     agentModel = "qwen3.8-flash-next";
     codingModel = "qwen3.8-flash-next";
     uncensoredModel = "qwen3.8-27b-uncensored";
-    imageModel = "qwen-image-2.1-turbo";
+    imageModel = "qwen-image-2.1-omni";
     embeddingModel = "embeddinggemma-2";
     rerankModel = "qwen3-reranker-0.6b";
     contextLength = 131072;             # per session; Hermes needs >=64K, 256K x2 overflows the GPU cap

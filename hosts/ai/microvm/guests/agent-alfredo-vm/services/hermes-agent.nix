@@ -97,8 +97,7 @@ in
   ];
 
   systemd.services.hermes-agent.serviceConfig = {
-    # The key compute generates for Open WebUI (hosts/compute/selfhost/services/hermes.nix), via ../credentials.nix.
-    # Keeps it off the volume, unlike services.hermes-agent.environmentFiles; the agent still sees its own environment.
+    # Compute's Open WebUI key (../credentials.nix), kept off the volume, unlike services.hermes-agent.environmentFiles.
     EnvironmentFile = "/run/credstore/hermes.env";
     # ProtectSystem = "strict" would otherwise keep the vault read-only whatever the group allows.
     ReadWritePaths = [ alfredoVm.vaultRoot alfredoVm.recipesRoot ];

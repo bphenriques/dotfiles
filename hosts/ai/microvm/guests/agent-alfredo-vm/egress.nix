@@ -33,13 +33,14 @@ in
       # Compute's names resolve on compute, to the doors the containment table already governs.
       server = map (d: "/${d}/${config.fleet.dns}") web
         ++ [ "/${self.lib.fleet.domain}/${config.fleet.lan.hosts.compute}" ];
-      nftset = map (d: "/${d}/4#inet#alfredo-egress#web") web;
+      nftset = map (d: "/${d}/4#inet#agent-alfredo-vm-egress#web") web;
     };
   };
   systemd.services.dnsmasq.after = [ "nftables.service" ];
 
   # After microvm-containment, which keeps deciding everything LAN-bound.
-  networking.nftables.tables.alfredo-egress = {
+  # Named <guest>-egress, which tells fleet-probe this guest reaches the internet only by allow-listed name.
+  networking.nftables.tables.agent-alfredo-vm-egress = {
     family = "inet";
     content = ''
       set web { type ipv4_addr; flags timeout; timeout 1d; }   # stale CDN addresses age out, and the next lookup adds one back

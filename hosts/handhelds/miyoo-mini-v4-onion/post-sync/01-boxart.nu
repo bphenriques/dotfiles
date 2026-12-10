@@ -1,7 +1,5 @@
 # $1 is the mounted card. Runs from this device's directory, so sync.yaml resolves.
-# Box art from RomM's export (<platform>/covers/<rom path minus extension>.png beside the library), shrunk
-# to Onion's 250x360 limit in each system's Imgs/. Onion looks art up there by file name alone, so games in
-# subfolders (modern/) share it.
+# RomM's exported covers, shrunk to Onion's 250x360 in each system's Imgs/, which Onion matches by file name alone.
 const MAX_SIZE = "250x360>"
 
 def main [card: string] {

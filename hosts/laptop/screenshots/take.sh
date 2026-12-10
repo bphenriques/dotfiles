@@ -1,6 +1,5 @@
 # shellcheck shell=bash
-# Retakes this folder's screenshots on the live niri desktop: quick-key as a second instance with made-up events and a
-# canned assistant (quick-key's docs-shots), over a terminal showing fastfetch, on an empty workspace.
+# Retakes this folder's screenshots: quick-key's docs-shots instance (made-up events, canned assistant) over fastfetch.
 # Usage: bash take.sh <quick-key checkout>
 set -euo pipefail
 pgrep -x hyprlock >/dev/null && {

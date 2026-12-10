@@ -1,6 +1,6 @@
 # Agent VM
 
-A **sealed** cloud-hypervisor microVM on [`ai`](../../..) running `hermes-agent` as a personal assistant reachable via [the chat UI](../../../../compute/selfhost/services/open-webui) on compute:
+A **sealed** cloud-hypervisor microVM on [`ai`](../../..) running `hermes-agent` as a personal assistant reachable via [the chat UI](../../../../compute/selfhost/services/open-webui.nix) on compute:
 
 - Inference stays on the host, reached through the bridge gateway; tools and memory stay in the guest
 - Egress is the allow-listed internet (below) and the few doors [`host.nix`](../../host.nix) opens, never the rest of the LAN

@@ -11,12 +11,10 @@ let
   brightnessDown = "${brightnessctl} set 5%-";
   brightnessUp = "${brightnessctl} set 5%+";
 
-  # The panel. niri only knows it by its connector name; the externals below are named by make,
-  # model and serial so they keep their settings when they move to another port.
+  # niri knows the panel by connector; externals go by make, model and serial, so they keep settings across ports.
   panel = "eDP-1";
 
-  # Modes are the exact strings `niri msg --json outputs` reports, refresh in mHz: the highest the
-  # screen accepts at the resolution wanted. A mode niri cannot set it ignores, and picks one itself.
+  # Exact mode strings from `niri msg --json outputs` (refresh in mHz); one niri cannot set is ignored.
   screens = [
     { name = panel; mode = "2880x1800@120.001"; scale = 1.75; }
     { name = "Dell Inc. DELL S2721DGF 4P11R83"; mode = "2560x1440@143.912"; scale = 1.0; }
@@ -47,14 +45,22 @@ in
   };
 
   my.quick-key.entries.display = [
-    { key = menuKey; desc = "Display"; width = 640; status = "displayLayout"; list = "displayLayout"; submenu = [
+    { key = menuKey; desc = "Desktop"; width = 760; status = "displayLayout"; list = "displayLayout"; submenu = [
       { key = [ "Left" "Right" ]; desc = "Brightness"; action = "brightness"; status = "brightness"; }
       { key = "c"; desc = "Configure..."; icon = self.lib.glyphs."md-cog"; cmd = lib.getExe pkgs.wdisplays; }
+      # A mode: its keys on the bar, the windows behind still clickable; Mod+Ctrl+R opens it.
+      { key = "r"; desc = "Resize"; icon = self.lib.glyphs."md-resize"; layout = [ "bar" ]; submenu = [
+        { key = [ "Left" "Right" ]; desc = "Width"; cmd = [ "niri msg action set-column-width -- -10%" "niri msg action set-column-width -- +10%" ]; }
+        { key = [ "Down" "Up" ]; desc = "Height"; cmd = [ "niri msg action set-window-height -- -10%" "niri msg action set-window-height -- +10%" ]; }
+        { key = "f"; desc = "Full width"; cmd = "niri msg action maximize-column"; closes = false; }
+        { key = "="; desc = "Reset height"; cmd = "niri msg action reset-window-height"; closes = false; }
+      ]; }
     ]; }
   ];
 
   my.programs.niri.bindings = {
     "Mod+P repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.send} menu toggleEntry ${menuKey}"'';
+    "Mod+Ctrl+R repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.send} menu press '${menuKey} r'"'';
     "XF86MonBrightnessUp allow-when-locked=true" = ''spawn-sh "${brightnessUp}"'';
     "XF86MonBrightnessDown allow-when-locked=true" = ''spawn-sh "${brightnessDown}"'';
   };

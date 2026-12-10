@@ -1,5 +1,4 @@
-# Run `nix run .#check-updates` to check for newer upstream releases; it prints the digest to paste with a new version.
-# Images are pulled by digest, so a tag replaced upstream is not picked up silently.
+# Pinned by digest, so a replaced tag is never picked up silently; `nix run .#check-updates` prints new versions and digests.
 _final: prev: let
   inherit (prev) lib;
   images = {
@@ -17,8 +16,7 @@ _final: prev: let
       tagSuffix = "-cli";
       homepage = "https://github.com/vrtmrz/obsidian-livesync";
     };
-    # Paperless 3.5 speaks Gotenberg 8's routes, and nixpkgs ships 9. Stay on 8.x, and drop this for nixpkgs'
-    # services.gotenberg once a Paperless release supports 9 (https://github.com/paperless-ngx/paperless-ngx/issues/14839).
+    # Paperless speaks Gotenberg 8, nixpkgs ships 9: drop once Paperless supports it (paperless-ngx/paperless-ngx#14839).
     gotenberg = {
       image = "docker.io/gotenberg/gotenberg";
       version = "8.38";

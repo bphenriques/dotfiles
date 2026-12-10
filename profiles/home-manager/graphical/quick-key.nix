@@ -9,7 +9,7 @@ let
   # The top level, two columns paired by row; Calendar, Bluetooth and Session sit in the bar.
   menuOrder = [ "audio" "network" "display" "wallpaper" "tasks" "music" ];
   # The bar's right, left to right.
-  barOrder = [ "mako" "ask" "keepAwake" "keyboardLayout" "bluetooth" "battery" "tray" "session" ];
+  barOrder = [ "mako" "ask" "keepAwake" "keyboardLayout" "bluetooth" "battery" "trayGap" "tray" "sessionGap" "session" ];
 
   placed = order: items: lib.concatMap (name: items.${name} or [ ]) order;
   unplaced = order: items: lib.filter (name: !(lib.elem name order)) (lib.attrNames items);
@@ -32,6 +32,7 @@ in
         theme.appIcons = "grey";
         theme.fontSize = 12;   # Hack at 12 reads as wide as a sans at 14 (Stylix popups)
         menu.keysHint = false;   # `?` still lists the keys
+        menu.width = 1100;       # room to breathe, and for a picker beside it on the laptop
         battery = {
           low = osConfig.services.upower.percentageLow;
           critical = osConfig.services.upower.percentageCritical;
@@ -41,7 +42,7 @@ in
         keyboardLayout.labels = lib.map (layout: layout.label) config.my.programs.niri.keyboardLayouts;
         clock = {
           locale = "en_GB";
-          format = "%A, %-d%o %B %H:%M";
+          format = "%a %-d %b %H:%M";   # Thu 10 Dec 16:19: room for the agenda
         };
         plugins.niriMinimap = { };
 
@@ -61,6 +62,9 @@ in
       keyboardLayout = [ { key = "k"; desc = "Keyboard layout"; status = "keyboardLayout"; action = "keyboardLayout"; shortcut = layoutKey; } ];
       battery = [ "battery" ];
       tray = [ { desc = "Tray"; list = "tray"; limit = 5; } ];
+      # Others' apps apart from ours, and power apart as the end.
+      trayGap = [ "spacer" ];
+      sessionGap = [ "spacer" ];
     };
 
     my.programs.niri.bindings = {

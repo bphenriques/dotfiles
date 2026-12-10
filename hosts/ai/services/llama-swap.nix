@@ -57,8 +57,19 @@ let
         "--context" "65536"                # ~5K tokens per image, all resent each turn; the 20 MiB image cap binds first
         "--reasoning-effort" "low"
         "--cache-ram-bytes" "8589934592"   # auto would take up to 32 GiB
-      ];
-      "qwen-image-2.1-turbo" = gufo "qwen-image-2.1-turbo" [ "image" "--model" "/model" ];
+      ] // {
+        # It looped to 23K tokens on image turns (2026-12-09); Qwen's remedy for endless repetition, plus a ceiling.
+        filters.setParams = { "presence_penalty?" = 1.5; "max_tokens?" = 8192; };
+      };
+      "qwen-image-2.1-omni" = gufo "qwen-image-2.1-omni" [
+        "image" "--model" "/model"
+        "--lora" "omni=/model/chatrlabs-omni-lora-v0.1-bf16.safetensors"
+        "--lora" "turbo8=/model/chatrlabs-omni-turbo-8step-fp32.safetensors"
+        "--lora-default" "omni:1" "--lora-default" "turbo8:1"
+      ] // {
+        # Gufo's base default is 40 steps; edits are forms, which filters skip (README "Models").
+        filters.setParams."steps?" = 8;
+      };
       "embeddinggemma-2" = gufo "embeddinggemma-2" [ "embedding" "--model" "/model" ];
       "qwen3-reranker-0.6b" = gufo "qwen3-reranker-0.6b" [ "rerank" "--model" "/model" ];
     };
@@ -70,7 +81,7 @@ let
         vars = {
           flash = "qwen3.8-flash-next";
           uncensored = "qwen3.8-27b-uncensored";
-          image = "qwen-image-2.1-turbo";
+          image = "qwen-image-2.1-omni";
           embed = "embeddinggemma-2";
           rerank = "qwen3-reranker-0.6b";
         };

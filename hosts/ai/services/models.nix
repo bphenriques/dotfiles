@@ -29,23 +29,38 @@ in
       "Qwen3.8-27B-DFlash2-Q4_K_M.gguf" = "1a25c56858e1ebe93f2718ac1d49d1151f9323325c1bbfd6209370f4db131ebd";
     };
 
-  "qwen-image-2.1-turbo" = hf "Qwen/Qwen-Image-2.1-Turbo" "fc13ba1986fcb905854dc8de2f52eee395f49b5b" {
-    "model_index.json" = "97e2febeb19d93cb41fa44807cde8bd42757950b5dffeacdb0331fb2d390cf20";
-    "processor/chat_template.jinja" = "3636d0f0bd6bef02654cdffdc447b79cb2cef8ab02cc75267345946291a489e4";
-    "processor/processor_config.json" = "14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b";
-    "processor/tokenizer_config.json" = "fd42a0b35a8d13cd473e88e310b50cbf1bccaa9eb60ed0fd873af5f8f0c59307";
-    "processor/tokenizer.json" = "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506";
-    "scheduler/scheduler_config.json" = "16c948c71f9152a34cce6e3a2f309e97ad2dca32beecbe5e2fd3a7925b7eb4bb";
-    "text_encoder/config.json" = "89050cba6b66c4f68f52305b54fc37efe28d95232246b94aa8dc0cfa36f3b734";
-    "text_encoder/generation_config.json" = "d04d0c6fdd1dc056cf68178425a3ecf17a0b9e848cf1a8378ad31c623263472c";
-    "text_encoder/model.safetensors" = "a1eee8233f3063466dd3b06e857b0a2cf13a77c543908374771d51a546beb2e0";
-    "transformer/config.json" = "2c567038ca190824728844b8d06d94ae02360e668707afd9734e789a7eb58ce3";
-    "transformer/diffusion_pytorch_model-00001-of-00002.safetensors" = "6cccd922767f01694461bdcf1f34ea7b771f3442e4d5e338ea9aa55277431cc0";
-    "transformer/diffusion_pytorch_model-00002-of-00002.safetensors" = "69f53ebb063d2f606bdaff7e22e0e2144f28d978d73dc75e6e4293fc5982eab5";
-    "transformer/diffusion_pytorch_model.safetensors.index.json" = "17987f6623b1c814d0ef55a137d99142b7b3b040eb1bf241b5575dd35af803a2";
-    "vae/config.json" = "42bfdec412459bbb7bc38a0617ab70edcfc873f84ec47e0c7d01c53ba09885a5";
-    "vae/diffusion_pytorch_model.safetensors" = "71879ffd5321e6d10c3c87513e2b474b1252efa7f3dec2969214a9bf06a6dd5c";
-  };
+  # Base plus chatrlabs' Omni and 8-step adapters, both on by default in llama-swap.nix.
+  "qwen-image-2.1-omni" =
+    hf "Qwen/Qwen-Image-2.1" "b3179ad355be050328e483a9dfdd9e60cd62adfa" {
+      "model_index.json" = "cf1ecd104ea090855d60d8cec0895c1e9d6ee41b2f87e231b678beecd1cf7809";
+      "processor/added_tokens.json" = "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680";
+      "processor/chat_template.jinja" = "3636d0f0bd6bef02654cdffdc447b79cb2cef8ab02cc75267345946291a489e4";
+      "processor/merges.txt" = "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5";
+      "processor/preprocessor_config.json" = "93585062a80db5e8ca038efc7726a3e6411d9db948472d81d63c6303993be8c5";
+      "processor/special_tokens_map.json" = "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd";
+      "processor/tokenizer.json" = "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4";
+      "processor/tokenizer_config.json" = "81ec7bb9530159b326c0bef1d0b6c33d392090524014ea3f0123a3c1eb9c2af5";
+      "processor/video_preprocessor_config.json" = "59c5c9eb52182eb14c06ffb10ca9effd29adce5f238a95de23ca14a38dbd2cb1";
+      "processor/vocab.json" = "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910";
+      "scheduler/scheduler_config.json" = "5895f3a167c14a967fe9ac70c64924ae5acc79799e0679fd12907e594a713cd1";
+      "text_encoder/config.json" = "6001331949f7f86ab6d791a80b12246d4f8da5159fa08c3e62368a39f36d63a9";
+      "text_encoder/generation_config.json" = "4d9818c3d27895c0058828a5f68bc7a4de80c3ae1bcdac90936ce24178063f59";
+      "text_encoder/model-00001-of-00004.safetensors" = "dde00291b5f7fb92013895310a3da0ddba78674df9f10d505d375243dc01fc6f";
+      "text_encoder/model-00002-of-00004.safetensors" = "9047faccc0a6d98496a52d55f27be1c94a9c259d1e283fbea0128d054a948d42";
+      "text_encoder/model-00003-of-00004.safetensors" = "8c54187654c0176b73ae73785bf791dc9a14c9df7fb4310083a09d42048cb57e";
+      "text_encoder/model-00004-of-00004.safetensors" = "5311532aaaeae3259eb6a7b2c600636be1159adf7ded35f53579f7d0e7d43cdd";
+      "text_encoder/model.safetensors.index.json" = "859146bff8db1d617fca8b457a5223edff963bb70076b3645f2189fe0540a147";
+      "transformer/config.json" = "56ae3281c4e6c2d1aa3658252d187488071815fd79bef15808bb0205fc1a2241";
+      "transformer/diffusion_pytorch_model-00001-of-00002.safetensors" = "9e6bc2d641e67bf277895ea8777141044a38f3edb7101bc469b2961dd7c36b4b";
+      "transformer/diffusion_pytorch_model-00002-of-00002.safetensors" = "3aaf234dcbe128530479735854a346b5e3e66283b7c11db56f836bbd1c13ebaa";
+      "transformer/diffusion_pytorch_model.safetensors.index.json" = "17987f6623b1c814d0ef55a137d99142b7b3b040eb1bf241b5575dd35af803a2";
+      "vae/config.json" = "9785d527b278cb8b210e9f48a8028d92a4190968ce7e24c8fc85d9d1b82f6ba2";
+      "vae/diffusion_pytorch_model.safetensors" = "a07a1b7c4ee2966a1b3bdc37de9b4f983d56937e46619f709a80b6e490675417";
+    }
+    ++ hf "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1" "63a5339deed64c829baef5600c8c199c64d18a58" {
+      "chatrlabs-omni-lora-v0.1-bf16.safetensors" = "5991a9845bc5251240febf944f653505a00966515b77073f2c639c4dfcba672a";
+      "chatrlabs-omni-turbo-8step-fp32.safetensors" = "77e8863bed85e7baebd31e242810a708e11071674e42b7c21b0ff9c88cd94b43";
+    };
 
   "embeddinggemma-2" = hf "google/embeddinggemma-2" "914f7f89142e33e77833254d9c9b90c3cef7303b" {
     "1_Pooling/config.json" = "8759bdf7c77efc7df7723f64856a593c8943b71ee38baf2a88771fbaf78438f9";

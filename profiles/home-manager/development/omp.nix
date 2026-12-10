@@ -20,13 +20,20 @@ let
   models.providers.ai = {
     baseUrl = "http://${ai.endpoint.host}:${toString ai.endpoint.port}/v1";
     api = "openai-completions";
-    auth = "none";
+    apiKey = "local";  # ignored by llama-swap; omp's generate_image skips a provider with auth none
     models = [{
       id = ai.codingModel;
       reasoning = true;
       input = [ "text" "image" ];
       contextWindow = ai.contextLength;
       compat.supportsReasoningEffort = true;
+    } {
+      id = ai.uncensoredModel;
+      input = [ "text" "image" ];
+      contextWindow = ai.contextLength;
+    } {
+      id = ai.imageModel;
+      api = "openai-images";  # generate_image draws through /images/generations
     }];
   };
 in

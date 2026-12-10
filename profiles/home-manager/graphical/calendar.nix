@@ -6,7 +6,7 @@ let
   # What Ask tells the agent beside each message from that input; the conversation shows the text as typed.
   agentInput = desc: context: { inherit desc context; plugin = "ask"; };
   # Both levels' bars: the calendar status alone knows when the shared sync runs.
-  sync = { key = "s"; desc = "Sync"; icon = self.lib.glyphs."md-sync"; status = "calendar"; format = "{updated}"; cmd = exec.sync; keepOpen = true; };
+  sync = { key = "s"; desc = "Sync"; icon = self.lib.glyphs."md-sync"; status = "calendar"; format = "{updated}"; cmd = exec.sync; closes = false; };
 in
 lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   programs.quick-key.calendarSync.enable = true;
@@ -20,9 +20,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     menu.layout = [ "input" { level = "t"; } "body" "bar" ];
     menu.bar.left = [
       ({ key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; bar.right = [ sync ]; submenu = [
-        { key = "l"; desc = "Calendars..."; icon = self.lib.glyphs."md-calendar_multiple"; status = "calendars"; width = 960; view = "calendar"; layout = [ { level = "l"; } "body" "bar" ]; submenu = [
-          { key = "l"; desc = "Calendars"; icon = self.lib.glyphs."md-calendar_check"; list = "calendars"; width = 320; }
-        ]; }
+        { key = "l"; desc = "Calendars..."; icon = self.lib.glyphs."md-calendar_multiple"; action = "calendars"; }
       ]; } // lib.optionalAttrs hasAgent { input = agentInput "Add an event..." "From the menu's Calendar input: an event to add, or an answer to your question"; })
     ];
     # The next event centred, apart from the clock.

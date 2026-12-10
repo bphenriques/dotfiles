@@ -6,8 +6,7 @@
     ./whisper.nix
   ];
 
-  # The pool `podman run --userns=auto` carves each container's uids from (podman's default user is "containers").
-  # podman-run(1) suggests this range: far above any real uid, and large enough for several containers at once.
+  # The uid pool `--userns=auto` carves containers from; podman-run(1)'s suggested range.
   users.users.containers = {
     isSystemUser = true;
     group = "containers";

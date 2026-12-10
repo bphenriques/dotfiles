@@ -1,14 +1,5 @@
 {
   description = "bphenriques's fleet";
-  nixConfig = {
-    extra-substituters = [
-      "https://nix-community.cachix.org"
-   ];
-    extra-trusted-public-keys = [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-   ];
-  };
-
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";          # Stable(ish) enough. Plus home-manager is _always_ on unstable.
 
@@ -19,7 +10,7 @@
     selfhost-nix.inputs.nixpkgs.follows = "nixpkgs";
     agents-alfredo.url = "github:bphenriques/agents-alfredo";                       # Household assistant
     agents-alfredo.inputs.nixpkgs.follows = "nixpkgs";
-    quick-key.url = "github:bphenriques/quick-key/v0.33.2";                         # Keyboard menu (Quickshell)
+    quick-key.url = "github:bphenriques/quick-key/v0.41.1";                         # Keyboard menu (Quickshell)
     quick-key.inputs.nixpkgs.follows = "nixpkgs";
     quick-key.inputs.home-manager.follows = "home-manager";
 
@@ -30,6 +21,7 @@
     nix-darwin.url = "github:lnl7/nix-darwin/master";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     stylix.url = "github:danth/stylix";                                 # Consistent coloring across my system. I can still tweak manually.
+    stylix.inputs.nixpkgs.follows = "nixpkgs";
     tinted-schemes.follows = "stylix/tinted-schemes";
     sops-nix.url = "github:Mic92/sops-nix";                             # Manage secrets using sops
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -45,8 +37,7 @@
     nur.inputs.nixpkgs.follows = "nixpkgs";
     microvm.url = "github:microvm-nix/microvm.nix";                     # Lightweight, isolated guests
     microvm.inputs.nixpkgs.follows = "nixpkgs";
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";    # Local-LLM assistant
-    # Keeps upstream's tested nixpkgs, as omp does.
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";     # keeps upstream's tested nixpkgs, as omp does
     hermes-agent.inputs.home-manager.follows = "home-manager";
     omp.url = "github:can1357/oh-my-pi/v19.4.0";                        # Terminal coding agent. No binary cache, so keep upstream's tested nixpkgs.
 

@@ -53,15 +53,15 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     { key = "m"; desc = "Music"; width = 640; status = "music"; bar = {
       left = [ { desc = "Song"; status = "music"; format = "{song}"; } ];
       right = [
-        { key = "z"; desc = "Repeat"; icon = glyphs.repeat; activeWhen = "repeat"; cmd = "${mpc-plus} toggle-repeat"; keepOpen = true; }
-        { key = "x"; desc = "Shuffle"; icon = glyphs.shuffle; activeWhen = "shuffle"; cmd = "${mpc-plus} toggle-random"; keepOpen = true; }
+        { key = "z"; desc = "Repeat"; icon = glyphs.repeat; activeWhen = "repeat"; cmd = "${mpc-plus} toggle-repeat"; }
+        { key = "x"; desc = "Shuffle"; icon = glyphs.shuffle; activeWhen = "shuffle"; cmd = "${mpc-plus} toggle-random"; }
       ];
     }; submenu = [
-      { key = "p"; desc = "Play/pause"; icon = self.lib.glyphs."md-play_pause"; cmd = "${mpc-plus} play-pause"; keepOpen = true; }
+      { key = "p"; desc = "Play/pause"; icon = self.lib.glyphs."md-play_pause"; cmd = "${mpc-plus} play-pause"; closes = false; }
       { key = "s"; desc = "Stop"; icon = self.lib.glyphs."md-stop"; cmd = "${mpc-plus} stop"; }
-      { key = [ "Left" "Right" ]; desc = "Track"; icon = self.lib.glyphs."md-skip_next"; cmd = [ "${mpc-plus} previous" "${mpc-plus} next" ]; keepOpen = true; }
-      { key = [ "Down" "Up" ]; desc = "Volume"; icon = self.lib.glyphs."md-volume_high"; cmd = [ "${mpc-plus} volume-decrease" "${mpc-plus} volume-increase" ]; keepOpen = true; }
-      { key = [ "Ctrl+Left" "Ctrl+Right" ]; desc = "Seek"; icon = self.lib.glyphs."md-fast_forward"; cmd = [ "${mpc-plus} seek-backward" "${mpc-plus} seek-forward" ]; keepOpen = true; }
+      { key = [ "Left" "Right" ]; desc = "Track"; icon = self.lib.glyphs."md-skip_next"; cmd = [ "${mpc-plus} previous" "${mpc-plus} next" ]; }
+      { key = [ "Down" "Up" ]; desc = "Volume"; icon = self.lib.glyphs."md-volume_high"; cmd = [ "${mpc-plus} volume-decrease" "${mpc-plus} volume-increase" ]; }
+      { key = [ "Ctrl+Left" "Ctrl+Right" ]; desc = "Seek"; icon = self.lib.glyphs."md-fast_forward"; cmd = [ "${mpc-plus} seek-backward" "${mpc-plus} seek-forward" ]; }
       { key = "f"; desc = "Play file..."; icon = self.lib.glyphs."md-file_music"; cmd = "${mpc-plus} dmenu-file-exec play"; }
       { key = "r"; desc = "Radio..."; icon = self.lib.glyphs."md-radio"; list = "radio"; }
       { key = "a"; desc = "Play all shuffled"; icon = self.lib.glyphs."md-playlist_play"; cmd = "${mpc-plus} play-shuffled"; }

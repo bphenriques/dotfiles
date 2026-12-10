@@ -37,8 +37,7 @@ esac
 mv -- "$tmp" "$destination"
 wl-copy --type image/png <"$destination"
 
-# Its actions, Delete sent first: makoctl menu lists the last sent first, so Edit (a click) tops it.
-# No replace tag: mako would hand a later answer to this waiting process too.
+# Untagged, or mako hands a later answer to this process too; Delete first, since makoctl menu lists the last first.
 action=$(notify-send \
   --app-name "Screenshot" \
   --category "screenshot" \

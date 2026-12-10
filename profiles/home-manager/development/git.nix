@@ -58,7 +58,7 @@ in
 
       tag = {
         gpgSign = true;
-        sort = "version:refname";     # Natural order of commits
+        sort = "version:refname";     # v1.10 after v1.9
       };
 
       pull.rebase = false; # Not enabled by default as I usually collaborate with others on the same branch.

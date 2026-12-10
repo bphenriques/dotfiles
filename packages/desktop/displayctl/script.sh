@@ -35,8 +35,7 @@ remember() {
   mv "$state.new" "$state"
 }
 
-# laptop: the panel alone; external: every external, panel off; extend: every screen.
-# What is needed is turned on before anything is turned off, so a screen stays lit.
+# laptop: panel only; external: externals, panel off; extend: all. Turns on before off, so a screen stays lit.
 layout() {
   local all setup ext
   all=$(outputs)
@@ -69,9 +68,7 @@ status() {
   jq -cn --arg value "$(current "$all")" --argjson enabled "$enabled" '{$value, $enabled}'
 }
 
-# Whenever the set of connected screens changes, the layout wanted for it, unless already in it:
-# starting again changes nothing, and switching a screen by hand leaves the set as it is.
-# niri reports no screen arriving or leaving, but its workspaces move with them.
+# Applies the wanted layout when the connected set changes (seen as workspaces moving), so a manual switch sticks.
 follow() {
   local connected="" all now want event
   while read -r event; do

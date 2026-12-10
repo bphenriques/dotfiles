@@ -5,7 +5,7 @@ in
 lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   programs.firefox = {
     enable = true;
-    configPath = ".mozilla/firefox";  # TODO: drop once home.stateVersion >= 26.05 makes the XDG path the default.
+    configPath = ".mozilla/firefox";  # the existing profile's path; stateVersion 26.05+ would default to XDG
     profiles = {
       default = {
         name = "Bruno";

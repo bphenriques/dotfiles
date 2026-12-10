@@ -1,5 +1,4 @@
 # Push a handheld's hosts/handhelds/<device>/sync.yaml onto it, over ssh or through its mounted card.
-# rsync is idempotent either way, so re-running costs nothing.
 #
 #   handheld-sync hosts/handhelds/rgsp-spruce          --ssh 192.168.1.50
 #   handheld-sync hosts/handhelds/miyoo-mini-v4-onion  --card /run/media/you/CARD
@@ -7,10 +6,7 @@
 # Syncthing's leftovers and editor noise: never wanted on a device.
 const NEVER_PUSH = [ ".stfolder" ".stignore" ".idea" ]
 
-# Mirrors selfhost.apps.romm.settings.exclude.roms, plus RomM's Pegasus export (scan.media there) and the
-# gamelist.xml covers it reads. Scoped to the ROM directories, or it would also drop the README.md files the
-# overlay trees legitimately carry. Imgs is the other way round: a post-sync hook's output on the device,
-# which an exclude also keeps --delete from removing.
+# RomM's exclude.roms plus its Pegasus export and gamelist covers, ROM directories only (overlays carry README.md); Imgs is hook output --delete must keep.
 const ROMS_EXCLUDE = [
   "patches" "archive" "README.md" "systeminfo.txt"
   "metadata.pegasus.txt" "covers" "screenshots" "marquees"
@@ -30,8 +26,7 @@ def read-config [dir: string]: nothing -> record {
     if ($root | is-empty) or ($source | is-empty) {
       error make --unspanned { msg: $"($file): roms needs both source and root" }
     }
-    # Mirrored, unlike everything else: a per-system ROM directory is ours alone, so what the library
-    # dropped should leave the card too.
+    # Mirrored, unlike the rest: a ROM directory is ours alone, so what the library dropped leaves the card.
     $roms.directories? | default {} | items {|system, dir|
       { source: ([$source $system] | path join), dest: ([$root $dir] | path join), mirror: true }
     }
@@ -90,9 +85,7 @@ def main [
     let dest = if ($card | is-empty) { $"($user)@($ssh):($target)/" } else { $target + "/" }
     print $"(ansi cyan)($source) -> ($dest)(ansi reset)"
 
-    # No owner/group/mode: FAT32 rejects all three with EPERM, which exits 23 and leaves every file
-    # looking different next run. Times stay, or rsync loses its quick check and re-sends everything; FAT32
-    # keeps them in 2-second steps, hence the window.
+    # FAT32 refuses owner, group and mode (exit 23); times stay for the quick check, in its 2-second steps.
     let flags = [--archive --no-owner --no-group --no-perms --no-links --modify-window=1 --human-readable --itemize-changes --mkpath]
       | append ($NEVER_PUSH | append (if $p.mirror { $ROMS_EXCLUDE } else { [] }) | each {|n| $"--exclude=($n)" })
       | append (if $p.mirror { [--delete] } else { [] })
@@ -102,9 +95,7 @@ def main [
     ^rsync ...$flags $source $dest
   }
 
-  # post-sync/*.nu in name order, run from the device directory with the card as the first argument, so a
-  # hook can read its own sync.yaml. Local rather than on the device: these adapt content for this
-  # handheld from the library, which this host mounts.
+  # post-sync/*.nu in name order, here (which mounts the library) from the device directory, the card as $1.
   if ($cfg.hooks | is-not-empty) {
     if ($card | is-empty) {
       print $"\n(ansi yellow)skipping ($cfg.hooks | length) post-sync script\(s\): they need --card, not --ssh(ansi reset)"

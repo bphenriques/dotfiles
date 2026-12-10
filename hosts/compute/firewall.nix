@@ -4,7 +4,7 @@ let
 in
 {
   networking.nftables.enable = true;
-  services.openssh.openFirewall = false; # Firewall is managed manually to ensure SSH is restricted (e.g., podman cant access)
+  services.openssh.openFirewall = false; # opened per interface below, so containers cannot reach it
   networking.firewall.interfaces = {
     bond0.allowedTCPPorts = [ 22 ];
     ${wg}.allowedTCPPorts = [ 22 ];   # the emergency path if the LAN side is wedged

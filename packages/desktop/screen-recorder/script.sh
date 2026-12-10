@@ -9,8 +9,7 @@ notify_saved() {
   local destination="$1" thumb action
   thumb="$(mktemp --suffix=.png)"
   if ffmpeg -y -loglevel error -i "$destination" -frames:v 1 "$thumb"; then
-    # Untagged, unlike _notify: mako would hand a later answer to this waiting process too.
-    # Delete sent first: makoctl menu lists the last sent first, so Play (a click) tops it.
+    # Untagged, or mako hands a later answer to this process too; Delete first, since makoctl menu lists the last first.
     action="$(notify-send --app-name "Screen recorder" --category "screen-recorder" \
       --expire-time 15000 --icon "$thumb" \
       --action "delete=Delete" --action "folder=Open folder" --action "copy=Copy file" --action "default=Play" \

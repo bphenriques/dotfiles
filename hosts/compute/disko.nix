@@ -10,7 +10,7 @@
         content = {
           type = "gpt";
 
-          # Both order and keys are important
+          # Order and names matter: partitions are created in this order and labelled by key.
           partitions = {
             ESP = {
               type = "EF00";

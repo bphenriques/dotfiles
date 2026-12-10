@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796644514,
-        "narHash": "sha256-v85SHxiY+gjYxrBkstNJLMCjjPISo6NjaNisYSZZAds=",
+        "lastModified": 1796857309,
+        "narHash": "sha256-Hw3e2ns1Up+HXdip/eEmaHIXKfjHluf9Hg1ioUSFmO0=",
         "owner": "bphenriques",
         "repo": "agents-alfredo",
-        "rev": "471d98d2208ee567729b25640dddd56303fe3fdf",
+        "rev": "9ffc88a4ee5443edf6aaf0c09239ab0352ad4aff",
         "type": "github"
       },
       "original": {
@@ -576,22 +576,6 @@
         "type": "github"
       }
     },
-    "nixpkgs_4": {
-      "locked": {
-        "lastModified": 1785454630,
-        "narHash": "sha256-LQy14TZp77TwbQf40gg1V3jo8FwJG0jGDkAH+zRHqg8=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "1559d3daa3ecc813a650b79375ea61b6741b8746",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nur": {
       "inputs": {
         "flake-parts": "flake-parts_2",
@@ -724,16 +708,16 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1796744676,
-        "narHash": "sha256-8Nt4tUo4XkYIpOsK9ktGGf0BjekIYd/FUUEFdITR5mo=",
+        "lastModified": 1796940664,
+        "narHash": "sha256-lEH9z0yjPGij9dE4fged6AGUeR7JRil5NwAa6KeTj78=",
         "owner": "bphenriques",
         "repo": "quick-key",
-        "rev": "30208b6a11275c0ab4fae39d2840d5039741be1a",
+        "rev": "460f4592125db584520e002db892713f8d7e8ccf",
         "type": "github"
       },
       "original": {
         "owner": "bphenriques",
-        "ref": "v0.33.2",
+        "ref": "v0.41.1",
         "repo": "quick-key",
         "type": "github"
       }
@@ -850,7 +834,9 @@
         "firefox-gnome-theme": "firefox-gnome-theme",
         "flake-parts": "flake-parts_5",
         "gnome-shell": "gnome-shell",
-        "nixpkgs": "nixpkgs_4",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
         "nur": "nur_2",
         "systems": "systems_3",
         "tinted-kitty": "tinted-kitty",

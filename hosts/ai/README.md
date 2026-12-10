@@ -51,7 +51,7 @@ firmware change could move these offsets, so the script vets each record's tempe
   compute         ──┐                                     ┌──▶ llama-swap :11434  (chat, coding, images, embeddings)
   laptop          ──┼──▶ nftables, per-host allow ────────┤         │ starts and stops one Gufo container per model
   guests           ─┘    nothing behind it authenticates  └──▶ whisper    :8090   (speech-to-text)
-   (bridge: inference; whisper for alfredo)                         │
+   (bridge: per-guest holes)                                        │
                                                                     ▼
                                                      Radeon 8060S iGPU, one pool
 
@@ -60,8 +60,10 @@ firmware change could move these offsets, so the script vets each record's tempe
 ```
 
 No endpoint authenticates, so reachability is the access control and `firewall.nix` is the whole
-gate: compute and laptop, nothing else. The guests' seal opens only inference, plus whisper for alfredo, on the bridge
-address; see [`microvm/`](microvm) for its holes.
+gate: compute and laptop, nothing else. The guests' seal opens only each guest's declared holes
+([`microvm/host.nix`](microvm/host.nix)), and pins each tap to its own MAC and address, so a
+rooted guest cannot take another's identity. Alfredo's internet egress is an allow-list of names
+([`egress.nix`](microvm/guests/agent-alfredo-vm/egress.nix)).
 
 llama-swap decides which models share the iGPU (see [Memory](#memory)); whisper's model sits in the
 separate VRAM carve-out.
@@ -119,9 +121,13 @@ in `/var/lib/llama-swap/models/qwen3.8-27b-uncensored/` (names and hashes in `mo
 | ------------------------ | ------------------------------------------- | ------- |
 | `qwen3.8-flash-next`     | Alfredo, the chat UI, coding (two sessions) | 90 GiB  |
 | `qwen3.8-27b-uncensored` | the chat UI, with vision                    | 24 GiB  |
-| `qwen-image-2.1-turbo`   | image generation and editing                | 32 GiB  |
+| `qwen-image-2.1-omni`    | image generation and editing                | 41 GiB  |
 | `embeddinggemma-2`       | the chat UI's document search               | 1 GiB   |
 | `qwen3-reranker-0.6b`    | Alfredo's recipe search                     | 1.5 GiB |
+
+Qwen-Image runs the base checkpoint with chatrlabs' Omni and 8-step adapters on by default;
+`"loras": []` in a request gives stock output. The chat UI's edits run 40 steps (~135 s): Gufo has no default
+and llama-swap cannot set one on a form.
 
 ## Memory
 
@@ -133,7 +139,7 @@ overcommit:
 | Set      | Models                                           | GTT    | RAM left |
 | -------- | ------------------------------------------------ | ------ | -------- |
 | `text`   | Flash-Next, embeddings, reranker                 | 92 GiB | 23 GiB   |
-| `images` | uncensored 27B, Qwen-Image, embeddings, reranker | 60 GiB | 56 GiB   |
+| `images` | uncensored 27B, Qwen-Image, embeddings, reranker | 68 GiB | 48 GiB   |
 
 The cap is 96 GiB: `text` plus headroom. Flash-Next is preloaded at boot. A swap takes 25-40 s with the
 weights in page cache, so the first chat after an image (or the first image after a chat) waits that long.

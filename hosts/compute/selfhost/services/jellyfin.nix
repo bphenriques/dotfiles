@@ -40,7 +40,7 @@ let
     selfhost.apps.jellyfin.encoding = {
       HardwareAccelerationType = "qsv";
 
-      # N150 (Alder Lake-N) only has the low-power fixed-function encoder. These must be enabled.
+      # Alder Lake-N has only the low-power encoder.
       EnableIntelLowPowerH264HwEncoder = true;
       EnableIntelLowPowerHevcHwEncoder = true;
 

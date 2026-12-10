@@ -20,7 +20,8 @@ let
         [
           { to = config.fleet.lan.gateway; port = 80; expect = "blocked"; label = "LAN"; }
           { to = bridge.gateway; port = 22; expect = "blocked"; label = "host"; }
-          { to = "1.1.1.1"; port = 443; expect = "open"; label = "internet"; }
+          # A guest with a <guest>-egress table (its allow-list) reaches no address by IP alone.
+          { to = "1.1.1.1"; port = 443; expect = if config.networking.nftables.tables ? "${name}-egress" then "blocked" else "open"; label = "internet"; }
         ]
         ++ lib.concatMap (port: [
           { to = bridge.gateway; inherit port; expect = "open"; label = "host port"; }

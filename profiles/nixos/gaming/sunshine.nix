@@ -10,10 +10,16 @@ let
   '';
 in
 {
+  # The NixOS CUDA team's cache serves the CUDA build above; cache.nixos.org does not.
+  nix.settings = {
+    extra-substituters = [ "https://cache.nixos-cuda.org" ];
+    extra-trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
+  };
+
   services.sunshine = {
     enable = true;
     autoStart = true;
-    package = pkgs.sunshine.override { cudaSupport = true; }; # TODO Review why
+    package = pkgs.sunshine.override { cudaSupport = true; }; # KMS frames go straight to NVENC; without it, through RAM
     openFirewall = true;
     capSysAdmin = true; # Required for KMS capture on Wayland
 

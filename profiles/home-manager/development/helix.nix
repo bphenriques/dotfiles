@@ -78,7 +78,7 @@
           skip-levels = 1;
         };
 
-        # New recommdended settings
+        # New recommended settings
         end-of-line-diagnostics = "hint";
         inline-diagnostics.cursor-line = "warning"; # show warnings and errors on the cursorline inline
       };

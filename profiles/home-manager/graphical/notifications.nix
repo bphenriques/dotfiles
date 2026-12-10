@@ -5,8 +5,7 @@ let
   jq = lib.getExe pkgs.jq;
   colors = config.lib.stylix.colors.withHashtag;
 
-  # Mod+N: the actions of the newest notification that has any, in fuzzel, its summary as the prompt.
-  # A card without actions (a song) never takes it from a screenshot; makoctl menu fails on one anyway.
+  # Mod+N: the newest card's actions in fuzzel; a card without any (a song) is skipped, since makoctl menu fails on it.
   notificationActions = pkgs.writeShellScript "notification-actions" ''
     IFS=$'\t' read -r id count summary < <(${makoctl} list -j | ${jq} -r 'first(.[] | select(.actions | length > 0)) | [.id, (.actions | length), .summary] | @tsv')
     [ -n "$id" ] || exit 0

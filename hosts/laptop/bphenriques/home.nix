@@ -14,6 +14,7 @@ in
     ../../../profiles/home-manager/music
     ./display.nix
     ./alfredo.nix
+    ./qwen.nix
     ./dictation.nix
   ];
 

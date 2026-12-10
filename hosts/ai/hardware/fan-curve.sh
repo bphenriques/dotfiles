@@ -1,7 +1,6 @@
 # shellcheck shell=bash
 
-# Both EC fan tables hold 7 records of [temp, step-down temp, duty%]: fan 1 at 0x11, fan 2 at 0x31.
-# Only the two records below 45C set the idle floor; everything from 55C up is left stock.
+# EC fan tables (fan 1 at 0x11, fan 2 at 0x31) of 7 [temp, step-down, duty%] records; only the two below 45C change.
 ec=/sys/kernel/debug/ec/ec0/io
 bases=(17 49)
 expect=(25 45)

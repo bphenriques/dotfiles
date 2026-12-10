@@ -6,11 +6,6 @@ let
 
   # Extra doors into a share, for principals that must see only part of it.
   doors = {
-    notes = {
-      tree = "bphenriques";
-      subpath = "notes";
-      access.serviceAccounts.machine-agent-alfredo-vm = "rw";
-    };
     recipes = {
       tree = "media";
       subpath = "recipes";
@@ -22,7 +17,6 @@ in
 {
   selfhost.storage.shares.smb = {
     enable = true;
-    openFirewall = false; # scoped to the LAN in ../firewall.nix
     shares =
       lib.mapAttrs (_: share: share.smb // { path = share.root; }) cfg.shares
       // lib.mapAttrs (_: door: {

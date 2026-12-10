@@ -48,7 +48,7 @@ tests (code); the long prompt is 10K tokens.
 
 | Model                          | Prose tok/s | Code tok/s | Prefill tok/s @10K | MTP acceptance         |
 | ------------------------------ | ----------- | ---------- | ------------------ | ---------------------- |
-| `qwen3.6:35b-a3b` (`ai.model`) | 64-67       | 83         | 1102               | 43-48% prose, 82% code |
+| `qwen3.6:35b-a3b` (`ai.agentModel`) | 64-67       | 83         | 1102               | 43-48% prose, 82% code |
 | `qwen3.8:27b` (`codingModel`)  | 15-16       | 24-29      | 277-334            | 28-33% prose, 76% code |
 
 - 0.40.12 (2026-10-29), `qwen3.6:35b-a3b`: decode unchanged within noise, prefill @10K 1292-1297 (+17%).
@@ -81,7 +81,7 @@ headline is repetitive text; mixed text is ~27. Rejected for now: a second serve
 memory with Ollama means remembering to unload one, and the project is two months old with no releases, three
 text models and no embeddings. As of 2026-10-29 it cuts near-daily releases (v0.23 to v0.27 in a week), serves
 `/embeddings` (EmbeddingGemma 2) and moved to ROCm 10.1. Flash-Next peaks at ~89-91 GiB, so it still cannot sit
-beside the 22 GB `ai.model` under the 112 GiB limit.
+beside the 22 GB `ai.agentModel` under the 112 GiB limit.
 
 Measured 2026-11-16, Gufo 0.34.0 (podman), Flash-Next UD-Q4_K_XL plus the shared MTP head, `--sessions 2 --context 65536`, 100 GiB `ttm.pages_limit`, Ollama and ComfyUI stopped:
 
@@ -108,7 +108,7 @@ Measured 2026-11-16, Gufo 0.34.0 (podman), Flash-Next UD-Q4_K_XL plus the shared
 only, podman image, OpenAI and Anthropic APIs on one port. Proprietary binary under an EULA. Vendor numbers:
 ~1700 pp flat to 128K, 54 tok/s prose, 73 code. [Level1Techs](https://forum.level1techs.com/t/ryzen-ai-halo-halogen-server-testing-notes/257455)
 reproduced them (1695 pp @32K, ~45-53 tok/s, 45 at 258K) and measured ~77 GiB at 256K context, which would leave
-room for `ai.model`. Its docs still ask for a dedicated machine, it pins memory, and startup can fail with HIP OOM
+room for `ai.agentModel`. Its docs still ask for a dedicated machine, it pins memory, and startup can fail with HIP OOM
 when the KV pool is too large. Same coordination problem as Gufo, plus closed source.
 
 **llama.cpp**: `qwen4exp` (Flash-Next) MTP merged 2026-10-01 ([#29761](https://github.com/ggml-org/llama.cpp/pull/29761)).
@@ -130,7 +130,7 @@ The unsloth root MTP head is byte-identical to ggml-org's.
 
 - Mainline caught up on depth: tg holds 25 @62K with MTP (Gufo's September llama.cpp run: 20 @64K), pp 328 (was 208).
 - Prefill is the blocker: about a third of `qwen3.6:35b-a3b` (486 vs 1295 @10K), a quarter of Gufo and Halogen.
-- Fits beside the pinned `ai.model` (64-66G resident vs 22G), unlike Gufo.
+- Fits beside the pinned `ai.agentModel` (64-66G resident vs 22G), unlike Gufo.
 - Against `codingModel` (`qwen3.8:27b`): faster decode on code (46 vs 24-29) and prefill (486 vs 277-334).
   Against `qwen3.6:35b-a3b`: slower on everything. Quality is the open question.
 - Import: `FROM /models/Qwen3.8-Flash-Next-UD-IQ4_XS-*.gguf`, `DRAFT <mtp gguf>`, `PARAMETER draft_num_predict 3`.
@@ -211,10 +211,7 @@ Not worth switching Alfredo alone. Measured 2026-12-04 on Gufo 0.40.0
   1486 vs 1567); AutomationBench to Qwen4 (57.9 vs 55.9). Nothing official on tool calls or Portuguese.
 - The gain for short agenda turns is ~0.4 s per model call warm, ~4 s cold. Recheck only if Qwen4 can also take
   over coding, which would leave one resident model and no swaps.
-- Image role, 2026-12-04: stock Qwen4 calls `generate_image`/`edit_image` correctly but refuses lawful adult art,
-  and described an image in Galician ("A imaxe mostra..."). AtomicChat's uncensored GGUF (AD-Q4_K_M) does not load:
-  Gufo rejects its Q5_0 `per_layer_token_embd`. Needs an uncensored UD-Q4_K_XL, or Gufo support for Q5_0.
-- Images role, 2026-12-04: stock Qwen4 refuses lawful adult prompts (the 27B uncensored writes them), and once
+- Images role, 2026-12-04: stock Qwen4 refuses prompts the uncensored 27B handles, and once
   answered a Portuguese prompt in Galician. AtomicChat's uncensored Qwen4 (`AD-Q4_K_M`) does not load on Gufo
   0.40.0: "per_layer_token_embd.weight has unsupported format Q5_0". Recheck when Gufo takes it or a UD-Q4_K_XL
   uncensored build has a track record.
@@ -233,3 +230,21 @@ Not worth switching Alfredo alone. Measured 2026-12-04 on Gufo 0.40.0
 The egress allow-list stops the agent sending what it read to a host of its choosing, but a calendar event with
 attendees would make Google mail an invite carrying it. Check `agents-alfredo/tools/agenda` for attendee or
 organizer fields on events it writes to the shared Google calendar. Low priority: the tool is rarely used.
+
+## Image model
+
+`qwen-image-2.1-omni` (Qwen-Image-2.1 base with chatrlabs' Omni and 8-step adapters, both default) replaced
+stock Turbo on 2026-12-09. Same seed, 1024x1024, Gufo 0.41.0:
+
+| Variant                            | Image | Edit   | Result                                    |
+| ---------------------------------- | ----- | ------ | ----------------------------------------- |
+| Stock Turbo (before)               | 20 s  | 33 s   | baseline                                  |
+| Base + Omni + 8-step (deployed)    | 20 s  | 33 s   | as good or better, closer to the prompt   |
+| Base + Omni, 40 steps, CFG 5       | 200 s | 280 s  | best light, not worth 10x                 |
+| Turbo + Omni                       | 20 s  | 32 s   | worse: Omni was trained on the base       |
+| Base + Omni + 4-step               | 10 s  | 20 s   | close to 8-step; kept 8 by preference     |
+
+- The chat UI's edits run 40 steps (~135 s, same result as 8): Gufo defaults the base to 40 and llama-swap's
+  `setParams` only rewrites JSON bodies, not the edit form.
+- Fix upstream: a `gufo serve image --steps-default N` beside `--lora-default`. The default lives in one place
+  (`SamplingConfig::DefaultSteps()`, 8 for Turbo, else 40). Then drop the `steps?` filter.

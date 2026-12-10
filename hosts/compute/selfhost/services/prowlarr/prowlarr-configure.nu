@@ -1,7 +1,4 @@
-# Initializes Prowlarr declaratively via the API:
-# - Creates indexers if missing;
-# - Reconciles applications and the notification on every run;
-# - Forces an indexer sync to propagate changes to connected apps.
+# Creates missing indexers, reconciles applications and the notification, then forces an indexer sync.
 let base_url = $env.PROWLARR_URL
 let api_key = open $env.PROWLARR_API_KEY_FILE | str trim
 let radarr_api_key = open $env.RADARR_API_KEY_FILE | str trim
@@ -165,8 +162,7 @@ def ensure_notification [] {
 
 def sync_indexers [] {
   print "Syncing indexers to applications..."
-  # forceSync: the *arr masks secret fields on read, so Prowlarr's change check cannot see that the API key
-  # it embeds has rotated. Without this a key rotation silently leaves every indexer unauthenticated.
+  # forceSync: the *arr masks the embedded API key on read, so a rotation is otherwise invisible to Prowlarr.
   http post (api "command") {name: "ApplicationIndexerSync", forceSync: true} --headers $headers --content-type application/json | ignore
   print "  Indexer sync triggered"
 }

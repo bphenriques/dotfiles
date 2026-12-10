@@ -145,7 +145,6 @@ handle_event() {
 load_config() {
   mkdir -p "${MPC_PLUS_CONFIG_DIR}" "${MPC_PLUS_CACHE_DIR}" "${MPC_PLUS_STATE_DIR}"
 
-  # Use pre-determined device if set (e.g., from systemd per-service environment)
   if [[ -n ${MPC_PLUS_SINGLE_DEVICE:-} ]]; then
     local target="${MPC_PLUS_CONFIG_DIR}/${MPC_PLUS_SINGLE_DEVICE}.json"
     if [[ -f $target ]]; then
@@ -217,8 +216,7 @@ case "${1:-}" in
     config_set_server "$2"
     _notify -i "${MPC_PLUS_DEVICE_ICON}" "MPD Server: $2"
     ;;
-  # Long-lived daemon: process substitution (< <(...)) keeps the loop in the main shell so CURRENT_* globals persist.
-  # mpc idleloop blocks until an event occurs, so no busy-looping. Outer loop reconnects if MPD restarts.
+  # Process substitution keeps CURRENT_* in this shell; the outer loop reconnects when MPD restarts.
   notifications-daemon)
     while :; do
       refresh_current_state

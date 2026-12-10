@@ -16,8 +16,7 @@ in
     meta.category = "home";
     port = 8123;
     subdomain = "home";
-    # Mobile apps break behind the gateway, so Home Assistant authenticates its own users. Its login
-    # knows nothing of selfhost groups, so allowedGroups would not be enforced and is left unset.
+    # Mobile apps break behind the gateway, so it logs users in itself, and allowedGroups would be decorative.
     access.model = "native";
     healthcheck.path = "/manifest.json";
     backup = {

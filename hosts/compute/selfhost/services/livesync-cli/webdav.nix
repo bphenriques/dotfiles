@@ -40,8 +40,7 @@ in
       RCLONE_CONFIG = "/dev/null"; # everything is on the command line
     };
     serviceConfig = {
-      # --inplace: no temp file and rename for the daemon to chase. 1s caches match the CIFS mount's actimeo.
-      # The mount forces uid 0, so this user may write but not set mtimes; files keep their write time.
+      # --inplace leaves no rename for the daemon to chase; 1s caches match the mount's actimeo, which forces uid 0 (no mtimes).
       ExecStart = "${lib.getExe pkgs.rclone} serve webdav ${vaultDir} --addr 127.0.0.1:${toString serviceCfg.port} --inplace --dir-cache-time 1s --local-no-set-modtime";
       EnvironmentFile = cfg.runtimeTemplates."vault-webdav.env".path;
       User = "vault-webdav";
