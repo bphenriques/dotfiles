@@ -1,4 +1,4 @@
-{ config, lib, pkgs, osConfig, ... }:
+{ config, lib, pkgs, osConfig, self, ... }:
 let
   inherit (osConfig.fleet) ai;
   # omp's image tool, drawing with the image model (off unless enabled), and a calm pop-up: the prompt at the bottom, the model and what it is doing.
@@ -26,6 +26,6 @@ in
 {
   systemd.user.tmpfiles.rules = [ "d ${dir} 0700 - - -" ];
 
-  # Images and anything Alfredo would not answer; he keeps Mod+O.
-  my.agentPopups.qwen = { key = "U"; cmd = "${qwen}"; };
+  # Images and anything Alfredo would not answer; from the menu, as Alfredo keeps Mod+O.
+  my.programs.agentPopups.qwen = { desc = "Uncensored model"; icon = self.lib.glyphs."md-brain"; cmd = "${qwen}"; };
 }

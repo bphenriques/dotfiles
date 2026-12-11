@@ -1,4 +1,4 @@
-#shellcheck shell=bash
+# shellcheck shell=bash
 
 initial_query="${1:-}"
 rg_prefix='rg --column --line-number --no-heading --color=always --smart-case'

@@ -15,5 +15,4 @@ pkgs.writeShellApplication {
   text = ''cp --no-preserve=mode ${json} "$(git rev-parse --show-toplevel)/fleet.json"'';
   passthru = { inherit json; };
   meta.description = "Regenerate fleet.json, the public fleet inventory consumed by bphenriques.com";
-  meta.platforms = lib.platforms.all;
 }

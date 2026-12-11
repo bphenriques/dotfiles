@@ -58,5 +58,4 @@ pkgs.writeShellApplication {
   );
   text = lib.fileContents ./script.sh;
   meta.description = "Check from elsewhere on the LAN that each host's firewall and guest's seal hold on the live kernel";
-  meta.platforms = lib.platforms.linux;
 }

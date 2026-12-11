@@ -1,5 +1,4 @@
-#shellcheck shell=bash
-set -euo pipefail
+# shellcheck shell=bash
 
 BRANCH_NAME="${BRANCH_NAME:-main}"
 DOTFILES_LOCATION="${DOTFILES_LOCATION:-"$HOME"/.dotfiles}"

@@ -62,12 +62,4 @@ sleep 0.5
 ipc menu toggleEntry c
 shot menu-calendar
 ipc menu toggleEntry c
-sleep 0.5
-ipc ask activate
-sleep 1
-wtype -k Shift_L
-wtype "What's on this week?"
-wtype -k Return
-shot ask
-ipc ask activate
 ls -la "$here"/*.png

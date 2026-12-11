@@ -15,7 +15,6 @@ Hi! 👋 This is how I manage my fleet with [NixOS](https://nixos.org/), includi
 <p float="center">
   <img src="hosts/laptop/screenshots/menu-top.png" width="32%" />
   <img src="hosts/laptop/screenshots/menu-calendar.png" width="32%" />
-  <img src="hosts/laptop/screenshots/ask.png" width="32%" />
 </p>
 
 ## Hosts

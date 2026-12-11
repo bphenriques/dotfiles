@@ -1,6 +1,5 @@
-{ flake, host }:
+nixos:
 let
-  nixos = flake.nixosConfigurations.${host};
   inherit (nixos.pkgs) lib formats;
 in
 builtins.readFile ((formats.yaml { }).generate "host-secrets-example.yaml" (

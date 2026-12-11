@@ -14,7 +14,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     plugins.wallpaper = { type = "command"; file = stateFile; icon = self.lib.glyphs."md-wallpaper"; };
   };
 
-  my.quick-key.entries.wallpaper = [
+  my.quick-key.desktop = [
     { key = "w"; desc = "Wallpaper"; width = 640; status = "wallpaper"; layout = [ "bar" ]; submenu = [
       { key = [ "Left" "Right" ]; desc = "Image"; icon = self.lib.glyphs."md-image_multiple"; cmd = [ "${awww-util} prev ${wallpapers}" "${awww-util} next ${wallpapers}" ]; }
       { key = "r"; desc = "Random"; icon = self.lib.glyphs."md-dice_multiple"; cmd = "${awww-util} random ${wallpapers}"; closes = false; }

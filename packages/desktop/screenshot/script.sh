@@ -1,4 +1,4 @@
-#shellcheck shell=bash
+# shellcheck shell=bash
 
 # $1 is the destination as a strftime pattern, like niri's screenshot-path.
 destination="$(date +"$1")"

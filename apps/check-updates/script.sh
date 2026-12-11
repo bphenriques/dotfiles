@@ -1,4 +1,4 @@
-#shellcheck shell=bash
+# shellcheck shell=bash
 
 # nvchecker resolves oldver/newver next to its config, so run from a writable copy.
 work="$(mktemp -d)"

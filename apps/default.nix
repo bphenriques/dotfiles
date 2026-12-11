@@ -2,7 +2,7 @@
 let
   inherit (generators) forAllSystems forLinuxSystems mergeAllSystems;
   inherit (nixpkgs) lib;
-  pkgsToApps = attrs: lib.mapAttrs (_: pkg: { type = "app"; program = lib.getExe pkg; meta = pkg.meta or {}; } ) attrs;
+  pkgsToApps = lib.mapAttrs (_: pkg: { type = "app"; program = lib.getExe pkg; meta.description = pkg.meta.description; });
 
   crossPlatform = forAllSystems (system:
     let

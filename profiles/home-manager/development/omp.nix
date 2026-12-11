@@ -1,4 +1,4 @@
-{ inputs, lib, pkgs, osConfig, self, ... }:
+{ config, inputs, lib, pkgs, osConfig, ... }:
 let
   onedarkTransparent = lib.recursiveUpdate
     (lib.importJSON "${inputs.omp}/packages/tui/src/theme/data/defaults.json")."dark-one"
@@ -17,7 +17,7 @@ let
 
   inherit (osConfig.fleet) ai;
 
-  models.providers.ai = {
+  aiProvider = {
     baseUrl = "http://${ai.endpoint.host}:${toString ai.endpoint.port}/v1";
     api = "openai-completions";
     apiKey = "local";  # ignored by llama-swap; omp's generate_image skips a provider with auth none
@@ -36,23 +36,13 @@ let
       api = "openai-images";  # generate_image draws through /images/generations
     }];
   };
-
-  # Alfredo through his OpenAI-compatible API: he runs his own tools and memory on his VM; omp is only the window.
-  alfredoKey = osConfig.sops.secrets."alfredo/api-key".path or null;
-  alfredoProvider = lib.optionalAttrs (alfredoKey != null) {
-    alfredo = {
-      baseUrl = "${self.nixosConfigurations.compute.config.selfhost.services.hermes.publicUrl}/v1";
-      api = "openai-completions";
-      apiKey = "!cat ${alfredoKey}";
-      models = [{ id = osConfig.fleet.agents.alfredo.displayName; input = [ "text" "image" ]; }];
-    };
-  };
 in
 {
   imports = [ inputs.omp.homeManagerModules.default ];
 
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    home.file.".omp/agent/models.yml".source = yamlFormat.generate "models.yml" (lib.recursiveUpdate models { providers = alfredoProvider; });
+    my.programs.omp.providers.ai = aiProvider;
+    home.file.".omp/agent/models.yml".source = yamlFormat.generate "models.yml" { inherit (config.my.programs.omp) providers; };
     home.file.".omp/agent/themes/onedark-transparent.json".source = jsonFormat.generate "onedark-transparent.json" onedarkTransparent;
 
     programs.omp = {

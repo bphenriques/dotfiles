@@ -12,7 +12,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       inherit (exec) done reopen sync add;
       icon = self.lib.glyphs."md-format_list_checks";
     };
-    # Ask on top, the tasks pinned below it on the top level only, then the menu and the bar.
+    # The input island on top (filtering, a new task's text), the tasks pinned below it on the top level only, then the menu and the bar.
     menu.layout = [ "input" { level = "t"; } "body" "bar" ];
     menu.bar.left = [
       { key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; bar.right = [ sync ]; submenu = [

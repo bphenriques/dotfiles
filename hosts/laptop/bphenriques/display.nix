@@ -45,7 +45,7 @@ in
   };
 
   my.quick-key.entries.display = [
-    { key = menuKey; desc = "Desktop"; width = 760; status = "displayLayout"; list = "displayLayout"; submenu = [
+    { key = menuKey; desc = "Desktop"; width = 800; status = "displayLayout"; list = "displayLayout"; submenu = [
       { key = [ "Left" "Right" ]; desc = "Brightness"; action = "brightness"; status = "brightness"; }
       { key = "c"; desc = "Configure..."; icon = self.lib.glyphs."md-cog"; cmd = lib.getExe pkgs.wdisplays; }
       # A mode: its keys on the bar, the windows behind still clickable; Mod+Ctrl+R opens it.
@@ -55,7 +55,7 @@ in
         { key = "f"; desc = "Full width"; cmd = "niri msg action maximize-column"; closes = false; }
         { key = "="; desc = "Reset height"; cmd = "niri msg action reset-window-height"; closes = false; }
       ]; }
-    ]; }
+    ] ++ config.my.quick-key.desktop; }
   ];
 
   my.programs.niri.bindings = {

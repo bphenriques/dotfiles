@@ -1,5 +1,4 @@
-#shellcheck shell=bash
-set -euo pipefail
+# shellcheck shell=bash
 
 FLAKE_URL="${FLAKE_URL:-github:bphenriques/dotfiles/${BRANCH_NAME:-main}}"
 DOTFILES_LOCATION="${DOTFILES_LOCATION:-$HOME/.dotfiles}"
@@ -29,6 +28,13 @@ EOF
   exit 1
 }
 
+# install_plan <host> [sudo]
+install_plan() {
+  local host="$1"
+  shift
+  "$@" nix eval --json "${FLAKE_URL}#nixosConfigurations.${host}" --apply "$(<"$INSTALL_PLAN")"
+}
+
 unlock_bitwarden() {
   local bw_email="$1"
   info "Unlocking Bitwarden account (${bw_email})..."
@@ -44,7 +50,7 @@ remote_install() {
   local -a extraArgs=()
 
   # Ensure critical secrets are deleted (sops age key, ZFS keys) even if the script fails
-  trap 'rm -rf "${post_format_files:-}" "${zfs_keys:-}"' EXIT
+  trap 'rm -rf "${post_format_files:-}"' EXIT
 
   # Pre-flight check: requires local clone (remote runs use FLAKE_URL for actual install)
   ! test -d "${DOTFILES_LOCATION}" && fatal "dotfiles folder not found: ${DOTFILES_LOCATION}"
@@ -65,19 +71,17 @@ remote_install() {
 
   # Native-encrypted pools: the key comes from the host's sops file (operator age key), needed by disko and every boot.
   info "Checking for native-encrypted ZFS pools..."
-  zfs_keys="$(mktemp -d)"
-  sops_file="$(nix eval --raw "${FLAKE_URL}#nixosConfigurations.${host}.config.sops.defaultSopsFile" 2>/dev/null || true)"
-  while read -r pool; do
-    keylocation="$(nix eval --raw "${FLAKE_URL}#nixosConfigurations.${host}.config.disko.devices.zpool.${pool}.rootFsOptions.keylocation" 2>/dev/null || true)"
-    [[ $keylocation == file://* ]] || continue
-    test -n "$sops_file" || fatal "Pool ${pool} wants a key file but ${host} has no sops file"
-    key_path="${keylocation#file://}"
+  local plan sops_file pool key_path staged
+  plan="$(install_plan "$host")"
+  sops_file="$(jq -r .sopsFile <<<"$plan")"
+  while read -r pool key_path; do
     info "Decrypting ${pool} pool key..."
-    sops decrypt --extract "[\"zfs\"][\"${pool}-key\"]" --output-type binary "$sops_file" >"${zfs_keys}/${pool}.key"
-    chmod 0400 "${zfs_keys}/${pool}.key"
-    install -D -m 0400 "${zfs_keys}/${pool}.key" "${post_format_files}${key_path}"
-    extraArgs+=("--disk-encryption-keys" "$key_path" "${zfs_keys}/${pool}.key")
-  done < <(nix eval --json "${FLAKE_URL}#nixosConfigurations.${host}.config.disko.devices.zpool" --apply builtins.attrNames | jq -r ".[]")
+    staged="${post_format_files}${key_path}"
+    install -D -m 0600 /dev/null "$staged"
+    sops decrypt --extract "[\"zfs\"][\"${pool}-key\"]" --output-type binary "$sops_file" >"$staged"
+    chmod 0400 "$staged"
+    extraArgs+=("--disk-encryption-keys" "$key_path" "$staged")
+  done < <(jq -r '.poolKeys[] | "\(.pool) \(.path)"' <<<"$plan")
 
   nixos-anywhere --flake "${FLAKE_URL}#${host}" --target-host "${ssh_host}" --ssh-option "IdentitiesOnly=yes" --extra-files "$post_format_files" "${extraArgs[@]}"
 }
@@ -95,22 +99,19 @@ local_install() {
   sudo ssh-keygen -f /root/.ssh/id_ed25519 -y | sudo tee /root/.ssh/id_ed25519.pub >/dev/null
 
   # A local install expects pool keys in place (README); fail here rather than at zpool create.
-  local keylocation
-  while read -r pool; do
-    keylocation="$(nix eval --raw "${FLAKE_URL}#nixosConfigurations.${host}.config.disko.devices.zpool.${pool}.rootFsOptions.keylocation" 2>/dev/null || true)"
-    [[ $keylocation == file://* ]] || continue
-    [ -e "${keylocation#file://}" ] \
-      || fatal "Pool ${pool} needs its key at ${keylocation#file://} before a local install (see apps/nixos-install/README.md)"
-  done < <(nix eval --json "${FLAKE_URL}#nixosConfigurations.${host}.config.disko.devices.zpool" --apply builtins.attrNames | jq -r ".[]")
+  local plan pool key_path
+  plan="$(install_plan "$host" sudo)" # root holds the deploy key for dotfiles-private
+  while read -r pool key_path; do
+    [ -e "$key_path" ] || fatal "Pool ${pool} needs its key at ${key_path} before a local install (see apps/nixos-install/README.md)"
+  done < <(jq -r '.poolKeys[] | "\(.pool) \(.path)"' <<<"$plan")
 
   info "Formatting disks..."
   sudo disko --mode destroy,format,mount --root-mountpoint /mnt --flake "${FLAKE_URL}#${host}"
 
-  for zfs_key in /var/lib/zfs/*.key; do
-    [ -e "$zfs_key" ] || continue
-    info "Copying ZFS key ${zfs_key} to the installed root..."
-    sudo install -D -m 0400 -o root -g root "$zfs_key" "/mnt${zfs_key}"
-  done
+  while read -r key_path; do
+    info "Copying ZFS key ${key_path} to the installed root..."
+    sudo install -D -m 0400 -o root -g root "$key_path" "/mnt${key_path}"
+  done < <(jq -r '.poolKeys[].path' <<<"$plan")
 
   info "Fetching sops key for ${host}..."
   if dotfiles-secrets "$bw_email" exists sops-secret "${host}"; then

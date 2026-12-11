@@ -1,4 +1,4 @@
-#shellcheck shell=bash
+# shellcheck shell=bash
 
 # Screens are niri connectors here; the panel is the laptop's, every other one is an external.
 state="${XDG_STATE_HOME:-$HOME/.local/state}/displayctl/layouts.json"

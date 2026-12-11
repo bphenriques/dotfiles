@@ -9,7 +9,7 @@ pkgs.writeShellApplication {
     pkgs.sops             # Decrypt native-encrypted ZFS pool keys from the host sops file
     pkgs.jq
   ];
+  runtimeEnv.INSTALL_PLAN = ./plan.nix;
   text = lib.fileContents ./script.sh;
   meta.description = "Install NixOS on a host";
-  meta.platforms = lib.platforms.all;
 }

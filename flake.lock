@@ -708,16 +708,16 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1797006740,
-        "narHash": "sha256-OmEvzV+dihuszZic/AP1AHDCaIzWqs2Y5M8RhhhXi+4=",
+        "lastModified": 1797028245,
+        "narHash": "sha256-pZUCVl9uyNz19Xq+bDL4lxzsLFkXqucWVRrY3QXuv/0=",
         "owner": "bphenriques",
         "repo": "quick-key",
-        "rev": "a5ce8c2a4ed80aa611144928754781fc4f98cc7e",
+        "rev": "3f589945e67f67774f602cbcf1db625125ad6478",
         "type": "github"
       },
       "original": {
         "owner": "bphenriques",
-        "ref": "v0.45.1",
+        "ref": "v0.45.3",
         "repo": "quick-key",
         "type": "github"
       }

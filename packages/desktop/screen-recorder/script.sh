@@ -1,4 +1,4 @@
-#shellcheck shell=bash
+# shellcheck shell=bash
 
 _notify() { notify-send --app-name "Screen recorder" --category "screen-recorder" --hint string:x-canonical-private-synchronous:screen-recorder "$@"; }
 

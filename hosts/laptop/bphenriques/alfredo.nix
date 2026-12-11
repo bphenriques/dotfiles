@@ -12,7 +12,7 @@ let
     statusLine = { preset = "custom"; leftSegments = [ "model" "status" ]; rightSegments = [ ]; };
   };
   dir = "${config.xdg.stateHome}/alfredo";   # omp keeps sessions by cwd, so `-r` lists only his
-  # omp as the window onto Alfredo's API (omp.nix): his tools, memory and persona run on his VM, so omp loads none of its own.
+  # omp as the window onto Alfredo's API (below): his tools, memory and persona run on his VM, so omp loads none of its own.
   chat = pkgs.writeShellScript "alfredo-chat" ''
     cd ${dir}
     exec ${lib.getExe' config.programs.omp.package "omp"} --model alfredo/${osConfig.fleet.agents.alfredo.displayName} \
@@ -23,5 +23,11 @@ in
 {
   home.packages = [ package ];   # `alfredo tui`, his own interface, over ssh
   systemd.user.tmpfiles.rules = [ "d ${dir} 0700 - - -" ];
-  my.agentPopups.alfredo = { key = "O"; cmd = "${chat}"; };
+  my.programs.omp.providers.alfredo = {
+    baseUrl = "${self.lib.fleet.publicUrls.hermes}/v1";
+    api = "openai-completions";
+    apiKey = "!cat ${osConfig.sops.secrets."alfredo/api-key".path}";
+    models = [{ id = osConfig.fleet.agents.alfredo.displayName; input = [ "text" "image" ]; }];
+  };
+  my.programs.agentPopups.alfredo = { key = "O"; desc = "Alfredo"; icon = self.lib.glyphs."md-account_tie"; cmd = "${chat}"; };
 }

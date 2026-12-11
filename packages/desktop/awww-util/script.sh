@@ -1,4 +1,4 @@
-#shellcheck shell=bash
+# shellcheck shell=bash
 
 # Contract with the desktop shell: the state file is a state line, the wallpaper last set as its value and its name as its text.
 STATE_FILE="${XDG_RUNTIME_DIR:?}/wallpaper"

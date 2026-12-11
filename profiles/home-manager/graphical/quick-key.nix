@@ -7,7 +7,7 @@ let
   keepAwakeKey = "Mod+I";
 
   # The top level, two columns paired by row; Calendar, Bluetooth and Session sit in the bar.
-  menuOrder = [ "audio" "network" "display" "wallpaper" "tasks" "music" ];
+  menuOrder = [ "audio" "network" "display" "tasks" "music" "agents" ];
   # The bar's right, left to right.
   barOrder = [ "mako" "keepAwake" "keyboardLayout" "bluetooth" "battery" "trayGap" "tray" "sessionGap" "session" ];
 

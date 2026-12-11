@@ -113,7 +113,7 @@ sudo -u hermes agenda list         # today's events and open tasks, as Alfredo s
 sudo -u hermes meals propose        # a fresh meal plan, without touching the current one
 ```
 
-To rotate the API key, delete `/var/lib/homelab-secrets/hermes-api-server-key` on compute, deploy it, and copy the new value into this guest's `secrets.yaml` as `hermes.api-key`.
+To rotate the API key, delete `/var/lib/homelab-secrets/hermes-api-server-key` on compute, deploy it, and copy the new value into this guest's `secrets.yaml` as `hermes.api-key` and the laptop's as `alfredo.api-key`, then deploy both.
 
 To rotate the Google client secret, add a secret to the client (Google Auth Platform, Clients), put it in `secrets.yaml` as `calendar.google.clientSecret`, deploy, check a sync, then disable the old one. To replace the token, remove Alfredo at myaccount.google.com/connections, delete `/var/lib/hermes/vdirsyncer/google-token.json` and sign in again.
 
