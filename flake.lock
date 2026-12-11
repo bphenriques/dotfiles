@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796857309,
-        "narHash": "sha256-Hw3e2ns1Up+HXdip/eEmaHIXKfjHluf9Hg1ioUSFmO0=",
+        "lastModified": 1797007618,
+        "narHash": "sha256-Z1Ch1tYW/p4hbVp1+x5P3WJYmxlqhc1HZZwNIyt6bcA=",
         "owner": "bphenriques",
         "repo": "agents-alfredo",
-        "rev": "9ffc88a4ee5443edf6aaf0c09239ab0352ad4aff",
+        "rev": "15971a12b0ee7b23e148819d6ceabc6078d70161",
         "type": "github"
       },
       "original": {
@@ -179,11 +179,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796684054,
-        "narHash": "sha256-6X1270eO/mcWj4QZh4UjL/v5f8xSBxjrBb+29bAUYcE=",
+        "lastModified": 1796991848,
+        "narHash": "sha256-Lv2Stb9ZrqKy8q0PhfPE7dfjjwBRJrAwkAbswESddew=",
         "ref": "refs/heads/main",
-        "rev": "e720f8ff2be8dba690955c2f0680ef06490663b4",
-        "revCount": 178,
+        "rev": "46b45b575b15f1d7c0d0a96b23c40df7c6da8698",
+        "revCount": 179,
         "type": "git",
         "url": "ssh://git@github.com/bphenriques/dotfiles-private"
       },
@@ -708,16 +708,16 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1796940664,
-        "narHash": "sha256-lEH9z0yjPGij9dE4fged6AGUeR7JRil5NwAa6KeTj78=",
+        "lastModified": 1797006740,
+        "narHash": "sha256-OmEvzV+dihuszZic/AP1AHDCaIzWqs2Y5M8RhhhXi+4=",
         "owner": "bphenriques",
         "repo": "quick-key",
-        "rev": "460f4592125db584520e002db892713f8d7e8ccf",
+        "rev": "a5ce8c2a4ed80aa611144928754781fc4f98cc7e",
         "type": "github"
       },
       "original": {
         "owner": "bphenriques",
-        "ref": "v0.41.1",
+        "ref": "v0.45.1",
         "repo": "quick-key",
         "type": "github"
       }

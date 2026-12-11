@@ -15,7 +15,7 @@ in
     ./display.nix
     ./alfredo.nix
     ./qwen.nix
-    ./dictation.nix
+    ./agent-popup.nix
   ];
 
   # NAS symlinks. Avoid mounting directly to $HOME to prevent slowdowns when offline

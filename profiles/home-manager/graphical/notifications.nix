@@ -30,7 +30,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       icon-border-radius = 6;
       width = 524;
       height = 120;
-      # Top right, under quick-key's corner pills (recording, dictation); the menu sits at the bottom.
+      # Top right, under quick-key's corner pill (recording); the menu sits at the bottom.
       anchor = "top-right";
       outer-margin = "78,35,0,0";
       margin = "0,0,8,0";

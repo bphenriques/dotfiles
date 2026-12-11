@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Retakes this folder's screenshots: quick-key's docs-shots instance (made-up events, canned assistant) over fastfetch.
+# Retakes this folder's screenshots: quick-key's docs-shots instance (made-up events) over fastfetch.
 # Usage: bash take.sh <quick-key checkout>
 set -euo pipefail
 pgrep -x hyprlock >/dev/null && {
@@ -9,12 +9,10 @@ pgrep -x hyprlock >/dev/null && {
 
 here=$(dirname "$(realpath "$0")")
 qk=$(realpath "${1:?usage: take.sh <quick-key checkout>}")
-docs=$qk/.agents/skills/docs-shots/scripts
 work=$(mktemp -d)
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)} WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-1}
 NIRI_SOCKET=${NIRI_SOCKET:-$(ls "$XDG_RUNTIME_DIR"/niri.*.sock | head -1)}
 export NIRI_SOCKET
-python=$(nix build --no-link --print-out-paths --impure --expr '(builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}.python3.withPackages (ps: [ ps.agent-client-protocol ])')/bin/python3
 fastfetch=$(nix build --no-link --print-out-paths "nixpkgs#fastfetch^out")/bin/fastfetch
 
 jq '
@@ -27,13 +25,12 @@ jq '
       | with_entries(select(.value != null))) }
 ' "$qk/.agents/skills/record-tour/scripts/events.json" >"$work/events.json"
 
-# The live config with those events, no Wi-Fi entry (its status names the network) and the canned assistant.
+# The live config with those events, no Wi-Fi entry (its status names the network).
 mkdir -p "$work/config/quick-key"
 ln -s "${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig" "$work/config/fontconfig"
 ln -s "${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/themes" "$work/config/quick-key/themes"
-jq --arg file "$work/events.json" --arg agent "$python $docs/agent.py" '
+jq --arg file "$work/events.json" '
   .calendar.file = $file | del(.calendar.remind) | .menu.entries |= map(select(.list != "wifi"))
-  | .plugins.ask.ask = $agent
 ' "${XDG_CONFIG_HOME:-$HOME/.config}/quick-key/config.json" >"$work/config/quick-key/config.json"
 
 output=$(niri msg --json focused-output | jq -r .name)

@@ -36,6 +36,7 @@ let
     captureBuffer = 0;
     helpagent.disable = true; # its MCP endpoint is one more surface on a root process, and unused
     healthCheckTimeout = 600; # Flash-Next reads ~110 GB when the page cache is cold
+    unloadTimeout = 40;       # past cmdStop's 30 s, so a swap never starts the next model while the last still holds memory
     models = {
       "qwen3.8-flash-next" = gufo "qwen3.8-flash-next" [
         "llm"
@@ -127,6 +128,8 @@ in
     after = [ "dev-dri-renderD128.device" ];
     serviceConfig = {
       ExecStart = "${lib.getExe pkgs.llama-swap} --config ${configFile} --listen 0.0.0.0:${toString ai.endpoint.port}";
+      # The containers run under their own conmon, outside this unit, so a `podman stop` killed with it leaves them holding memory.
+      ExecStop = "${podman} stop --ignore --time 30 ${lib.concatStringsSep " " (lib.attrNames settings.models)}";
       Restart = "on-failure";
       RestartSec = "10s";
     };

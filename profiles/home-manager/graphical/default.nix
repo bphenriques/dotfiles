@@ -8,7 +8,6 @@
     ./hyprlock.nix          # Lock screen
     ./niri.nix              # Window Manager
     ./screen-recorder.nix   # Screen recording
-    ./dictation.nix         # Voice dictation (Voxtype)
     ./quick-key.nix         # Keyboard menu with live status (Quickshell)
     ./audio.nix             # Audio menu entries
     ./session.nix           # Session menu entry

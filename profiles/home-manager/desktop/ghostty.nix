@@ -25,6 +25,9 @@ in
         gtk-single-instance = true;
         window-decoration = true;
         quit-after-last-window-closed = false; # Reduces latency when opening new windows
+        confirm-close-surface = false;         # omp in the pop-up is no shell, so Ghostty would always ask
+        window-padding-x = 12;                 # a margin around the text, the agent pop-ups included
+        window-padding-y = "14,8";
       };
 
       darwin = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {

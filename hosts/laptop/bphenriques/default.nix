@@ -9,6 +9,8 @@ in
   };
 
   sops.secrets."users/bphenriques/hashedPassword".neededForUsers = true;
+  # Alfredo's API key (his VM's and compute's hermes-api-server-key), for omp on this laptop.
+  sops.secrets."alfredo/api-key".owner = "bphenriques";
   users.users.bphenriques = {
     isNormalUser = true;
     uid = 1000;

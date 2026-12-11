@@ -25,7 +25,6 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     windowRules = {
       byType = {
         popups = lib.map (title: ''title="${title}"'') [
-          "^(pwvucontrol)"
           "^(Volume Control)"
           "^(dialog)"
           "^(file_progress)"
@@ -41,15 +40,6 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       };
 
       base = [
-        ''
-          window-rule {
-            match is-floating=true
-            shadow {
-              softness 30
-              spread 5
-            }
-          }
-        ''
         ''
           window-rule {
             geometry-corner-radius 6
@@ -122,36 +112,18 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     };
 
     bindings = {
-      # Size management
-      "Mod+R"                 = "switch-preset-column-width";
-      "Mod+Shift+R"           = "switch-preset-column-width-back";
-      "Mod+Ctrl+Shift+R"      = "switch-preset-window-height";
-
-      "Mod+Minus"   = ''set-column-width "-10%"'';
-      "Mod+Kp_Add"  = ''set-column-width "+10%"'';
-      "Mod+Shift+Minus" = ''set-window-height "-10%"'';
-      "Mod+Shift+Kp_Add" = ''set-window-height "+10%"'';
-
       # Layout management
       "Mod+T"       = "toggle-column-tabbed-display";
       "Mod+W"       = "toggle-window-floating";
       "Mod+Shift+W" = "switch-focus-between-floating-and-tiling";
-      "Mod+Q repeat=false"  = "close-window";
-      "Mod+C"       = "center-column";
       "Mod+Shift+C" = "center-window";
-      "Mod+Ctrl+C"  = "center-visible-columns";
-      "Mod+F"       = "maximize-column";
-      "Mod+Shift+F" = "fullscreen-window";
-      "Mod+M"       = "maximize-window-to-edges";
       "Mod+A"       = "toggle-window-rule-opacity";
-      "Mod+Comma"        = "consume-window-into-column";
-      "Mod+Shift+Comma"  = "expel-window-from-column";
-      "Mod+Escape"  = "toggle-keyboard-shortcuts-inhibit";
 
-       # Screenshots
+      # Screenshots
       "Print"       = ''spawn-sh "${config.my.programs.screenshot.exec.screen}"'';
       "Shift+Print" = ''spawn-sh "${config.my.programs.screenshot.exec.region}"'';
       "Mod+Shift+S" = ''spawn-sh "${config.my.programs.screenshot.exec.window}"'';
+      "Alt+Print"   = ''spawn-sh "${config.my.programs.screenshot.exec.window}"'';
 
       # Screencasting
       "Mod+Shift+P"      = "set-dynamic-cast-window";
@@ -165,32 +137,30 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       "Mod+Shift+E"       = ''spawn "${lib.getExe pkgs.nautilus}"'';
       "Mod+Shift+Q repeat=false" = ''spawn-sh "${config.my.programs.session.exec.menu}"'';
       "Mod+L"             = ''spawn-sh "${config.my.programs.session.exec.lock}"'';
+      "Super+Alt+L"       = ''spawn-sh "${config.my.programs.session.exec.lock}"'';
 
       # Focus management
       "Mod+Tab repeat=false" = "toggle-overview";
       "Mod+Grave"       = "focus-workspace-previous";
-      "Mod+End"         = "focus-column-last";
-      "Mod+Left"        = "focus-column-left";
+      "Mod+Left"        = "focus-column-or-monitor-left";
       "Mod+Down"        = "focus-window-or-workspace-down";
       "Mod+Up"          = "focus-window-or-workspace-up";
-      "Mod+Right"       = "focus-column-right";
-      "Mod+Home"        = "focus-column-first";
+      "Mod+Right"       = "focus-column-or-monitor-right";
 
       # Moving things around
-      "Mod+Ctrl+Left"  = "move-column-left";
+      "Mod+Ctrl+Left"  = "move-column-left-or-to-monitor-left";
       "Mod+Ctrl+Down"  = "move-window-down-or-to-workspace-down";
       "Mod+Ctrl+Up"    = "move-window-up-or-to-workspace-up";
-      "Mod+Ctrl+Right" = "move-column-right";
+      "Mod+Ctrl+Right" = "move-column-right-or-to-monitor-right";
       "Mod+Ctrl+Shift+Down" = "move-workspace-down";
       "Mod+Ctrl+Shift+Up"   = "move-workspace-up";
-      "Mod+BracketLeft"   = "consume-or-expel-window-left";
-      "Mod+BracketRight"  = "consume-or-expel-window-right";
 
       # Media
       "XF86AudioPrev        allow-when-locked=true"     = ''spawn-sh "${playerctl} previous"'';
       "XF86AudioNext        allow-when-locked=true"     = ''spawn-sh "${playerctl} next"'';
       "XF86AudioPlay        allow-when-locked=true"     = ''spawn-sh "${playerctl} play-pause"'';
       "XF86AudioPause       allow-when-locked=true"     = ''spawn-sh "${playerctl} play-pause"'';
+      "XF86AudioStop        allow-when-locked=true"     = ''spawn-sh "${playerctl} stop"'';
     };
   };
 
@@ -208,7 +178,6 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     input = {
       keyboard = {
         xkb.options = "caps:ctrl_modifier";
-        track-layout = "global"; # Keep layout consistent across all windows
       };
 
       focus-follows-mouse._props.max-scroll-amount = "10%";
@@ -216,7 +185,6 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
 
     layout = {
       gaps = 6;
-      center-focused-column = "never";
       always-center-single-column = { };
       background-color = "transparent";
 
@@ -247,7 +215,6 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       tab-indicator = {
         width = 4;
         hide-when-single-tab = { };
-        length._props.total-proportion = 0.5;
         place-within-column = { };
         active-color = colors.base0A;
         inactive-color = colors.base04;

@@ -9,7 +9,7 @@ let
   # The top level, two columns paired by row; Calendar, Bluetooth and Session sit in the bar.
   menuOrder = [ "audio" "network" "display" "wallpaper" "tasks" "music" ];
   # The bar's right, left to right.
-  barOrder = [ "mako" "ask" "keepAwake" "keyboardLayout" "bluetooth" "battery" "trayGap" "tray" "sessionGap" "session" ];
+  barOrder = [ "mako" "keepAwake" "keyboardLayout" "bluetooth" "battery" "trayGap" "tray" "sessionGap" "session" ];
 
   placed = order: items: lib.concatMap (name: items.${name} or [ ]) order;
   unplaced = order: items: lib.filter (name: !(lib.elem name order)) (lib.attrNames items);
@@ -44,7 +44,6 @@ in
           locale = "en_GB";
           format = "%a %-d %b %H:%M";   # Thu 10 Dec 16:19: room for the agenda
         };
-        plugins.niriMinimap = { };
 
         menu.entries = placed menuOrder my.entries;
         menu.bar.right = placed barOrder my.bar;

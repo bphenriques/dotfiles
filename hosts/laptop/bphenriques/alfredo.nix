@@ -1,29 +1,27 @@
-{ config, lib, pkgs, self, ... }:
+{ config, lib, pkgs, osConfig, self, ... }:
 let
   sshHost = "agent-alfredo-vm";
   package = self.packages.alfredo.override { inherit sshHost; };
-  key = "Mod+Shift+Space";
+  # A calm pop-up: the prompt at the bottom, the model and what it is doing.
+  popupConfig = (pkgs.formats.yaml { }).generate "omp-alfredo.yml" {
+    hideThinkingBlock = true;
+    # Pinned, it is in sight: no desktop notification on finishing or failing.
+    completion.notify = "off";
+    error.notify = "off";
+    tui.screen = "fullscreen";
+    statusLine = { preset = "custom"; leftSegments = [ "model" "status" ]; rightSegments = [ ]; };
+  };
+  dir = "${config.xdg.stateHome}/alfredo";   # omp keeps sessions by cwd, so `-r` lists only his
+  # omp as the window onto Alfredo's API (omp.nix): his tools, memory and persona run on his VM, so omp loads none of its own.
+  chat = pkgs.writeShellScript "alfredo-chat" ''
+    cd ${dir}
+    exec ${lib.getExe' config.programs.omp.package "omp"} --model alfredo/${osConfig.fleet.agents.alfredo.displayName} \
+      --no-tools --no-skills --no-rules --no-context-files --no-title --config ${popupConfig} \
+      --system-prompt 'The user chats with you from a small window on their laptop.' "$@"
+  '';
 in
 {
-  home.packages = [ package ];
-
-  programs.quick-key.settings.plugins.ask = {
-    title = "Alfredo";
-    shortcut = key;
-    icon = self.lib.glyphs."fa-user_tie";
-    ask = "ssh ${sshHost} alfredo acp";   # the API key never leaves the guest
-    cwd = self.nixosConfigurations.${sshHost}.config.services.hermes-agent.workingDirectory;
-    # Whatever he writes to the agenda shows here once synced, from any surface: after any of its tools that write (all but list_*).
-    toolMatch = "^mcp__agenda__(?!list_)";
-    toolRun = config.programs.quick-key.calendarSync.exec.sync;
-    notify = "${lib.getExe pkgs.libnotify} --app-name=Alfredo --action=default=Open --hint=string:x-dunst-stack-tag:ask --";   # a click runs `default`; each answer replaces the last by its tag
-    open = config.my.programs.terminal.execApp { title = "Alfredo"; cmd = lib.getExe package; };
-  };
-
-  my.quick-key.bar.ask = [ "ask" ];
-  # The top level's catch-all.
-  programs.quick-key.settings.menu.input = { desc = "Ask Alfredo..."; plugin = "ask"; };
-
-  # Opens the menu with that input focused.
-  my.programs.niri.bindings."${key} repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.send} menu press Tab"'';
+  home.packages = [ package ];   # `alfredo tui`, his own interface, over ssh
+  systemd.user.tmpfiles.rules = [ "d ${dir} 0700 - - -" ];
+  my.agentPopups.alfredo = { key = "O"; cmd = "${chat}"; };
 }

@@ -1,9 +1,15 @@
-{ lib, config, ... }:
+{ lib, config, pkgs, ... }:
 # niri resolves rule precedence by position, so these staged options fix it. Rules sharing a stage must not overlap.
 let
   cfg = config.my.programs.niri;
 
   startupNodes = lib.map (cmd: { spawn-sh-at-startup._args = [ cmd ]; }) cfg.spawnShAtStartup;
+
+  # niri never merges its default config, so only its binds block is included; `bindings` come after it and win.
+  defaultBinds = pkgs.runCommandLocal "niri-default-binds.kdl" { } ''
+    sed -n '/^binds {/,/^}/p' ${config.wayland.windowManager.niri.package.doc}/share/doc/niri/default-config.kdl > $out
+    grep -q 'Mod+1 ' $out
+  '';
 in
 {
   options.my.programs.niri = {
@@ -16,7 +22,7 @@ in
     };
 
     bindings = lib.mkOption {
-      description = "Key value set between a key combination and the respective action";
+      description = "Key combinations and their actions, over niri's default bindings (a key here replaces its default)";
       type = lib.types.attrsOf lib.types.str;
     };
 
@@ -139,6 +145,8 @@ in
           block-out-from "screen-capture"
         }
         ''}
+
+        include "${defaultBinds}"
 
         binds {
           ${lib.strings.concatStringsSep "\n" (lib.mapAttrsToList (binding: action: ''${binding} { ${action}; }'') cfg.bindings)}

@@ -1,10 +1,6 @@
 { config, lib, pkgs, self, ... }:
 let
   inherit (config.programs.quick-key.calendarSync) eventsFile tasksFile exec;
-  # With an agent in Ask, a level's input sends its writes to the agent in plain words.
-  hasAgent = config.programs.quick-key.settings.plugins ? ask;
-  # What Ask tells the agent beside each message from that input; the conversation shows the text as typed.
-  agentInput = desc: context: { inherit desc context; plugin = "ask"; };
   # Both levels' bars: the calendar status alone knows when the shared sync runs.
   sync = { key = "s"; desc = "Sync"; icon = self.lib.glyphs."md-sync"; status = "calendar"; format = "{updated}"; cmd = exec.sync; closes = false; };
 in
@@ -19,19 +15,20 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     # Ask on top, the tasks pinned below it on the top level only, then the menu and the bar.
     menu.layout = [ "input" { level = "t"; } "body" "bar" ];
     menu.bar.left = [
-      ({ key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; bar.right = [ sync ]; submenu = [
+      { key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; bar.right = [ sync ]; submenu = [
         { key = "l"; desc = "Calendars..."; icon = self.lib.glyphs."md-calendar_multiple"; action = "calendars"; }
-      ]; } // lib.optionalAttrs hasAgent { input = agentInput "Add an event..." "From the menu's Calendar input: an event to add, or an answer to your question"; })
+      ]; }
     ];
     # The next event centred, apart from the clock.
     menu.bar.center = [ { desc = "Next"; status = "calendar"; format = "{when} {title}|{more}"; } ];
   };
 
   my.quick-key.entries.tasks = [
-    { key = "t"; desc = "Tasks"; list = "tasks"; limit = 3; input = if hasAgent then agentInput "Add a task..." "From the menu's Tasks input: a task to add, or an answer to your question" else { desc = "Add a task..."; }; submenu = [
+    { key = "t"; desc = "Tasks"; list = "tasks"; limit = 5; submenu = [
+      { key = "+"; desc = "New task..."; action = "add"; }
       { key = "s"; desc = "Sort..."; action = "sort"; }
       { key = "h"; desc = "Done..."; action = "completed"; }
-      (sync // { key = "y"; })
+      (removeAttrs sync [ "format" ] // { key = "y"; })   # its age stays on the Calendar bar, so the Tasks legend keeps its labels
     ]; }
   ];
 
