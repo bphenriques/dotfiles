@@ -17,8 +17,7 @@ so check them in this order:
 | WebDAV door on compute             | `vault-webdav` admits the agent's service account to the vault folder only; the mount forces `gid=5000` with `0660`, so hermes's `vault` group is the write permission | `EIO` (door down) or `EACCES` |
 | `ReadWritePaths` on `hermes-agent` | `ProtectSystem = "strict"` makes everything read-only, so the vault path is listed explicitly                                                          | `EROFS`, read-only file system |
 
-Nothing withholds deletion. A client-side `tools.exclude` used to, but mcpvault offers its tools
-regardless, so it only ever hid them from the model. Recovery is the real backstop: the share's ZFS
+Nothing withholds deletion. Recovery is the real backstop: the share's ZFS
 snapshots (every two hours) and its B2 backup. CouchDB keeps little history once compacted.
 
 The vault is mounted from compute rather than the NAS because writes must land through compute's own

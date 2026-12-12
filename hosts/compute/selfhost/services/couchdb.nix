@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ lib, ... }:
 let
   vault = import ./livesync-cli/vault.nix;
 

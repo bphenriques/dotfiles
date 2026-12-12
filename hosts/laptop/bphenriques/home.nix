@@ -14,7 +14,6 @@ in
     ../../../profiles/home-manager/music
     ./display.nix
     ./alfredo.nix
-    ./qwen.nix
   ];
 
   # NAS symlinks. Avoid mounting directly to $HOME to prevent slowdowns when offline
@@ -82,10 +81,6 @@ in
       { match = "alsa_output.pci-*analog-stereo"; label = "Speakers"; type = "internal"; }
       { match = "*Arctis*"; label = "Headset"; type = "headset"; }
       { match = "*EDIFIER*"; label = "Desk speakers"; type = "external"; }
-    ];
-    sources = [
-      { match = "alsa_input.pci-*"; label = "Microphone"; type = "microphone"; }
-      { match = "*Arctis*"; label = "Headset"; type = "headset"; }
     ];
   };
 

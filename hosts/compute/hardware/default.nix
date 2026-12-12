@@ -85,7 +85,7 @@
     critical.sliceConfig.CPUWeight = 1000; # Reserved for critical services
   };
 
- # Misc
+  # Misc
   hardware.enableRedistributableFirmware = true;
   boot.blacklistedKernelModules = [
     "iwlwifi"    # WiFi (always on Ethernet)

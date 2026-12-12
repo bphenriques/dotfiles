@@ -12,14 +12,13 @@
     exporters.postgres = {
       enable = true;
       listenAddress = "127.0.0.1";
-      port = 9187;
       runAsLocalSuperUser = true;
     };
     scrapeConfigs = [{
       job_name = "postgres";
       scrape_interval = "120s";
       static_configs = [{
-        targets = [ "127.0.0.1:9187" ];
+        targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.postgres.port}" ];
         labels.instance = config.networking.hostName;
       }];
     }];

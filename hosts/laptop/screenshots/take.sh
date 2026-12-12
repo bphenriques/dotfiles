@@ -37,7 +37,7 @@ output=$(niri msg --json focused-output | jq -r .name)
 back=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .idx')
 empty=$(niri msg --json workspaces | jq --arg o "$output" '[.[] | select(.output == $o and .active_window_id == null)] | max_by(.idx) | .idx')
 niri msg action focus-workspace "$empty"
-# As the old shots had it: no host model, display, disk, network or battery.
+# No host model, display, disk, network or battery.
 ghostty +new-window --title=dotfiles-shots --working-directory="$HOME" -e sh -c "clear; $fastfetch --structure Title:Separator:OS:Kernel:Uptime:Packages:Shell:WM:Terminal:CPU:GPU:Memory:Break:Colors; exec zsh" &
 sleep 3
 window=$(niri msg --json windows | jq '.[] | select(.title == "dotfiles-shots") | .id')

@@ -126,8 +126,7 @@ in `/var/lib/llama-swap/models/qwen3.8-27b-uncensored/` (names and hashes in `mo
 | `qwen3-reranker-0.6b`    | Alfredo's recipe search                     | 1.5 GiB |
 
 Qwen-Image runs the base checkpoint with chatrlabs' Omni and 8-step adapters on by default;
-`"loras": []` in a request gives stock output. The chat UI's edits run 40 steps (~135 s): Gufo has no default
-and llama-swap cannot set one on a form.
+`"loras": []` in a request gives stock output, with `"steps": 40` to match.
 
 ## Memory
 
@@ -147,9 +146,7 @@ weights in page cache, so the first chat after an image (or the first image afte
 ## Monitoring
 
 Node and disk exporters scraped by compute, with an `ai (inference)` row in the merged Grafana
-dashboard. Alert rules live in [`monitoring/ai.nix`](../compute/selfhost/monitoring/ai.nix), with
-temperature thresholds per sensor rather than the fleet-wide one, since CPU, GPU and NVMe throttle at
-very different points.
+dashboard. Alert rules live in [`monitoring/ai.nix`](../compute/selfhost/monitoring/ai.nix).
 
 ## Setup
 

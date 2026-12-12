@@ -4,7 +4,6 @@ pkgs.writeShellApplication {
   runtimeInputs = [
     pkgs.git
     pkgs.openssh            # ssh-keygen that knows mldsa44-ed25519, whatever the installer ships
-    pkgs.bitwarden-cli
     selfPkgs.bw-session
     selfPkgs.dotfiles-secrets
   ];

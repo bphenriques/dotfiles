@@ -9,12 +9,11 @@ let
     pkgs.makeDesktopItem {
       name = "umu-launcher0";
       exec = "${lib.getExe umu-run0} %f";
-      type = "Application";
       desktopName = "umu-launcher0";
       categories = [ "Utility" "Game" ];
       icon = "wine";
       inherit mimeTypes;
-      extraConfig.Terminal = "true";
+      terminal = true;
     };
 
   mimeTypes = [

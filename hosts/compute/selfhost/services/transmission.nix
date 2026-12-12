@@ -22,5 +22,4 @@ in
     idle-seeding-limit = 60;
     umask = 2; # group-writable downloads for the media group (arr/jellyfin share)
   };
-
 }

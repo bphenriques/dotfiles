@@ -1,9 +1,9 @@
 { pkgs, lib, osConfig, config, ... }:
 let
-
   musicDir = "${osConfig.fleet.shares.media.root}/music";
-  musicLibrary = "${osConfig.fleet.shares.media.root}/music/library";
-  mp3Library = "${osConfig.fleet.shares.media.root}/music/library-mp3";
+  musicLibrary = "${musicDir}/library";
+  mp3Library = "${musicDir}/library-mp3";
+  playlistDir = "${musicDir}/playlists";
 
   database = "${config.xdg.dataHome}/beets/library.db";
   databaseBackup = "${musicDir}/beets.db.backup";
@@ -113,7 +113,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       playlist = {
         auto = true;                        # Automatically remove/move items inside the playlists in case they move.
         relative_to = musicLibrary;
-        playlist_dir = "${osConfig.fleet.shares.media.root}/music/playlists";
+        playlist_dir = playlistDir;
       };
       fetchart = {
         auto = true;
@@ -140,7 +140,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       };
       smartplaylist = {
         relative_to = musicLibrary;
-        playlist_dir = "${osConfig.fleet.shares.media.root}/music/playlists";
+        playlist_dir = playlistDir;
         playlists = [
           { name = "1970s.m3u"; query = "year:1970..1979"; }
           { name = "1980s.m3u"; query = "year:1980..1989"; }

@@ -68,7 +68,6 @@ in
       "unified_alerting".enabled = false; # Alertmanager handles alerting
       dashboards.default_home_dashboard_path = "${computeDashboard}";
       security.secret_key = "$__file{${config.selfhost.runtimeSecrets.grafana-secret-key.path}}";
-      users.allow_sign_up = false;
       "auth.anonymous" = {
         enabled = true; # Fine as Grafana is behind forwardAuth and it is view only
         org_role = "Viewer";
@@ -83,7 +82,6 @@ in
         type = "prometheus";
         inherit (prometheusCfg) url;
         isDefault = true;
-        editable = false;
       }];
 
       dashboards.settings.providers = [{

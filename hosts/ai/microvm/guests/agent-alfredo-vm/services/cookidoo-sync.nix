@@ -15,7 +15,7 @@
   };
   systemd.timers.cookidoo-sync = {
     wantedBy = [ "timers.target" ];
-    # Counted from boot: the guest forgets timer state on every restart, so a calendar time missed while down never ran.
+    # Counted from boot: the guest forgets timer state on restart, so a missed calendar time would never run.
     timerConfig = { OnBootSec = "15min"; OnUnitActiveSec = "1d"; };
   };
 }

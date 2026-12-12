@@ -30,7 +30,6 @@ in
     host = guest;
     port = ports.site;
     access.model = "open";
-    healthcheck.path = "/";
     systemdServices = [ ];          # served from the guest
   };
 

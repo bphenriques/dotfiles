@@ -107,8 +107,6 @@ lib.mkMerge [
       };
     };
 
-    users.users.immich = {
-      uid = 996;       # Pinned: the NAS mounts name a numeric owner, and Immich has to own its files to stamp mtime.
-    };
+    users.users.immich.uid = 996;   # Pinned: the NAS mounts name a numeric owner, and Immich has to own its files to stamp mtime.
   }
 ]

@@ -1,7 +1,4 @@
 { config, pkgs, inputs, private, ... }:
-let
-  rootDisk = "/dev/disk/by-path/pci-0000:05:00.0-nvme-1";
-in
 {
   imports = [
     inputs.sops-nix.nixosModules.sops
@@ -31,7 +28,7 @@ in
     };
 
     # Hibernation: resume from btrfs swapfile on the root partition. To get the offset: sudo btrfs inspect-internal map-swapfile -r /.swapvol/swapfile
-    resumeDevice = "${rootDisk}-part2";
+    resumeDevice = "${config.disko.devices.disk.vda.device}-part2";
     kernelParams = [ "boot.shell_on_fail" "resume_offset=533760" ];
 
     # arm64 containers for handheld builds. Static emulators are preloaded, so they work inside Docker.

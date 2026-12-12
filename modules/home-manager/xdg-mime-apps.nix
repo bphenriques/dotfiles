@@ -86,14 +86,8 @@ let
       "inode/mount-point"
     ];
 
-    archive = [
-      "application/zip"
-      "application/rar"
-      "application/7z"
-      "application/*tar"
-    ];
-
     document = [
+      "application/pdf"
       "application/vnd.comicbook-rar"
       "application/vnd.comicbook+zip"
       "application/x-cb7"
@@ -123,7 +117,6 @@ let
       "image/x-bzeps"
       "image/x-eps"
       "image/x-gzeps"
-      "image/tiff"
       "application/oxps"
       "application/vnd.ms-xpsdocument"
       "application/illustrator"
@@ -143,12 +136,8 @@ let
       "text/xml"
       "x-scheme-handler/about"
       "x-scheme-handler/ftp"
-      "x-scheme-handler/http"
       "x-scheme-handler/unknown"
-      "x-scheme-handler/https"
     ];
-
-    pdf = [ "application/pdf" ];
   };
 in
 {
@@ -163,10 +152,6 @@ in
     video = mkDefaultAppOption "video";
     document = mkDefaultAppOption "document";
     internetBrowser = mkDefaultAppOption "internetBrowser";
-    archive = mkDefaultAppOption "archive";
-    pdf = (mkDefaultAppOption "pdf") // {
-      default = cfg.document;
-    };
 
     fileBrowser = mkDefaultAppOption "fileBrowser";
   };
@@ -179,8 +164,6 @@ in
       (setDefault mimes.video     cfg.video)
       (setDefault mimes.document  cfg.document)
       (setDefault mimes.internet  cfg.internetBrowser)
-      (setDefault mimes.archive   cfg.archive)
-      (setDefault mimes.pdf       cfg.pdf)
       (setDefault mimes.inode     cfg.fileBrowser)
     ]);
   };

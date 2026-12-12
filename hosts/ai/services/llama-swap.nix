@@ -67,10 +67,8 @@ let
         "--lora" "omni=/model/chatrlabs-omni-lora-v0.1-bf16.safetensors"
         "--lora" "turbo8=/model/chatrlabs-omni-turbo-8step-fp32.safetensors"
         "--lora-default" "omni:1" "--lora-default" "turbo8:1"
-      ] // {
-        # Gufo's base default is 40 steps; edits are forms, which filters skip (README "Models").
-        filters.setParams."steps?" = 8;
-      };
+        "--steps-default" "8"              # the base's default is 40; the 8-step adapter needs 8
+      ];
       "embeddinggemma-2" = gufo "embeddinggemma-2" [ "embedding" "--model" "/model" ];
       "qwen3-reranker-0.6b" = gufo "qwen3-reranker-0.6b" [ "rerank" "--model" "/model" ];
     };

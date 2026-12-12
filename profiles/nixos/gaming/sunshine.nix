@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 let
   # Steam's bwrap rejects the inherited cap_sys_admin, so setpriv clears ambient and inheritable caps.
   steamBigPicture = pkgs.writeShellScript "sunshine-steam-big-picture" ''
@@ -6,11 +6,11 @@ let
       ${lib.getExe' pkgs.util-linux "setpriv"} \
         --ambient-caps=-all \
         --inh-caps=-all \
-        ${lib.getExe pkgs.steam} steam://open/bigpicture
+        ${lib.getExe config.programs.steam.package} steam://open/bigpicture
   '';
 in
 {
-  # The NixOS CUDA team's cache serves the CUDA build above; cache.nixos.org does not.
+  # The NixOS CUDA team's cache serves the CUDA build of Sunshine; cache.nixos.org does not.
   nix.settings = {
     extra-substituters = [ "https://cache.nixos-cuda.org" ];
     extra-trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];

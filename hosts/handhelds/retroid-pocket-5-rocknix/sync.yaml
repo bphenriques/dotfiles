@@ -1,6 +1,5 @@
 # Retroid Pocket 5, ROCKNIX.
-# ps2/wii/3ds are unverified: no ROCKNIX build I could read defines them, so these are the library's
-# own names. Confirm with: grep -A4 '<name>ps2' /usr/config/emulationstation/es_systems.cfg
+# ps2/wii/3ds names are unverified: grep -A4 '<name>ps2' /usr/config/emulationstation/es_systems.cfg
 cardRoot: /storage
 
 roms:

@@ -244,7 +244,5 @@ stock Turbo on 2026-12-09. Same seed, 1024x1024, Gufo 0.41.0:
 | Turbo + Omni                       | 20 s  | 32 s   | worse: Omni was trained on the base       |
 | Base + Omni + 4-step               | 10 s  | 20 s   | close to 8-step; kept 8 by preference     |
 
-- The chat UI's edits run 40 steps (~135 s, same result as 8): Gufo defaults the base to 40 and llama-swap's
-  `setParams` only rewrites JSON bodies, not the edit form.
-- Fix upstream: a `gufo serve image --steps-default N` beside `--lora-default`. The default lives in one place
-  (`SamplingConfig::DefaultSteps()`, 8 for Turbo, else 40). Then drop the `steps?` filter.
+- The chat UI's edits ran 40 steps (~135 s, same result as 8): llama-swap's `setParams` only rewrites JSON
+  bodies, not the edit form. Fixed upstream as `gufo serve image --steps-default` (gufo-org/gufo#1860, v0.42.0).

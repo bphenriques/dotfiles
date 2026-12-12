@@ -37,5 +37,4 @@
 
   sops.secrets."bazarr/opensubtitles/username" = { };
   sops.secrets."bazarr/opensubtitles/password" = { };
-
 }

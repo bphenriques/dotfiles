@@ -25,8 +25,8 @@ _final: prev: let
     };
     gufo = {
       image = "ghcr.io/gufo-org/toolboxes/gufo-runtime";
-      version = "0.41.0";
-      digest = "sha256:d7dd91fb093320dd655deaf8bf8a6c58ae38e383aaf5272c774ccf6a6a0a15c3";
+      version = "0.42.0";
+      digest = "sha256:da68a18fa6e9253d8ca1f1543c1a64fbcb3163004b234aff6e08d902399368cc";
       homepage = "https://github.com/gufo-org/gufo";
     };
   };

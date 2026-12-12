@@ -29,7 +29,6 @@
     xdg.mimeApps.enable = true;   # Default apps and directories
 
     home.packages = [
-      pkgs.xdg-user-dirs  # Relevant for desktop
       pkgs.gparted        # GUI partition editor
     ];
 

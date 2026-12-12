@@ -1,7 +1,7 @@
-{ config, lib, pkgs, self, ... }:
+{ config, lib, pkgs, ... }:
 let
   popups = config.my.programs.agentPopups;
-  # One pop-up per agent: Mod with `key`, or its row under Agents, opens, fetches or hides it; a pinned one follows each workspace focused.
+  # One pop-up per agent: Mod with `key` opens, fetches or hides it; a pinned one follows each workspace focused.
   popup = name: { key, cmd, ... }: let
     title = "${name}-tui";   # Ghostty's --title wins over the titles the agent sets
     script = pkgs.writeShellApplication {
@@ -67,14 +67,12 @@ let
 in
 {
   options.my.programs.agentPopups = lib.mkOption {
-    type = lib.types.attrsOf (lib.types.submodule ({ name, ... }: {
+    type = lib.types.attrsOf (lib.types.submodule {
       options = {
         key = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "The key that toggles it with Mod, if any"; };
-        desc = lib.mkOption { type = lib.types.str; default = name; description = "Its row under quick-key's Agents"; };
         cmd = lib.mkOption { type = lib.types.str; description = "The agent's TUI"; };
-        icon = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Its row's icon under quick-key's Agents"; };
       };
-    }));
+    });
     default = { };
     description = "Agents in pop-up terminals";
   };
@@ -95,17 +93,5 @@ in
     my.programs.niri = lib.mkMerge ([
       { bindings."Mod+Shift+O repeat=false" = ''spawn "${lib.getExe pinFocused}"''; }
     ] ++ map (p: removeAttrs p [ "script" ]) (lib.attrValues built));
-
-    # The pin is each pop-up's `<name>-popup-pin` unit: Unpin stops them all.
-    my.quick-key.entries.agents = [
-      { key = "o"; desc = "Agents"; width = 640; icon = self.lib.glyphs."md-robot"; submenu =
-        lib.concatLists (lib.mapAttrsToList (name: p: let letter = lib.substring 0 1 name; in [
-          ({ key = lib.toLower letter; inherit (p) desc; cmd = "${exe name} toggle"; } // lib.optionalAttrs (p.icon != null) { inherit (p) icon; })
-          # omp's session picker in a plain terminal, apart from the pop-up.
-          { key = lib.toUpper letter; desc = "${p.desc} sessions..."; icon = self.lib.glyphs."md-history"; cmd = config.my.programs.terminal.execApp { cmd = "${p.cmd} -r"; }; }
-        ]) popups)
-        ++ [ { key = "p"; desc = "Unpin"; icon = self.lib.glyphs."md-pin_off"; cmd = "systemctl --user stop '*-popup-pin.service'"; } ];
-      }
-    ];
   });
 }

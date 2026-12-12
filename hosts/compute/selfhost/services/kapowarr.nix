@@ -15,7 +15,6 @@ in
     port = 5656;
     access.allowedGroups = with config.selfhost.groups; [ users admin ];
     access.model = "forwardAuth";
-    healthcheck.path = "/";
     healthcheck.probeModule = "http_any";
     storage.mounts = [ "media" ];
     extraConfig.landingPage = { enable = true; listed = false; };
@@ -30,7 +29,6 @@ in
   # PUID=0: the entrypoint's gosu resets supplementary groups. Podman isolates it and forwardAuth fronts it.
   virtualisation.oci-containers.containers.kapowarr = {
     image = img.ref;
-    autoStart = true;
 
     environment = {
       PUID = "0";

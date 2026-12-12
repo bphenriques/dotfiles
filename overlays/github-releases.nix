@@ -11,7 +11,6 @@ _final: prev: let
       };
 
       dontUnpack = true;
-      phases = [ "installPhase" ];
       installPhase = "install -Dm444 $src $out";
 
       passthru.updateInfo = { repo = "lscambo13/ElegantFin"; stripPrefix = "v"; };

@@ -1,4 +1,4 @@
-{ pkgs, lib, config, ... }:
+{ pkgs, ... }:
 {
   environment.systemPackages = [
     pkgs.vim
@@ -7,7 +7,6 @@
     pkgs.file
     pkgs.watch
     pkgs.htop
-    pkgs.curl
     pkgs.less
   ];
 
@@ -24,7 +23,6 @@
 
   environment.variables = {
     PAGER = "less -iMR";
-  } // lib.optionalAttrs config.nixpkgs.config.allowUnfree {
     NIXPKGS_ALLOW_UNFREE = "1";
   };
 

@@ -108,7 +108,6 @@ Pocket-ID account ends access; the Immich data outlives it and is removed in the
 | ------------ | ------------------------------------------------------ | ---------------------------------------------------------- |
 | SMB Server   | Access to a SMB server                                 | [storage](../storage/README.md)                            |
 | Cloudflare   | DNS zone + API token (DNS-01 ACME challenge)           | [infrastructure](../../infra/README.md)                    |
-| SMTP         | Account credentials for transactional email            |                                                            |
 | Backblaze B2 | Bucket + application key for off-site backups          |                                                            |
 | ZBT-2 Dongle | Nabu Casa Connect ZBT-2 (Thread/Matter radio)          | Flash OpenThread RCP firmware post-install                 |
 | Secrets      | Bootstrap via `dotfiles-secrets init-host` (Bitwarden) | [`apps/nixos-install`](../../apps/nixos-install/README.md) |

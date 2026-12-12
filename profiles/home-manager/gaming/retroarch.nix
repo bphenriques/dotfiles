@@ -3,7 +3,6 @@ let
   mediaRoot = osConfig.fleet.shares.media.root;
   stateDir = "${config.xdg.stateHome}/retroarch";
 
-
   toRetroArchConfig = lib.generators.toKeyValue {
     mkKeyValue = k: v: k + " = " + builtins.toJSON v;
   };
@@ -47,7 +46,6 @@ let
   # Shared per-core overrides for 3D cores that need non-integer scaling
   nonIntegerScaleOverrides = {
     video_scale_integer = "false";
-    aspect_ratio_index = "22";
   };
 
   # Hides 1 frame of game-internal lag, which almost every game on these systems has

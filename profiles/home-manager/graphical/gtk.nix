@@ -1,4 +1,7 @@
 { config, lib, pkgs, ... }:
+let
+  dark = config.stylix.polarity == "dark";
+in
 lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   gtk = {
     enable = true;
@@ -13,13 +16,13 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       ];
       extraConfig = {
         gtk-error-bell = 0;
-        gtk-application-prefer-dark-theme = if (config.stylix.polarity == "dark") then 1 else 0;
+        gtk-application-prefer-dark-theme = if dark then 1 else 0;
       };
     };
 
     gtk4.extraConfig = {
       gtk-error-bell = 0;
-      gtk-application-prefer-dark-theme = if (config.stylix.polarity == "dark") then 1 else 0;
+      gtk-application-prefer-dark-theme = if dark then 1 else 0;
     };
   };
 
@@ -30,5 +33,5 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
 
   # niri does not set this for us (unlike GNOME); browsers/portal need it for `prefers-color-scheme`.
   dconf.settings."org/gnome/desktop/interface".color-scheme =
-    if config.stylix.polarity == "dark" then "prefer-dark" else "default";
+    if dark then "prefer-dark" else "default";
 }

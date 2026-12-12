@@ -1,8 +1,7 @@
-{ pkgs, config, lib, ... }:
+{ pkgs, lib, ... }:
 let
   session = {
     command = ''${lib.getExe pkgs.tuigreet} --asterisks --time --remember'';
-    user = config.users.users.greeter.name;
   };
 in
 {

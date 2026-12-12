@@ -1,4 +1,4 @@
-{ lib, pkgs, self, ... }:
+{ pkgs, self, ... }:
 pkgs.writeShellApplication {
   name = "host-secrets";
   # `self`, not `./.`, which resolves against the caller's working directory.

@@ -14,6 +14,8 @@ Work Macbook Pro using [nix-darwin](https://github.com/nix-darwin/nix-darwin). K
    nix run github:bphenriques/dotfiles#desktop-post-install -- work-macos <bitwarden-email>
    ```
 
-4. Apply: `nix run ~/.dotfiles#dotfiles -- . sync`.
+4. First apply, which installs `dot` for later runs: `sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/.dotfiles#work-macos`.
 
 5. Remove the installer's Nix: `sudo nix-env --profile /nix/var/nix/profiles/default -e lix`.
+
+6. Install `engflow_auth`, which nixpkgs lacks: the `macos_arm64` binary from [its releases](https://github.com/EngFlow/auth/releases) to `/usr/local/bin/engflow_auth`, then `chmod +x`.

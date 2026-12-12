@@ -6,10 +6,14 @@ let
   layoutKey = "Mod+K";
   keepAwakeKey = "Mod+I";
 
-  # The top level, two columns paired by row; Calendar, Bluetooth and Session sit in the bar.
-  menuOrder = [ "audio" "network" "display" "tasks" "music" "agents" ];
-  # The bar's right, left to right.
-  barOrder = [ "mako" "keepAwake" "keyboardLayout" "bluetooth" "battery" "trayGap" "tray" "sessionGap" "session" ];
+  # The top level, two columns paired by row; Desktop, Network, Bluetooth and Session sit in the bar.
+  menuOrder = [ "audio" "calendar" "wallpaper" "tasks" "music" ];
+  # The bar's right, an island per group, left to right; the showWhen ones first, at the free end, so one appearing moves nothing.
+  barGroups = [
+    [ "mako" "keepAwake" "bluetooth" "display" ]
+    [ "keyboardLayout" "network" "battery" ]
+    [ "tray" "session" ]
+  ];
 
   placed = order: items: lib.concatMap (name: items.${name} or [ ]) order;
   unplaced = order: items: lib.filter (name: !(lib.elem name order)) (lib.attrNames items);
@@ -22,7 +26,7 @@ in
 
     assertions = [
       { assertion = unplaced menuOrder my.entries == [ ]; message = "my.quick-key.entries: ${toString (unplaced menuOrder my.entries)} not in menuOrder (quick-key.nix)"; }
-      { assertion = unplaced barOrder my.bar == [ ]; message = "my.quick-key.bar: ${toString (unplaced barOrder my.bar)} not in barOrder (quick-key.nix)"; }
+      { assertion = unplaced (lib.concatLists barGroups) my.bar == [ ]; message = "my.quick-key.bar: ${toString (unplaced (lib.concatLists barGroups) my.bar)} not in barGroups (quick-key.nix)"; }
     ];
 
     programs.quick-key = {
@@ -32,7 +36,7 @@ in
         theme.appIcons = "grey";
         theme.fontSize = 12;   # Hack at 12 reads as wide as a sans at 14 (Stylix popups)
         menu.keysHint = false;   # `?` still lists the keys
-        menu.width = 1100;       # room to breathe, and for a picker beside it on the laptop
+        menu.width = 1120;       # room to breathe, a picker beside it on the laptop, and the clock centred with the modes on
         battery = {
           low = osConfig.services.upower.percentageLow;
           critical = osConfig.services.upower.percentageCritical;
@@ -46,24 +50,21 @@ in
         };
 
         menu.entries = placed menuOrder my.entries;
-        menu.bar.right = placed barOrder my.bar;
+        menu.bar.right = map (names: { group = placed names my.bar; }) barGroups;
       };
     };
 
-    my.quick-key.entries.network = [
-      { key = "n"; desc = "Network"; width = 640; status = "network"; list = "wifi"; submenu = [
+    my.quick-key.bar.network = [
+      { key = "w"; desc = "Network"; width = 640; status = "network"; format = "{icon}"; list = "wifi"; submenu = [
         { key = "p"; desc = "Power"; action = "wifi"; }
         { key = "c"; desc = "Configure..."; icon = self.lib.glyphs."md-cog"; cmd = config.my.programs.terminal.execApp { title = "nmtui-tui"; cmd = lib.getExe' pkgs.networkmanager "nmtui"; }; }
       ]; }
     ];
     my.quick-key.bar = {
-      keepAwake = [ { key = "i"; desc = "Keep awake"; action = "keepAwake"; shortcut = keepAwakeKey; } ];
+      keepAwake = [ { key = "i"; desc = "Keep awake"; action = "keepAwake"; showWhen = "keepAwake"; shortcut = keepAwakeKey; } ];
       keyboardLayout = [ { key = "k"; desc = "Keyboard layout"; status = "keyboardLayout"; action = "keyboardLayout"; shortcut = layoutKey; } ];
-      battery = [ "battery" ];
+      battery = [ { desc = "Battery"; status = "battery"; format = "{icon}"; } ];
       tray = [ { desc = "Tray"; list = "tray"; limit = 5; } ];
-      # Others' apps apart from ours, and power apart as the end.
-      trayGap = [ "spacer" ];
-      sessionGap = [ "spacer" ];
     };
 
     my.programs.niri.bindings = {

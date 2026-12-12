@@ -1,4 +1,13 @@
 { lib, pkgs, ... }:
+let
+  games = ''
+    match app-id="com.libretro.RetroArch"
+    match app-id="ppsspp"
+    match app-id="PCSX2"
+    match app-id="dolphin-emu"
+    match app-id=r#"^steam_app"#
+  '';
+in
 {
   imports = [
     ./mangohud.nix          # Game HUD
@@ -18,11 +27,7 @@
       byApp = [
         ''
           window-rule {
-            match app-id="com.libretro.RetroArch"
-            match app-id="ppsspp"
-            match app-id="PCSX2"
-            match app-id="dolphin-emu"
-            match app-id=r#"^steam_app"#
+            ${games}
             open-fullscreen true
             open-focused true
           }
@@ -43,11 +48,7 @@
       overrides = [
         ''
           window-rule {
-            match app-id="com.libretro.RetroArch"
-            match app-id="ppsspp"
-            match app-id="PCSX2"
-            match app-id="dolphin-emu"
-            match app-id=r#"^steam_app"#
+            ${games}
             match app-id="Steam"
             opacity 1.0
           }

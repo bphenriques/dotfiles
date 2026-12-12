@@ -1,6 +1,5 @@
 { lib, pkgs }:
-rec {
-  # Good enough: I can point directly to the generated file.
+{
   mkNerdFontIcon = { textColor ? "black", size ? "128x128", fontSize ? 160 }: name: symbol:
     let
       fontFile = "${pkgs.nerd-fonts.hack}/share/fonts/truetype/NerdFonts/Hack/HackNerdFontMono-Regular.ttf";

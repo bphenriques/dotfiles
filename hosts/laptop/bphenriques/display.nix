@@ -44,8 +44,9 @@ in
     };
   };
 
-  my.quick-key.entries.display = [
-    { key = menuKey; desc = "Desktop"; width = 800; status = "displayLayout"; list = "displayLayout"; submenu = [
+  my.quick-key.bar.display = [
+    # Hidden on the bar (the screens show the layout), kept for its keys: Mod+P opens it, Mod+Ctrl+R its Resize.
+    { key = menuKey; desc = "Desktop"; width = 800; status = "displayLayout"; format = "{icon}"; showWhen = "displayLayout"; list = "displayLayout"; submenu = [
       { key = [ "Left" "Right" ]; desc = "Brightness"; action = "brightness"; status = "brightness"; }
       { key = "c"; desc = "Configure..."; icon = self.lib.glyphs."md-cog"; cmd = lib.getExe pkgs.wdisplays; }
       # A mode: its keys on the bar, the windows behind still clickable; Mod+Ctrl+R opens it.
@@ -55,12 +56,12 @@ in
         { key = "f"; desc = "Full width"; cmd = "niri msg action maximize-column"; closes = false; }
         { key = "="; desc = "Reset height"; cmd = "niri msg action reset-window-height"; closes = false; }
       ]; }
-    ] ++ config.my.quick-key.desktop; }
+    ]; }
   ];
 
   my.programs.niri.bindings = {
     "Mod+P repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.send} menu toggleEntry ${menuKey}"'';
-    "Mod+Ctrl+R repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.send} menu press '${menuKey} r'"'';
+    "Mod+Ctrl+R repeat=false" = ''spawn-sh "${config.programs.quick-key.exec.send} menu press 'Ctrl+${menuKey} r'"'';
     "XF86MonBrightnessUp allow-when-locked=true" = ''spawn-sh "${brightnessUp}"'';
     "XF86MonBrightnessDown allow-when-locked=true" = ''spawn-sh "${brightnessDown}"'';
   };

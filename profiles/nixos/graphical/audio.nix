@@ -1,12 +1,10 @@
 _:
 {
-  services.pulseaudio.enable = false;  # Disable PulseAudio as pipewire is preferable
   services.pipewire = {
     enable = true;                     # Enable pipewire
     alsa.enable = true;                # Improve compatibility
     alsa.support32Bit = true;          # Improve compatibility
     pulse.enable = true;               # Pulse audio emulation to improve compatibility
-    wireplumber.enable = true;         # Audio routing policy
     extraConfig.pipewire = {
       # Avoids resampling where natively supported (`grep rates /proc/asound/card*/codec#*`, current rate in pw-top).
       "91-clock-rate"."context.properties" = {

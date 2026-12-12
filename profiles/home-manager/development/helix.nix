@@ -36,7 +36,6 @@
           };
         }
       ];
-
     };
 
     settings = {
@@ -89,7 +88,6 @@
           esc = [ "collapse_selection" "keep_primary_selection" ];
           S-left = "jump_backward";
           S-right = "jump_forward";
-          # tab = "collapse_selection";
 
           space = {
             q = ":write-quit-all";

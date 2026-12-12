@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, private, ... }:
+{ pkgs, inputs, private, ... }:
 {
   imports = [
     inputs.sops-nix.nixosModules.sops

@@ -1,4 +1,4 @@
-# Grafana dashboard-as-code helpers, shared across dashboards.
+# Grafana dashboard-as-code helpers for dashboard.nix.
 { lib }:
 rec {
   datasource = {
@@ -18,7 +18,6 @@ rec {
       unit ? "short",
       type ? "timeseries",
       gridPos,
-      legendMode ? "list",
       thresholds ? null,
       ...
     }@args:
@@ -35,7 +34,7 @@ rec {
       options = {
         tooltip.mode = "multi";
         legend = {
-          displayMode = legendMode;
+          displayMode = "list";
           placement = "bottom";
         };
       };

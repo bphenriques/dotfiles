@@ -50,7 +50,7 @@ in
 {
   imports = [
     inputs.selfhost-nix.nixosModules.default
-    ./datastores
+    ./datastores/postgresql.nix
     ./services
     ./tasks
     ./monitoring
@@ -162,7 +162,6 @@ in
     podman.enable = true;
     podman.autoPrune = {
       enable = true;
-      dates = "weekly";
       flags = [ "--all" ]; # image tags pile up on every bump; only running containers keep theirs
     };
     oci-containers.backend = "podman";
@@ -189,7 +188,6 @@ in
       '';
     };
   };
-
 
   # Bootstrap-only creds, never re-read, so a lost file may regenerate instead of failing activation.
   selfhost.runtimeSecrets = {

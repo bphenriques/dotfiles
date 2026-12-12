@@ -12,8 +12,6 @@
       enable = true;
       maxInterval = "2m";
     };
-    zfs = {
-      enable = true;
-    };
+    zfs.enable = true;
   };
 }

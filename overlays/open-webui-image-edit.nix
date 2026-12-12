@@ -1,4 +1,4 @@
-# The playground wraps the edit body in form_data, which /api/v1/images/edit rejects with 422. Drop once upstream reconciles the 0.11.1 route.
+# The playground wraps the edit body in form_data, which /api/v1/images/edit rejects with 422. Drop once upstream accepts it.
 _final: prev: {
   open-webui = prev.open-webui.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''

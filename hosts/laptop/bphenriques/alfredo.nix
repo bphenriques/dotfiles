@@ -1,7 +1,5 @@
 { config, lib, pkgs, osConfig, self, ... }:
 let
-  sshHost = "agent-alfredo-vm";
-  package = self.packages.alfredo.override { inherit sshHost; };
   # A calm pop-up: the prompt at the bottom, the model and what it is doing.
   popupConfig = (pkgs.formats.yaml { }).generate "omp-alfredo.yml" {
     hideThinkingBlock = true;
@@ -21,7 +19,7 @@ let
   '';
 in
 {
-  home.packages = [ package ];   # `alfredo tui`, his own interface, over ssh
+  home.packages = [ self.packages.alfredo ];   # `alfredo tui`, his own interface, over ssh
   systemd.user.tmpfiles.rules = [ "d ${dir} 0700 - - -" ];
   my.programs.omp.providers.alfredo = {
     baseUrl = "${self.lib.fleet.publicUrls.hermes}/v1";
@@ -29,5 +27,5 @@ in
     apiKey = "!cat ${osConfig.sops.secrets."alfredo/api-key".path}";
     models = [{ id = osConfig.fleet.agents.alfredo.displayName; input = [ "text" "image" ]; }];
   };
-  my.programs.agentPopups.alfredo = { key = "O"; desc = "Alfredo"; icon = self.lib.glyphs."md-account_tie"; cmd = "${chat}"; };
+  my.programs.agentPopups.alfredo = { key = "O"; cmd = "${chat}"; };
 }

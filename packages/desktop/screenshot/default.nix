@@ -1,8 +1,4 @@
-{
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, pkgs, ... }:
 pkgs.writeShellApplication {
   name = "screenshot";
   runtimeInputs = [
@@ -17,8 +13,6 @@ pkgs.writeShellApplication {
     pkgs.xdg-utils
     pkgs.glib
   ];
-  text = ''
-    ${lib.fileContents ./script.sh}
-  '';
+  text = lib.fileContents ./script.sh;
   meta.platforms = lib.platforms.linux;
 }

@@ -26,6 +26,7 @@ in
     bookmarks = lib.mkOption {
       description = "File bookmarks";
       type = lib.types.listOf fileBookmarkOpt;
+      default = [ ];
     };
   };
 

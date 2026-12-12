@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, self, ... }:
 let
   cfg = config.programs.quick-key;
   makoctl = lib.getExe' config.services.mako.package "makoctl";
@@ -79,7 +79,10 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   # The do-not-disturb bell in the bar, and in the pop-up as it turns.
   programs.quick-key.extraPackages = [ config.services.mako.package ];
   programs.quick-key.settings = {
-    plugins.mako = { };
+    plugins.mako.show = {
+      "true" = { icon = self.lib.glyphs."md-bell_off"; active = true; };
+      "false" = { };
+    };
     popups.show = [ "mako" ];
   };
   my.quick-key.bar.mako = [ "mako" ];

@@ -40,7 +40,6 @@ in
       LIVESYNC_COUCHDB_PASSWORD_FILE = cfg.runtimeSecrets."couchdb-password-${vault.owner}".path;
       LIVESYNC_PASSPHRASE_FILE = cfg.runtimeSecrets.livesync-vault-passphrase.path;
     };
-    path = [ pkgs.coreutils ];
     script = "${pkgs.writers.writeNu "livesync-cli-configure" ./livesync-cli-configure.nu}";
   };
 

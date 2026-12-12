@@ -1,10 +1,10 @@
-{ lib, config, ... }:
+{ config, ... }:
 let
   inherit (config.fleet) ups;
   upsmon = config.power.ups.upsmon.monitor.${ups.name};
 in
 {
-  selfhost.monitoring.scopes.ups = lib.mkIf (config.power.ups.enable && config.power.ups.upsmon.monitor ? ${ups.name}) {
+  selfhost.monitoring.scopes.ups = {
     exporters.nut = {
       enable = true;
       listenAddress = "127.0.0.1";
@@ -19,7 +19,7 @@ in
       metrics_path = "/ups_metrics";
       params.ups = [ ups.name ];
       static_configs = [{
-        targets = [ "127.0.0.1:9305" ];
+        targets = [ "127.0.0.1:${toString config.services.prometheus.exporters.nut.port}" ];
         labels.instance = config.networking.hostName;
       }];
     }];

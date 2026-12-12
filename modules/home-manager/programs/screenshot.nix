@@ -34,6 +34,5 @@ in
     assertions = [ (lib.hm.assertions.assertPlatform "my.programs.screenshot" pkgs lib.platforms.linux) ];
 
     home.packages = [ cfg.package ];
-
   };
 }

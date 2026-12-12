@@ -1,15 +1,4 @@
-{ pkgs, config, ... }:
-let
-  steam-desktop-item = pkgs.makeDesktopItem {
-    name = "steam";
-    desktopName = "Steam";
-    icon = "steam";
-    exec = "${pkgs.steam}/bin/steam";
-    terminal = false;
-    mimeTypes = [ "x-scheme-handler/steam" ];
-    categories = [ "Network" "FileTransfer" "Game" ];
-  };
-in
+{ pkgs, ... }:
 {
   programs.steam = {
     enable = true;
@@ -24,20 +13,14 @@ in
     localNetworkGameTransfers.openFirewall = true;
   };
 
-  environment.systemPackages = [
-    steam-desktop-item
-  ];
+  boot.kernel.sysctl = {
+    "vm.max_map_count" = 2147483642;        # https://wiki.archlinux.org/title/gaming#Increase_vm.max_map_count
+  };
 
-   boot.kernel.sysctl = {
-     "vm.max_map_count" = 2147483642;        # https://wiki.archlinux.org/title/gaming#Increase_vm.max_map_count
-   };
-
-   security.pam.loginLimits = [{
-      domain = "*";
-      type = "hard";
-      item = "nofile";
-      value = "1048576";
-    }];
+  security.pam.loginLimits = [{
+    domain = "*";
+    type = "hard";
+    item = "nofile";
+    value = "1048576";
+  }];
 }
-
-

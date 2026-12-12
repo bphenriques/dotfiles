@@ -54,7 +54,6 @@ in
   };
   virtualisation.oci-containers.containers.gotenberg = {
     image = pkgs.containerImages.gotenberg.ref;
-    autoStart = true;
     # As Paperless' own compose file runs it: no JavaScript, and Chromium reads only its temporary files.
     cmd = [ "gotenberg" "--chromium-disable-javascript=true" "--chromium-allow-list=^file:///tmp/.*" ];
     ports = [ "127.0.0.1:${toString config.services.gotenberg.port}:3000" ];

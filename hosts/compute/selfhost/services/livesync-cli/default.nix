@@ -52,7 +52,6 @@ in
 
   virtualisation.oci-containers.containers.livesync-cli = {
     image = img.ref;
-    autoStart = true;
     # The entrypoint prepends the database path, so this reads `/data --vault /vault daemon`.
     cmd = [ "--vault" "/vault" "daemon" ];
     volumes = [

@@ -6,10 +6,8 @@ let
   tofuWrapper = pkgs.writeShellApplication {
     name = "tofu";
     runtimeInputs = [ pkgs.sops pkgs.git ];
-    text = ''
-      TOFU=${tofu}/bin/tofu
-      ${builtins.readFile ./tofu.sh}
-    '';
+    runtimeEnv.TOFU = pkgs.lib.getExe tofu;
+    text = builtins.readFile ./tofu.sh;
   };
 in
 pkgs.mkShellNoCC {

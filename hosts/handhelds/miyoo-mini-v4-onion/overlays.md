@@ -1,4 +1,4 @@
-## Game Boy
+## Game Boy and Game Boy Color
 
 ### Video Settings
 
@@ -9,9 +9,9 @@
 2. `Image Interpolation`: Bicubic
 3. `Video Filter`: None
 
-Save under `Main Menu -> Quick Menu -> Overrides -> Save Content Directory Overrides`
+Save under `Main Menu -> Quick Menu -> Overrides -> Save Content Directory Overrides`, once from a game in each system's folder.
 
-### `Gambatte` core
+### `Gambatte` core: Game Boy
 
 1. `GB Colorization`: internal / use color categories
 2. `Color Correction`: OFF
@@ -20,20 +20,7 @@ Save under `Main Menu -> Quick Menu -> Overrides -> Save Content Directory Overr
 
 Save under `Manage Core Options / Save Content Directory Options`
 
-## Game Boy Color
-
-### Video Settings
-
-1. `Scaling`
-   1. `Integer Scale`: Off
-   2. `Keep Aspect Ratio`: On
-   3. `Crop Overscan`: Off
-2. `Image Interpolation`: Bicubic
-3. `Video Filter`: None
-
-Save under `Main Menu -> Quick Menu -> Overrides -> Save Content Directory Overrides`
-
-### `Gambatte` core
+### `Gambatte` core: Game Boy Color
 
 1. `GB Colorization`: GBC
 2. `Color Correction`: Always

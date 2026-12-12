@@ -14,14 +14,17 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     };
     # The input island on top (filtering, a new task's text), the tasks pinned below it on the top level only, then the menu and the bar.
     menu.layout = [ "input" { level = "t"; } "body" "bar" ];
-    menu.bar.left = [
-      { key = "c"; desc = "Calendar"; status = "clock"; width = 960; view = "calendar"; bar.right = [ sync ]; submenu = [
-        { key = "l"; desc = "Calendars..."; icon = self.lib.glyphs."md-calendar_multiple"; action = "calendars"; }
-      ]; }
-    ];
-    # The next event centred, apart from the clock.
-    menu.bar.center = [ { desc = "Next"; status = "calendar"; format = "{when} {title}|{more}"; } ];
+    menu.bar.center = [ { desc = "Clock"; status = "clock"; } ];
+    # Where you are in niri: the columns in view, the workspaces around.
+    plugins.niriMinimap = { };
+    menu.bar.left = [ { desc = "Workspaces"; status = "niriMinimap"; } ];
   };
+
+  my.quick-key.entries.calendar = [
+    { key = "c"; desc = "Calendar"; icon = self.lib.glyphs."md-calendar"; status = "calendar"; format = "{when} {title}|{more}"; width = 960; view = "calendar"; bar.right = [ sync ]; submenu = [
+      { key = "l"; desc = "Calendars..."; icon = self.lib.glyphs."md-calendar_multiple"; action = "calendars"; }
+    ]; }
+  ];
 
   my.quick-key.entries.tasks = [
     { key = "t"; desc = "Tasks"; list = "tasks"; limit = 5; submenu = [

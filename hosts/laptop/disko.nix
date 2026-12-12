@@ -1,8 +1,6 @@
 { config, inputs, ... }:
 let
-  inherit (config.users) groups;
-  inherit (config.users) users;
-  rootDisk = "/dev/disk/by-path/pci-0000:05:00.0-nvme-1";
+  inherit (config.users) groups users;
 in
 {
   imports = [ inputs.disko.nixosModules.disko ];
@@ -12,7 +10,7 @@ in
       vda = {
         type = "disk";
         # `by-path`, since the SSDs stay put and `by-id` may change. Find it with `ls -l /dev/disk/by-path/` and `nvme list`.
-        device = rootDisk;
+        device = "/dev/disk/by-path/pci-0000:05:00.0-nvme-1";
         content = {
           type = "gpt";
 

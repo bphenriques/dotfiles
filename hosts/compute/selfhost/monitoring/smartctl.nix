@@ -4,7 +4,6 @@ _:
     exporters.smartctl = {
       enable = true;
       listenAddress = "127.0.0.1";
-      port = 9633;
     };
     # Rules match every scraped host, so these cover storage's drives as well as compute's.
     rules = [{
