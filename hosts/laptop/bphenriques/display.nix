@@ -16,7 +16,7 @@ let
 
   # Exact mode strings from `niri msg --json outputs` (refresh in mHz); one niri cannot set is ignored.
   screens = [
-    { name = panel; mode = "2880x1800@120.001"; scale = 1.75; }
+    { name = panel; mode = "2880x1800@120.001"; scale = 1.8; }   # 1600x1000 logical: whole pixels, crisp lines
     { name = "Dell Inc. DELL S2721DGF 4P11R83"; mode = "2560x1440@143.912"; scale = 1.0; }
     { name = "LG Electronics LG TV SSCR2 0x01010101"; mode = "2560x1440@119.998"; scale = 1.0; }
   ];

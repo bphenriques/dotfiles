@@ -183,3 +183,14 @@ machine writers that need a live reaction write through compute; human writers g
 ### Radicale
 
 Share CalDAV/CardDAV URL with clients: `dav.<domain>` with generated `htpasswd` credentials
+
+### GitHub mirrors
+
+[`gitea-mirror`](selfhost/tasks/gitea-mirror.nix) pushes each listed repo's `main` to the same path on GitHub twice a
+day, as a public mirror or a private backup. To add one: create it on GitHub, list it, deploy, run
+`systemctl start gitea-mirror` once to generate its key, then grant that key:
+
+```sh
+ssh root@compute cat /var/lib/gitea-mirror/<owner>_<repo>.pub \
+  | gh repo deploy-key add - -R <owner>/<repo> --allow-write --title compute-gitea-mirror
+```

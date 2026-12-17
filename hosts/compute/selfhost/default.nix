@@ -148,9 +148,15 @@ in
 
     users = private.users // extraUsers;
 
-    serviceAccounts.${config.fleet.agents.alfredo.serviceAccount} = {
-      description = "agent-alfredo-vm's principal";
-      services.radicale.enable = true;   # its generated password is copied into the guest's secrets for calendars-sync
+    serviceAccounts = {
+      ${config.fleet.agents.alfredo.serviceAccount} = {
+        description = "agent-alfredo-vm's principal";
+        services.radicale.enable = true;   # its generated password is copied into the guest's secrets for calendars-sync
+      };
+      pebbletime2 = {
+        description = "Pebble Time 2 tasks watchapp";
+        services.radicale.enable = true;   # its generated password is typed into the watchapp's settings
+      };
     };
   };
 

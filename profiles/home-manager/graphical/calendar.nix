@@ -28,9 +28,9 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
 
   my.quick-key.entries.tasks = [
     { key = "t"; desc = "Tasks"; list = "tasks"; limit = 5; submenu = [
-      { key = "+"; desc = "New task..."; action = "add"; }
-      { key = "s"; desc = "Sort..."; action = "sort"; }
-      { key = "h"; desc = "Done..."; action = "completed"; }
+      { key = "t"; desc = "New task..."; action = "add"; }
+      { key = "s"; desc = "Sort"; action = "sort"; }
+      { key = "h"; desc = "Done"; action = "completed"; }
       (removeAttrs sync [ "format" ] // { key = "y"; })   # its age stays on the Calendar bar, so the Tasks legend keeps its labels
     ]; }
   ];

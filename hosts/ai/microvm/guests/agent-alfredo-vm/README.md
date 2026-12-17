@@ -109,7 +109,6 @@ sudo -u hermes hermes chat         # CLI against the same state
 sudo systemctl start cookidoo-sync # sync the Cookidoo collection now
 sudo systemctl start calendars-sync # sync the calendars now
 sudo -u hermes agenda list         # today's events and open tasks, as Alfredo sees them
-sudo -u hermes meals propose        # a fresh meal plan, without touching the current one
 ```
 
 To rotate the API key, delete `/var/lib/homelab-secrets/hermes-api-server-key` on compute, deploy it, and copy the new value into this guest's `secrets.yaml` as `hermes.api-key` and the laptop's as `alfredo.api-key`, then deploy both.
