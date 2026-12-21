@@ -90,7 +90,7 @@ To iterate on it, deploy with `--override-input agents-alfredo ~/workdir/agents-
 - **ai's guest subnet is routable.** The guest's firewall is the single gate: a LAN host routed through
   ai reaches none of its ports (tested from storage), compute reaches only `9100` and the API.
 - **`vault.<domain>` admits only ai's address**, so the LAN and WireGuard peers cannot reach it. ai NATs its
-  guests, so `agent-jorge-vm` can still try the password, which is the lock (no rate limit). The door's process sees
+  guests, so any other guest on ai could try the password, which is the lock (no rate limit). The door's process sees
   only the vault folder, not the rest of the share.
 - **Vault writes buffer in RAM for about a second** before upload, so a guest stop inside that window loses them.
 - **A note the agent writes can carry a remote image.** Obsidian loads it when the note is opened, outside the

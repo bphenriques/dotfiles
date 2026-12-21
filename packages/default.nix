@@ -12,6 +12,7 @@ let
       preview = pkgs.callPackage ./cli/preview { };
       fzf-rg = pkgs.callPackage ./cli/fzf-rg { builders = b; };
       project = pkgs.callPackage ./cli/project { inherit preview; builders = b; };
+      zz = pkgs.callPackage ./cli/zz { builders = b; };
       bw-session = pkgs.callPackage ./dotfiles/bw-session { };
       dotfiles = pkgs.callPackage ./dotfiles/dotfiles { builders = b; };
       dotfiles-secrets = pkgs.callPackage ./dotfiles/dotfiles-secrets { inherit bw-session; };

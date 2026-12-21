@@ -77,9 +77,9 @@ are the same image serving local models, so that is accepted.
 
 ## Guests
 
-Two sealed microVMs, allocated in [`guests/default.nix`](microvm/guests/default.nix): `agent-alfredo-vm` is
-built from this flake and installed at each switch; `agent-jorge-vm` is built by its own project, which keeps
-only the slot here (`/etc/microvm-slots/<name>.json`) and checks its image against it at deploy.
+One sealed microVM, allocated in [`guests/default.nix`](microvm/guests/default.nix): `agent-alfredo-vm`, built from
+this flake and installed at each switch. A guest built by its own project (`managed = "external"`) keeps
+only its slot here (`/etc/microvm-slots/<name>.json`) and checks its image against it at deploy.
 
 A guest holds no decryption key, so a guest that declares `sops.*` fails to evaluate. Its secrets stay in its
 own sops file in dotfiles-private, encrypted to the laptop and ai. ai decrypts them in `<guest>/credentials.nix`
@@ -97,7 +97,7 @@ Adding a guest:
 2. A host-managed one gets `guests/<name>/default.nix`, importing `profiles/nixos/guest.nix` and setting
    `my.microvm.guest.{stateRoot,ingress*}`.
 3. Secrets: `hosts/<name>/{default.nix,secrets.yaml}` in dotfiles-private (`.sops.yaml` already covers
-   `agent-*`), then `guests/<name>/credentials.nix`, imported in [`microvm/host.nix`](microvm/host.nix) beside
+   `agent-*` and `agents-*`), then `guests/<name>/credentials.nix`, imported in [`microvm/host.nix`](microvm/host.nix) beside
    the guest's egress.
 4. Push dotfiles-private, `nix flake update dotfiles-private`, deploy ai and compute (scrape target, alerts).
 5. An external guest's project pins its host key:

@@ -4,7 +4,6 @@ let
   inherit (config.fleet) ai;
 
   alfredo = config.fleet.agents.alfredo.displayName;
-  hermesModel = "hermes-agent"; # what Jorge's API advertises
   aiUrl = "http://${ai.endpoint.host}:${toString ai.endpoint.port}/v1";
   aiKey = "none"; # dummy; llama-swap needs no auth
 
@@ -19,13 +18,6 @@ let
       url = "http://${ai.assistantEndpoint.host}:${toString ai.assistantEndpoint.port}/v1";
       key = cfg.runtimePlaceholder."hermes-api-server-key";
       model_ids = [ alfredo ]; # hermes re-exports the raw models, which would double the dropdown
-    }
-    {
-      # Upstream's default name, told apart by the prefix.
-      url = "${cfg.services.jorge.url}/v1";
-      key = cfg.runtimePlaceholder."jorge-api-server-key";
-      model_ids = [ hermesModel ];
-      prefix_id = "jorge";
     }
   ];
 in

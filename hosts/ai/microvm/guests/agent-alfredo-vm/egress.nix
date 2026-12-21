@@ -6,6 +6,7 @@ let
   web = [
     "accounts.google.com" "www.googleapis.com" "apidata.googleusercontent.com"   # calendars-sync, never the wider Google suffixes
     "cookidoo.pt" "ciam.prod.cookidoo.vorwerk-digital.com" "assets.tmecosys.com"   # cookidoo-sync, its recipe images
+    "vorwerk-prod.cidaas.eu" "eu.login.vorwerk.com"   # Cookidoo's sign-in, where its CIAM redirects since 2026-12
     # Recipe imports. Google and Meta front ends serve their other names too, but only to a client choosing its own SNI.
     "instagram.com" "cdninstagram.com" "fbcdn.net"
     "youtube.com" "youtu.be" "googlevideo.com" "ytimg.com"

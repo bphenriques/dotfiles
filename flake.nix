@@ -37,9 +37,9 @@
     nur.inputs.nixpkgs.follows = "nixpkgs";
     microvm.url = "github:microvm-nix/microvm.nix";                     # Lightweight, isolated guests
     microvm.inputs.nixpkgs.follows = "nixpkgs";
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";     # keeps upstream's tested nixpkgs, as omp does
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.8";     # keeps upstream's tested nixpkgs, as omp does
     hermes-agent.inputs.home-manager.follows = "home-manager";
-    omp.url = "github:can1357/oh-my-pi/v19.4.0";                        # Terminal coding agent. No binary cache, so keep upstream's tested nixpkgs.
+    omp.url = "github:can1357/oh-my-pi/v19.8.6";                        # Terminal coding agent. No binary cache, so keep upstream's tested nixpkgs.
 
     ## Data
     nerd-fonts-glyphs.url = "file+https://raw.githubusercontent.com/ryanoasis/nerd-fonts/v3.5.0/glyphnames.json"; # Glyph names, the release nixpkgs ships

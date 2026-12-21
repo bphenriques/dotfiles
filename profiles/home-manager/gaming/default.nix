@@ -34,7 +34,7 @@ in
         ''
         ''
           window-rule {
-            match app-id="Steam" title="^Steam$"
+            match app-id="steam" title="^Steam$"
             open-maximized true
             scroll-factor 0.5
           }
@@ -42,15 +42,22 @@ in
       ];
 
       byType.popups = [
-        ''app-id="Steam" title=r#"^Steam .+"#''
+        ''app-id="steam" title=r#"^Steam .+"#''
       ];
 
       overrides = [
         ''
           window-rule {
             ${games}
-            match app-id="Steam"
+            match app-id="steam"
             opacity 1.0
+          }
+        ''
+        ''
+          window-rule {
+            match app-id="steam" title="^Steam Big Picture Mode$"
+            open-floating false
+            open-fullscreen true
           }
         ''
       ];

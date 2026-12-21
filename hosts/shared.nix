@@ -46,7 +46,6 @@ in
     admin = false;
     backup = false;
     download = false;
-    project-quero-ver = false;
     media = true;
     public = true;
   };

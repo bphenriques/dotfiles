@@ -26,7 +26,7 @@
 ## After an install or reinstall
 
 A reinstalled host presents a new host key, which ssh refuses: `ssh-keygen -R <host>`, then connect once. After
-ai, also each guest IP (`ssh-keygen -R <ip>`) and querover's `nix/deploy/ai.known_hosts`.
+ai, also each guest IP (`ssh-keygen -R <ip>`).
 
 Rebuilding the laptop: restore `~/.ssh/id_mldsa44_ed25519` from its Bitwarden backup before
 `desktop-post-install`, which keeps an existing key. A new key reaches no host until it is in

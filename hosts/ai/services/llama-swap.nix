@@ -23,7 +23,6 @@ let
       img.ref
       "gufo" "serve"
     ] ++ args ++ [
-      "--max-request-bytes" "33554432" # Gufo's image default; chat resends every image as base64, 8 MiB fills in a few turns
       "--served-model-name" id "--host" "0.0.0.0" "--port" "\${PORT}"
     ]);
     proxy = "http://127.0.0.1:\${PORT}"; # the publish binds IPv4 only; the default `localhost` may try ::1 first
@@ -55,7 +54,7 @@ let
         "--mmproj" "/model/mmproj-Qwen3.8-27B-Uncensored-f16.gguf"
         "--speculative" "dflash2"
         "--dflash-model" "/model/Qwen3.8-27B-DFlash2-Q4_K_M.gguf"
-        "--context" "65536"                # ~5K tokens per image, all resent each turn; the 20 MiB image cap binds first
+        "--context" "65536"                # ~5K tokens per image, all resent each turn: about a dozen per chat
         "--reasoning-effort" "low"
         "--cache-ram-bytes" "8589934592"   # auto would take up to 32 GiB
       ] // {

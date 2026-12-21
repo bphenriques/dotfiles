@@ -28,7 +28,6 @@ in
     ./paperless.nix
     ./open-webui.nix
     ./hermes.nix
-    ./jorge.nix
   ];
 
   selfhost.external = {

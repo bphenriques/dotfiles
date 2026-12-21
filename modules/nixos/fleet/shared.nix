@@ -96,7 +96,7 @@ in
       description = "Personal agents by name: the account providers know each by, and its name in the chat UI.";
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
-          serviceAccount = lib.mkOption { type = lib.types.str; description = "Its principal on Radicale, Paperless and the vault door."; };
+          serviceAccount = lib.mkOption { type = lib.types.str; description = "Its principal on the services it reaches (Radicale, Paperless, Gitea)."; };
           displayName = lib.mkOption { type = lib.types.str; description = "The model name its API advertises, shown in the chat UI."; };
         };
       });

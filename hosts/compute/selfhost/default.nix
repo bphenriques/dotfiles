@@ -104,10 +104,10 @@ in
     notify = {
       ntfy.enable = true;
       ntfy.remotePublishers.storage-backup.topics = [ "backup" "admin" ];
-      ntfy.remotePublishers.laptop.topics = [ "public" ];
-      ntfy.remotePublishers.quero-ver.topics = [ "project-quero-ver" ]; # the publisher runs in its microVM; copy its token by hand
       defaultTopic = "admin";
-      topics = lib.mapAttrs (_: public: { inherit public; }) config.fleet.notifyTopics;
+      topics = lib.recursiveUpdate (lib.mapAttrs (_: public: { inherit public; }) config.fleet.notifyTopics) {
+        public.anonymousPublish = true;
+      };
     };
 
     storage.mounts.smb.shares = {
@@ -162,6 +162,7 @@ in
 
   # Upstream's 12h would expire a backup failure before a phone switched off for the weekend reads it.
   services.ntfy-sh.settings.cache-duration = "72h";
+  services.ntfy-sh.settings.attachment-expiry-duration = "48h";
   services.ntfy-sh.settings.upstream-base-url = "https://ntfy.sh"; # iOS wake-up goes through APNs; only a hashed topic and the message ID reach ntfy.sh, the app fetches the body from here
 
   virtualisation = {

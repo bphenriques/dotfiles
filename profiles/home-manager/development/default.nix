@@ -6,6 +6,8 @@
     ./jetbrains.nix       # IDE
     ./claude-code.nix     # AI Assistant
     ./omp.nix             # AI Assistant
+    ./agents.nix          # Standards and skills shared by the AI assistants
+    ./zmx.nix             # Persistent terminal sessions
     ./helix.nix           # Editor
   ];
 
