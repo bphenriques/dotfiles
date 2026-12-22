@@ -12,7 +12,7 @@ in
 {
   selfhost.runtimeSecrets = lib.genAttrs (map (n: "ups-password-${n}") upsUsers) (_: {
     bytes = 24;
-    restartUnits = [
+    requiredBy = [
       "upsd.service"
       "upsmon.service"
     ];

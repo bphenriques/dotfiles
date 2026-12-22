@@ -11,13 +11,7 @@
 }:
 pkgs.writeShellApplication {
   name = "mpc-plus";
-  runtimeInputs = [
-    pkgs.mpc
-    pkgs.libnotify
-    pkgs.fuzzel
-    pkgs.jq
-    pkgs.imagemagick
-  ];
+  runtimeInputs = [ pkgs.mpc pkgs.libnotify pkgs.fuzzel pkgs.jq pkgs.imagemagick ];
 
   text = ''
     MPC_PLUS_SONG_ICON="${musicIcon}"

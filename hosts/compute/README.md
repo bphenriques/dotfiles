@@ -47,14 +47,15 @@ Made some tweaks to ensure thermal stability with sustained workloads:
 
 ## Access Control
 
-| Group    | Target                      | Example access       |
-| -------- | --------------------------- | -------------------- |
-| `admin`  | Homelab owner               | Everything           |
-| `users`  | Household                   | Media, recipes       |
-| `guests` | Family and friends, invited | Immich, Kavita, RomM |
+| Group    | Target                      |
+| -------- | --------------------------- |
+| `admin`  | Homelab owner               |
+| `users`  | Household                   |
+| `guests` | Family and friends, invited |
 
-`admin` and `users` are declared in `dotfiles-private/users`. `guests` are not declared anywhere:
-membership lives in Pocket-ID, so inviting someone is the whole grant and needs no deploy. The tier is
+`admin` and `users` are declared in `dotfiles-private/users`. Guests are not: membership lives in
+Pocket-ID, so inviting someone is the whole grant and needs no deploy. The one exception is the shared
+`guest` account in `selfhost/default.nix`, with a local Jellyfin password and Seerr access. The tier is
 indivisible, since a service either lists `guests` or it does not.
 
 Groups only bind services that authenticate through Pocket-ID. Homepage, cook-recipes and BentoPDF ask
@@ -64,24 +65,10 @@ RomM runs in kiosk mode: it is readable without logging in, and only `admin` can
 
 ## WireGuard
 
-A device's tier is its address: `10.100.0.0/28` reaches the LAN, every other address in the tunnel
-reaches Traefik on 80 and 443 and nothing else. The firewall matches the prefix, so an address is
-bounded by where it sits rather than by any list being correct. Compute forwards only for those
-full-access devices, containers and Thread (`firewall.nix`); anything else routed through it is dropped.
-
-Own devices take `--full-access`, which allocates from that `/28`: thirteen addresses, and `wg-manage`
-errors rather than spilling out of the block.
-
-Peers are runtime state in `/var/lib/wireguard/peers.json`, applied live. `wg-manage status` is the
-inventory and `remove <name>` cuts a peer. `wireguard-apply-peers` restores the file whenever the
-interface appears; `wg-manage apply` re-syncs it after a hand edit, the escape hatch for anything the
-other commands do not cover.
-
-A config cannot be shown again: the private key is minted in memory and never stored, so replacing a
-lost one is `wg-manage remove <name>` then `add`, which issues a new key.
-
-The backup keeps the peer file but not the server key. A rebuilt host gets a new key, so each device
-updates one field (`PublicKey`); addresses and peer keys come back from the file.
+Tiers, `wg-manage` and recovery work as in selfhost-nix's
+[WireGuard README](https://github.com/bphenriques/selfhost-nix/blob/main/modules/nixos/services/wireguard/README.md).
+Here the full-access block is `10.100.0.0/28`, and compute forwards only for those devices, containers
+and Thread (`firewall.nix`); anything else routed through it is dropped.
 
 ## Onboarding a guest
 
@@ -136,7 +123,7 @@ Mint an enrolment link with `pocket-id one-time-access-token <user>`, open it, a
 
 1. Set ComicVine API key: Settings → General → ComicVine API Key (get one at [comicvine.gamespot.com](https://comicvine.gamespot.com/api/))
 2. Add root folder: Settings → Media Management → Root Folders → add `/comics`
-3. Torrent client: only qBittorrent is supported (Transmission planned for V1.4.0); built-in direct download clients (GetComics, Mega, Pixeldrain) work without configuration
+3. Torrent client: only qBittorrent is supported; built-in direct download clients (GetComics, Mega, Pixeldrain) work without configuration
 
 ### Jellyfin
 
@@ -177,20 +164,10 @@ only while Obsidian is open: background replication is desktop-only.
 
 The headless `livesync-cli` daemon mirrors the vault into the NAS share. It sees writes made through
 compute's own mount, but writes from other machines over SMB raise no inotify events here, so they
-never reach CouchDB. Alfredo therefore mounts the vault from `vault-webdav`, a WebDAV door that writes through this mount. The rule: watchers live on compute;
-machine writers that need a live reaction write through compute; human writers get scheduled scans.
+never reach CouchDB. Alfredo therefore mounts the vault from `vault-webdav`, a WebDAV door that writes
+through this mount. The rule: watchers live on compute; machine writers that need a live reaction write
+through compute; human writers get scheduled scans.
 
 ### Radicale
 
 Share CalDAV/CardDAV URL with clients: `dav.<domain>` with generated `htpasswd` credentials
-
-### GitHub mirrors
-
-[`gitea-mirror`](selfhost/tasks/gitea-mirror.nix) pushes each listed repo's `main` to the same path on GitHub twice a
-day, as a public mirror or a private backup. To add one: create it on GitHub, list it, deploy, run
-`systemctl start gitea-mirror` once to generate its key, then grant that key:
-
-```sh
-ssh root@compute cat /var/lib/gitea-mirror/<owner>_<repo>.pub \
-  | gh repo deploy-key add - -R <owner>/<repo> --allow-write --title compute-gitea-mirror
-```

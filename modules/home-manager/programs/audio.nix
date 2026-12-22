@@ -34,7 +34,8 @@ in
         type = lib.types.listOf pin;
         default = [ ];
         description = "Known outputs, in the order menus list them";
-      };    };
+      };
+    };
 
     glyphs = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;

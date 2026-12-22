@@ -22,6 +22,7 @@ let
     let
       pkgs = nixpkgs.legacyPackages.${system};
     in {
+      agent-popup = pkgs.callPackage ./desktop/agent-popup { };
       awww-util = pkgs.callPackage ./desktop/awww-util { };
       screen-recorder = pkgs.callPackage ./desktop/screen-recorder { };
       screenshot = pkgs.callPackage ./desktop/screenshot { };
@@ -29,7 +30,6 @@ let
       displayctl = pkgs.callPackage ./desktop/displayctl { };
       calendar-cli = pkgs.callPackage ./desktop/calendar-cli { };
       handheld-sync = pkgs.callPackage ./devices/handheld-sync { };
-      gitea-mirror = pkgs.callPackage ./cli/gitea-mirror { };
     }
   );
 in mergeAllSystems [ crossPlatform linux ]

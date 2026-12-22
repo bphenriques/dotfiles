@@ -43,9 +43,9 @@ firmware change could move these offsets, so the script vets each record's tempe
 ## Architecture
 
 ```
-  compute         ──┐                                     ┌──▶ llama-swap :11434  (chat, coding, images, embeddings)
+  compute         ──┐                                     ┌──▶ llama-swap  (chat, coding, images, embeddings)
   laptop          ──┼──▶ nftables, per-host allow ────────┤         │ starts and stops one Gufo container per model
-  guests           ─┘    nothing behind it authenticates  └──▶ whisper    :8090   (speech-to-text)
+  guests           ─┘    nothing behind it authenticates  └──▶ whisper     (speech-to-text)
    (bridge: per-guest holes)                                        │
                                                                     ▼
                                                      Radeon 8060S iGPU, one pool
@@ -93,8 +93,7 @@ Adding a guest:
    the guest's egress.
 4. Push dotfiles-private, `nix flake update dotfiles-private`, deploy ai and compute (scrape target, alerts).
 
-Accepted: a guest escaping its VMM lands as the shared `microvm` user, which can reach the other guests' disks;
-the laptop still admits the phone's and work laptop's Ed25519 keys until those clients support ML-DSA.
+Accepted: a guest escaping its VMM lands as the shared `microvm` user, which can reach the other guests' disks.
 
 ## Models
 
@@ -114,8 +113,9 @@ Qwen-Image runs the base checkpoint with chatrlabs' Omni and 8-step adapters on 
 The iGPU's pool (`ttm.pages_limit`) is carved from the same 123.5 GiB of RAM, so overcommitting it means
 the kernel OOM killer, or a panic when killed GPU processes do not release memory (2026-11-05, 2026-11-06).
 llama-swap's matrix ([`llama-swap.nix`](services/llama-swap.nix)) allows only combinations that fit and swaps
-between them, so a request can only be slow, never overcommit. The cap is 96 GiB: the larger set plus headroom. Flash-Next is preloaded at boot. A swap takes 25-40 s with the
-weights in page cache, so the first chat after an image (or the first image after a chat) waits that long.
+between them, so a request can only be slow, never overcommit. The cap is the larger set plus headroom.
+Flash-Next is preloaded at boot. A swap takes 25-40 s with the weights in page cache, so the first chat
+after an image (or the first image after a chat) waits that long.
 
 ## Monitoring
 
@@ -134,11 +134,8 @@ Run [`apps/nixos-install`](../../apps/nixos-install/README.md): disko partitioni
 
 ## References
 
-Strix Halo is niche enough that the sharp edges live in a handful of places:
-
 - [kyuz0/amd-strix-halo-toolboxes](https://github.com/kyuz0/amd-strix-halo-toolboxes) and its
-  [benchmark grid](https://kyuz0.github.io/amd-strix-halo-toolboxes/): backend comparison on this
-  exact chip, where ROCm against Vulkan is genuinely mixed
+  [benchmark grid](https://kyuz0.github.io/amd-strix-halo-toolboxes/): ROCm against Vulkan on this chip
 - [llama.cpp discussion #20856](https://github.com/ggml-org/llama.cpp/discussions/20856): the
   known-good ROCm stack
 - [noamsto/nix-amd-ai](https://github.com/noamsto/nix-amd-ai): XRT, the XDNA plugin and Lemonade, the

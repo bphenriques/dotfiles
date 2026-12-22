@@ -9,7 +9,7 @@ let
 in
 {
   # A copy lives in agent-alfredo-vm's sops file: to rotate, delete this file and re-copy it there.
-  selfhost.runtimeSecrets.vault-webdav-password.restartUnits = [ "vault-webdav.service" ];
+  selfhost.runtimeSecrets.vault-webdav-password.requiredBy = [ "vault-webdav.service" ];
   selfhost.runtimeTemplates."vault-webdav.env" = {
     content = "RCLONE_PASS=${cfg.runtimePlaceholder.vault-webdav-password}\n";
     restartUnits = [ "vault-webdav.service" ];
@@ -21,7 +21,7 @@ in
     subdomain = "vault";
     access.model = "native"; # rclone's basic auth
     port = 8098;
-    # ai NATs its guests, so this admits ai and both of them; it shuts out the LAN and WireGuard peers.
+    # ai NATs its guests, so this admits ai and its guests; it shuts out the LAN and WireGuard peers.
     traefik.middlewares.vault-webdav-ai-only.ipAllowList.sourceRange = [ "${config.fleet.lan.hosts.ai}/32" ];
     healthcheck.probeModule = "http_any"; # every path asks for the password
     storage.mounts = [ vault.owner ];

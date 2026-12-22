@@ -26,11 +26,11 @@ NixOS based NAS hosting the data supporting my homelab.
                                            │
   sanoid ──────────────────────────────────┤ snapshots → .zfs → Previous Versions
                                            │
-  rustic (03:00) ──────────────────────────┴───▶ Backblaze B2
+  rustic ──────────────────────────────────┴───▶ Backblaze B2
                                                  (repo shared with compute; a share's .gitignore lists what it leaves out)
 
   node + smartctl + zfs exporters ────────────▶ compute Prometheus
-  NUT upsd (3493) ────────────────────────────▶ compute and ai upsmon
+  NUT upsd ───────────────────────────────────▶ compute and ai upsmon
   UPS ──USB──▶ storage
 ```
 
@@ -50,13 +50,26 @@ Alerting lives on compute by decision: a NAS should not be the thing that notice
 - **Permissions**: shares are `2770` setgid owned by `storage-<name>`. Samba drops to the connecting
   user, so `/srv/storage` itself must stay `0755` root-owned; `storage-permissions` asserts that on
   every boot.
-- **Previous Versions** reaches back about five days. `shadow:format` must match a whole snapshot
-  name, so only sanoid's `_hourly` snapshots surface; dropping the suffix to catch `_daily` matches
+- **Previous Versions** shows only sanoid's `_hourly` snapshots (retention in `services/sanoid.nix`).
+  `shadow:format` must match a whole snapshot name; dropping the suffix to catch `_daily` matches
   nothing.
 - **Apple clients** need `streams_xattr`: iOS Files mounts a share read-only unless the server
   advertises `FILE_NAMED_STREAMS`, whatever the permissions say. Metadata then lands in
   `user.DosStream.*` xattrs, carried by `xattr=sa`. `vfs_fruit` is deliberately absent: unnecessary
   here, and the module with the RCE history (CVE-2021-44142).
+
+## Security posture
+
+- Native encryption protects removed drives, RMA and disposal, not a stolen complete box. A removable
+  key can be adopted later with `zfs change-key`, at the cost of unattended recovery.
+- The root NVMe is unencrypted and holds the pool key, the sops age key, Samba's `passdb.tdb` and the
+  journal. Its disposal or RMA needs `nvme format -s` or physical destruction; wiping the HDDs is not
+  enough. Dataset and snapshot names are cleartext on the HDDs, since ZFS does not encrypt pool metadata.
+- SMB signing and encryption stay unenforced. Clients negotiate signing themselves, the LAN is trusted,
+  and remote access arrives over WireGuard, which terminates on compute. Forcing either only helps
+  against an active on-LAN attacker, and `mandatory` can lock out a client that does not sign.
+- The B2 application keys carry bucket-admin. They are per-host, but the console cannot narrow them to
+  file operations, so anything that reads a host's secrets can delete its backups. Keep the sops key tight.
 
 ## Setup
 

@@ -58,7 +58,7 @@ in
     ../../../profiles/nixos/backup-backblaze.nix
   ];
 
-  # Landing-page opt-in for framework services; category comes from each service's meta.category.
+  # Landing-page opt-in and dashboard group for framework services; category comes from each service's meta.category.
   selfhost.services = {
     pocket-id.extraConfig.landingPage = { enable = true; order = 0; };
     tinyauth.extraConfig.landingPage.enable = true;
@@ -66,10 +66,14 @@ in
     bentopdf.extraConfig.landingPage.enable = true;
     miniflux.extraConfig.landingPage.enable = true;
     radicale.extraConfig.landingPage.enable = true;
+    radicale.integrations.homepage.group = "Admin";
     ntfy.extraConfig.landingPage.enable = true;
+    ntfy.integrations.homepage.group = "Admin";
     prometheus.extraConfig.landingPage.enable = true;
+    prometheus.integrations.homepage.group = "Admin";
     grafana.extraConfig.landingPage.enable = true;
     alertmanager.extraConfig.landingPage.enable = true;
+    alertmanager.integrations.homepage.group = "Admin";
   };
 
   selfhost = {
@@ -198,8 +202,8 @@ in
 
   # Bootstrap-only creds, never re-read, so a lost file may regenerate instead of failing activation.
   selfhost.runtimeSecrets = {
-    home-jellyfin-initial-credentials.restartUnits = [ "jellyfin-configure.service" ];
-    guest-jellyfin-initial-credentials.restartUnits = [ "jellyfin-configure.service" ];
+    home-jellyfin-initial-credentials.requiredBy = [ "jellyfin-configure.service" ];
+    guest-jellyfin-initial-credentials.requiredBy = [ "jellyfin-configure.service" ];
   };
 
   systemd.services.sshd.serviceConfig.Slice = "critical.slice";

@@ -79,39 +79,9 @@ Rebuilding the laptop: restore `~/.ssh/id_mldsa44_ed25519` from its Bitwarden ba
    nix run --no-write-lock-file --extra-experimental-features 'nix-command flakes' $FLAKE_URL#desktop-post-install --refresh -- "$HOST" "$BITWARDEN_EMAIL"
    ```
 
-# Misc
+## NVMe block size
 
-## NVMes
-
-Brand new NVMes might need some adjustments as they might have conservative settings, specifically
-[report their logical block address size as 512 bytes, even though they use larger blocks physically - typically 4 KiB, 8 KiB, or sometimes larger.](https://wiki.archlinux.org/title/Advanced_Format#NVMe_solid_state_drives)
-
-To start, install `nvme-cli`:
-
-```
-$ nix-shell -p nvme-cli
-```
-
-Following this:
-
-1. List the nvmes available: `sudo nvme list`
-
-2. Then, check the NVMe LBA format to see if it can be optimised:
-
-   ```
-   $ sudo nvme id-ns -H /dev/nvme0n1 | grep "Relative Performance"
-   LBA Format  0 : Metadata Size: 0   bytes - Data Size: 512 bytes - Relative Performance: 0x2 Good
-   LBA Format  1 : Metadata Size: 0   bytes - Data Size: 4096 bytes - Relative Performance: 0x1 Better (in use)
-   ```
-
-3. In this case, the best option is "in use". Otherwise, I recommend changing the logical block size address:
-
-   ```
-   $ nvme format --lbaf=1 /dev/nvme0n1
-   ```
-
-   Where `--lbaf` corresponds to the number next to "LBA Format". In the above example is set to `1`.
-
-Source
-
-- https://wiki.archlinux.org/title/Advanced_Format#NVMe_solid_state_drives
+A new NVMe may report 512-byte blocks while a larger format performs better
+([Arch Wiki](https://wiki.archlinux.org/title/Advanced_Format#NVMe_solid_state_drives)).
+`sudo nvme id-ns -H /dev/nvme0n1 | grep "Relative Performance"` lists the formats; switch with
+`sudo nvme format --lbaf=<n> /dev/nvme0n1`, which erases the drive.

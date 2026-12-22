@@ -1,9 +1,4 @@
-{
-  inputs,
-  pkgs,
-  private,
-  ...
-}:
+{ inputs, pkgs, private, ... }:
 {
   imports = [
     inputs.sops-nix.nixosModules.sops
@@ -24,9 +19,7 @@
     age.keyFile = "/var/lib/sops-nix/system-keys.txt";
   };
 
-  environment.systemPackages = [
-    pkgs.gptfdisk # sgdisk: the degraded-pool runbook partitions a replacement by hand
-  ];
+  environment.systemPackages = [ pkgs.gptfdisk ]; # sgdisk: the degraded-pool runbook partitions a replacement by hand
 
   system.stateVersion = "26.05";
 }

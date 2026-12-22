@@ -1,10 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  self,
-  ...
-}:
+{ config, lib, pkgs, self, ... }:
 let
   serviceCfg = config.selfhost.services.grafana;
   prometheusCfg = config.selfhost.services.prometheus;
@@ -47,7 +41,7 @@ in
 
     runtimeSecrets.grafana-secret-key = {
       owner = "grafana";
-      restartUnits = [ "grafana.service" ];
+      requiredBy = [ "grafana.service" ];
     };
   };
 

@@ -1,13 +1,6 @@
-{
-  lib,
-  private,
-  ...
-}:
+{ lib, private, ... }:
 let
-  runtimeMountOptions = [
-    "defaults"
-    "nofail"
-  ];
+  runtimeMountOptions = [ "defaults" "nofail" ];
 
   mkTankDisk = device: {
     type = "disk";

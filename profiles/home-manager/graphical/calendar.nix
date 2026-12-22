@@ -31,7 +31,7 @@ lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       { key = "t"; desc = "New task..."; action = "add"; }
       { key = "s"; desc = "Sort"; action = "sort"; }
       { key = "h"; desc = "Done"; action = "completed"; }
-      (removeAttrs sync [ "format" ] // { key = "y"; })   # its age stays on the Calendar bar, so the Tasks legend keeps its labels
+      (removeAttrs sync [ "status" "format" ] // { key = "y"; })   # its age stays on the Calendar bar, so the Tasks legend keeps its labels
     ]; }
   ];
 

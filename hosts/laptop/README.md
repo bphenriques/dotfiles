@@ -28,6 +28,10 @@ Personal NixOS laptop with a minimalist, keyboard-oriented setup.
 - **Internet Browser**: [Firefox](https://www.mozilla.org/firefox/new/) but exploring alternatives
 - **Quick Menu**: [Quickshell](https://quickshell.org) ([quick-key](https://github.com/bphenriques/quick-key)), a keyboard menu with live status in the style of [`wlr-which-key`](https://github.com/MaxVerevkin/wlr-which-key), plus volume, brightness and keyboard-layout pop-ups
 
+## Accepted
+
+- SSH still admits the phone's and work laptop's Ed25519 keys until those clients support ML-DSA.
+
 ## Display
 
 niri holds each screen's settings (`bphenriques/display.nix`), the Display menu (`Mod+P`) picks a layout like Windows' Win+P without Duplicate, and `displayctl follow` restores the layout last picked for the screens plugged in, External only by default. Anything finer (a subset of screens, positions, rotation) is for Configure or the niri config.

@@ -1,17 +1,18 @@
 { config, ... }:
 let
   media = config.fleet.shares.media.root;
+  quality = import ../media-quality.nix;
 in
 {
   selfhost.apps.seerr = {
     enable = true;
     radarr = {
       rootFolder = "${media}/movies";
-      qualityProfile = config.my.media.radarr.profiles.default.name;
+      qualityProfile = quality.radarr.profiles.default.name;
     };
     sonarr = {
       rootFolder = "${media}/tv";
-      qualityProfile = config.my.media.sonarr.profiles.default.name;
+      qualityProfile = quality.sonarr.profiles.default.name;
     };
   };
 

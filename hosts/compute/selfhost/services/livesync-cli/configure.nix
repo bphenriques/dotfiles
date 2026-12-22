@@ -48,8 +48,8 @@ in
     livesync-vault-passphrase = {
       bytes = 32;
       onMissing.generateOnce = "${stateDir}/.livesync";
-      restartUnits = [ "livesync-cli-configure.service" ];
+      requiredBy = [ "livesync-cli-configure.service" ];
     };
-    "couchdb-password-${vault.owner}".restartUnits = [ "livesync-cli-configure.service" ];
+    "couchdb-password-${vault.owner}".requiredBy = [ "livesync-cli-configure.service" ];
   };
 }

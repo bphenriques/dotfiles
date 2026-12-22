@@ -1,10 +1,4 @@
-{
-  config,
-  pkgs,
-  lib,
-  private,
-  ...
-}:
+{ config, pkgs, lib, private, ... }:
 let
   cfg = config.my.storage;
 
@@ -51,14 +45,9 @@ let
       snapshots = false;
       owner = "bphenriques";
       gid = 990;
-      directories = [
-        "movies"
-        "tv"
-        "downloads"
-        "downloads/incomplete"
-      ]
-      # The arrs health-check their category dir before any download would create it.
-      ++ map (c: "downloads/${c}") (lib.attrValues config.fleet.downloadCategories);
+      directories = [ "movies" "tv" "downloads" "downloads/incomplete" ]
+        # The arrs health-check their category dir before any download would create it.
+        ++ map (c: "downloads/${c}") (lib.attrValues config.fleet.downloadCategories);
       smb.access = {
         groups = {
           ${private.groups.admin} = "rw";

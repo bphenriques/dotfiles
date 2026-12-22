@@ -1,9 +1,4 @@
-{
-  inputs,
-  lib,
-  private,
-  ...
-}:
+{ inputs, lib, private, ... }:
 let
   # Generated here, where samba validates them. Clients keep their own copy in their own secret store.
   serviceAccounts = {
@@ -46,10 +41,7 @@ in
     # Ids pinned: these own files on a pool that outlives the root recording the allocation.
     serviceAccounts = lib.mapAttrs (
       _name: account:
-      account
-      // {
-        storage.smb.enable = true;
-      }
+      account // { storage.smb.enable = true; }
     ) serviceAccounts;
 
     # The registry compute reads, so membership is decided once; a person with no SMB account is inert here.
