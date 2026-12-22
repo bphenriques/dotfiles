@@ -1,5 +1,5 @@
 # Persistent terminal sessions, resumable from any device: `zz` (packages/cli/zz). Inside one, ctrl+\ detaches.
-{ pkgs, self, ... }:
+{ lib, pkgs, self, ... }:
 let
   zz = self.packages.zz;
 in
@@ -8,4 +8,8 @@ in
   programs.zsh.plugins = [
     { inherit (zz) name; src = zz; file = "share/zsh/plugins/${zz.name}/${zz.name}.plugin.zsh"; }
   ];
+  # After the prompt's own setup, which clears RPROMPT.
+  programs.zsh.initContent = lib.mkAfter ''
+    if [[ -n $ZMX_SESSION ]]; then RPROMPT="%F{8}$ZMX_SESSION%f"; fi
+  '';
 }

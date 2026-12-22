@@ -6,7 +6,7 @@ _:
     nixfmt.enable = false;                           # Official Nix formatter. Disabled until I am convinced.
     shfmt.enable = true;                             # Shell script formatter
     mdformat.enable = true;                          # Markdown formatter
-    mdformat.plugins = ps: [ ps.mdformat-gfm ];      # GitHub Flavored Markdown (tables, task lists, strikethrough)
+    mdformat.plugins = ps: [ ps.mdformat-gfm ps.mdformat-frontmatter ]; # GFM tables and lists; skills keep their YAML front matter
     mdformat.settings.number = true;                 # Preserve consecutive numbering in ordered lists
 
     # Checks

@@ -7,8 +7,6 @@ let
     headset = self.lib.glyphs."md-headset";
     internal = self.lib.glyphs."md-monitor_speaker";
     external = self.lib.glyphs."md-speaker";
-    microphone = self.lib.glyphs."md-microphone";
-    microphoneOff = self.lib.glyphs."md-microphone_off";
   };
 
   pin = lib.types.submodule {
@@ -22,7 +20,7 @@ let
         description = "Name shown in the menu";
       };
       type = lib.mkOption {
-        type = lib.types.enum [ "headphones" "headset" "internal" "external" "microphone" ];
+        type = lib.types.enum [ "headphones" "headset" "internal" "external" ];
         description = "Device type, for an icon that stays the same while the device is unplugged";
       };
     };
@@ -36,19 +34,13 @@ in
         type = lib.types.listOf pin;
         default = [ ];
         description = "Known outputs, in the order menus list them";
-      };
-      sources = lib.mkOption {
-        type = lib.types.listOf pin;
-        default = [ ];
-        description = "Known inputs, in the order menus list them";
-      };
-    };
+      };    };
 
     glyphs = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
       readOnly = true;
       default = glyphs;
-      description = "Glyph by device type, and microphoneOff, for other audio displays";
+      description = "Glyph by device type, for other audio displays";
     };
   };
 

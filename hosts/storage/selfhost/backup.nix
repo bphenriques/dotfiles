@@ -2,7 +2,7 @@
 {
   config,
   lib,
-  private,
+  self,
   ...
 }:
 let
@@ -12,7 +12,7 @@ in
   sops.secrets."notify/backup-token" = { };
 
   # No provider here, so the publisher token comes from this host's secrets (one-time mint in the README).
-  selfhost.notify.url = private.settings.notify.url;
+  selfhost.notify.url = self.lib.fleet.publicUrls.ntfy;
 
   # Declared here too, since publishers are validated against their own host's names. One vocabulary.
   selfhost.notify.topics = lib.mapAttrs (_: public: { inherit public; }) config.fleet.notifyTopics;
@@ -23,7 +23,7 @@ in
   };
 
   # Resolve it on the LAN: the public record needs internet, and it is the only name this host looks up.
-  networking.hosts.${config.fleet.lan.hosts.compute} = [ (lib.removePrefix "https://" private.settings.notify.url) ];
+  networking.hosts.${config.fleet.lan.hosts.compute} = [ (lib.removePrefix "https://" self.lib.fleet.publicUrls.ntfy) ];
 
   # What a share leaves out is listed in its own .gitignore, so new folders default to backed up.
   selfhost.backup.targets.backblaze.bindings = lib.mapAttrs' (name: s: lib.nameValuePair "/nas/${name}" s.root) backed;

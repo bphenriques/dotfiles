@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797437513,
-        "narHash": "sha256-3BrZqyq8wxueQtWLUfQ/zXxqx7nVKsgIwAPFBxtwJ64=",
+        "lastModified": 1797895836,
+        "narHash": "sha256-bWAGe+IIgqGBFxb8v17orBYV05UdPzmKOFTf70g4krY=",
         "owner": "bphenriques",
         "repo": "agents-alfredo",
-        "rev": "53b25f14380cb55a1b9b112f0c590c429ea39a7d",
+        "rev": "8f6c33190dbabdc41ab3662d0e3347dd5ba40f6e",
         "type": "github"
       },
       "original": {
@@ -179,11 +179,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797852876,
-        "narHash": "sha256-oXBphBHo4ubYI7uAT3tZAALULI4lxCZMel0Qg4N6Leo=",
+        "lastModified": 1797895839,
+        "narHash": "sha256-qP8RfcaOCivTX4S/3gVeN6JGpqLja/e/FfRZAIBcZc4=",
         "ref": "refs/heads/main",
-        "rev": "d250e26c2a7d12e9d93e690843bbdd8b7ec1fb97",
-        "revCount": 185,
+        "rev": "107c87a91e7561e6690a54e08ba31cffbc443372",
+        "revCount": 186,
         "type": "git",
         "url": "ssh://git@github.com/bphenriques/dotfiles-private"
       },
@@ -708,16 +708,15 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1797296708,
-        "narHash": "sha256-wdfTtwe8/30Y775W7VWn5VpSfqSnW+LSBGdS9XKCLZA=",
+        "lastModified": 1797897841,
+        "narHash": "sha256-Wx1pYpFmMHjJu8iff37SBvaK65HbCTiKJD8vxG1c9Og=",
         "owner": "bphenriques",
         "repo": "quick-key",
-        "rev": "501a72b14692104a59ce9e4badc7cb1b9e41ca09",
+        "rev": "f571960bc005653e20b827c3a27162f88a26e0a2",
         "type": "github"
       },
       "original": {
         "owner": "bphenriques",
-        "ref": "v0.46.1",
         "repo": "quick-key",
         "type": "github"
       }
@@ -776,11 +775,11 @@
         "treefmt-nix": "treefmt-nix_4"
       },
       "locked": {
-        "lastModified": 1797864691,
-        "narHash": "sha256-n0X0Fsdqi8Yvu/nqP9xV65BVzyy2DFPkxJ9HisQ+5cs=",
+        "lastModified": 1797896060,
+        "narHash": "sha256-Gzb6MVfNdPxcFaSJnF/t1detcawtXyLNcuRD6vCGcjg=",
         "owner": "bphenriques",
         "repo": "selfhost-nix",
-        "rev": "e4b0a5b6696031cdfd30cb04a4089acf474e9820",
+        "rev": "9ac2d66d52581c5549791240da7bf034c2bd2d66",
         "type": "github"
       },
       "original": {

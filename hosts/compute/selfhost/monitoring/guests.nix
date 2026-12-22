@@ -9,7 +9,7 @@ let
       inherit name;
       rules = [
         { alert = "GuestHighCpu"; expr = ''(1 - avg by(instance) (rate(node_cpu_seconds_total{instance="${name}",mode="idle"}[5m]))) * 100 > 90''; for = "15m"; labels = { severity = "warning"; guest = name; }; annotations.summary = "${name} CPU over 90% for 15m"; }
-        # Every volume: the state one, and a build overlay where a guest has one.
+        # Every ext4 volume the guest mounts, not only its state one.
         { alert = "GuestStorageNearCap"; expr = ''node_filesystem_avail_bytes{instance="${name}",fstype="ext4"} / node_filesystem_size_bytes{instance="${name}",fstype="ext4"} < 0.1''; for = "15m"; labels = { severity = "warning"; guest = name; }; annotations.summary = "{{ $labels.mountpoint }} on ${name} is over 90% full"; }
       ];
     }];

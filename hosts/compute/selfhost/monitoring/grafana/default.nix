@@ -18,11 +18,7 @@ let
     c: if c.job_name == "node" then map (s: s.labels.instance) c.static_configs else [ ]
   ) config.services.prometheus.scrapeConfigs;
 
-  # An external guest has no configuration here: its slot says where its volume is mounted.
-  slots = lib.concatMapAttrs (_: guests: guests) config.fleet.microvmSlots;
-  stateRootOf = name:
-    if slots.${name}.stateRoot != null then slots.${name}.stateRoot
-    else self.nixosConfigurations.${name}.config.my.microvm.guest.stateRoot;
+  stateRootOf = name: self.nixosConfigurations.${name}.config.my.microvm.guest.stateRoot;
 
   computeDashboard = json.generate "compute.json" (import ./dashboard.nix {
     hostName = config.networking.hostName;

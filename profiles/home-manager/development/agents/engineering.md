@@ -19,8 +19,7 @@ Every coding agent reads this. A repository's own AGENTS.md wins where they diff
 
 ## Code
 
-- Simple and idiomatic over clever. Match the neighbouring files before writing new code.
-- Modern idiomatic fixes over legacy workarounds.
+- Simple, modern and idiomatic over clever. Match the neighbouring files before writing new code.
 - Never bend production code to suit a test: use fixtures.
 - Add a test with every behaviour change.
 - A repository's tools come from its dev shell (`nix develop`); a missing one is proposed there, not installed globally.
@@ -33,14 +32,6 @@ Every coding agent reads this. A repository's own AGENTS.md wins where they diff
 
 ## Git
 
-- Commit only when asked, or when a skill's workflow says so. Never `git add -A`.
+- Commit only when asked. Never `git add -A`.
 - Never force-push, never rewrite `main`, never `git stash` (compare with a worktree).
 - Commit messages say what changed and why, in a line or two.
-- Pull requests on the forge (Gitea) are a push, no token: `git push origin HEAD:refs/for/main -o topic=<topic>
-  -o title="<title>" -o description="<one line>"`; the same topic again updates it.
-
-## Notify
-
-When the user asks to be told, or a background task ends while they may be away, send one line:
-`curl -s -H 'Title: <repo>' -d '<what finished or what you need>' @ntfyUrl@`. The topic is public: never code,
-secrets or private details.

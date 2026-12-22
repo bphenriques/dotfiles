@@ -14,13 +14,18 @@ def main [
     }
 
     let dir = $root | path join $"($repo).git"
+    if not ($dir | path exists) {
+      print $"($repo): no such repository under ($root)"
+      $failed ++= [$repo]
+      continue
+    }
     if (^git -C $dir rev-parse --verify --quiet refs/heads/main | complete).exit_code != 0 {
       print $"($repo): no main yet, skipped"
       continue
     }
 
     $env.GIT_SSH_COMMAND = $"ssh -i ($key) -o IdentitiesOnly=yes -o UserKnownHostsFile=($known_hosts) -o StrictHostKeyChecking=yes"
-    let pushed = try { ^git -C $dir push --force $"git@github.com:($repo).git" refs/heads/main:refs/heads/main; true } catch { false }
+    let pushed = try { ^git -C $dir push $"git@github.com:($repo).git" refs/heads/main:refs/heads/main; true } catch { false }
     if not $pushed { $failed ++= [$repo] }
   }
   if ($failed | is-not-empty) { error make --unspanned { msg: $"push failed: ($failed | str join ', ')" } }

@@ -64,7 +64,7 @@ Alerting lives on compute by decision: a NAS should not be the thing that notice
 | ------------ | ------------------------------------------------------ | ---------------------------------------------------------- |
 | Backblaze B2 | Bucket + application key with list/read/write/delete   |                                                            |
 | ntfy         | Publisher token, provisioned on compute                | [compute](../compute/README.md)                            |
-| Private      | Share names, owners, access, 5GbE MAC, `notify.url`    | `dotfiles-private/hosts/storage/settings.nix`              |
+| Private      | Share names, owners, access, 5GbE MAC                  | `dotfiles-private/hosts/storage/settings.nix`              |
 | Secrets      | Bootstrap via `dotfiles-secrets init-host` (Bitwarden) | [`apps/nixos-install`](../../apps/nixos-install/README.md) |
 
 - Disko is the single declaration for pool datasets and runtime mounts.

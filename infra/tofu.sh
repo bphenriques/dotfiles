@@ -5,7 +5,7 @@ secrets="$DOTFILES_PRIVATE/infra/secrets.yaml"
 state="$DOTFILES_PRIVATE/infra/terraform.tfstate"
 
 cd "$(git rev-parse --show-toplevel)/infra"
-nix eval --json --file "$DOTFILES_PRIVATE/infra/settings.nix" >cloudflare.auto.tfvars.json
+nix eval --json --file "$DOTFILES_PRIVATE/infra/settings.nix" --apply 'f: f { inherit (import ../hosts/shared.nix) lan; }' >cloudflare.auto.tfvars.json
 
 # Plain assignments, so strict mode stops on a failed decryption instead of running tofu without them.
 token="$(sops -d --extract '["cloudflare"]["api_token"]' "$secrets")"

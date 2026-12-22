@@ -33,7 +33,6 @@ in
     host = lan.hosts.storage;
   };
   microvms = builtins.mapAttrs (_: table: builtins.mapAttrs (_: g: g.ip) table.guests) microvmTables;
-  microvmSlots = builtins.mapAttrs (_: table: builtins.mapAttrs (_: g: builtins.intersectAttrs { stateRoot = null; ports = null; } (g.slot or { })) table.guests) microvmTables;
 
   # Required to define how transmission maps downloads to folders and enable declaratively adding them.
   downloadCategories = {

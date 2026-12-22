@@ -81,6 +81,7 @@ in
       { match = "alsa_output.pci-*analog-stereo"; label = "Speakers"; type = "internal"; }
       { match = "*Arctis*"; label = "Headset"; type = "headset"; }
       { match = "*EDIFIER*"; label = "Desk speakers"; type = "external"; }
+      { match = "*hdmi-stereo*"; label = "HDMI"; type = "external"; }   # the GPU's HDMI port, whichever screen is on it
     ];
   };
 

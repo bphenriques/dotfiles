@@ -46,10 +46,10 @@ the survey and measurements that led there.
 Measured 2026-10-25 on Ollama 0.40.2-rocm. Short prompts are a 300-word story (prose) and a Python module with
 tests (code); the long prompt is 10K tokens.
 
-| Model                          | Prose tok/s | Code tok/s | Prefill tok/s @10K | MTP acceptance         |
-| ------------------------------ | ----------- | ---------- | ------------------ | ---------------------- |
+| Model                               | Prose tok/s | Code tok/s | Prefill tok/s @10K | MTP acceptance         |
+| ----------------------------------- | ----------- | ---------- | ------------------ | ---------------------- |
 | `qwen3.6:35b-a3b` (`ai.agentModel`) | 64-67       | 83         | 1102               | 43-48% prose, 82% code |
-| `qwen3.8:27b` (`codingModel`)  | 15-16       | 24-29      | 277-334            | 28-33% prose, 76% code |
+| `qwen3.8:27b` (`codingModel`)       | 15-16       | 24-29      | 277-334            | 28-33% prose, 76% code |
 
 - 0.40.12 (2026-10-29), `qwen3.6:35b-a3b`: decode unchanged within noise, prefill @10K 1292-1297 (+17%).
   At depth: 1021 pp / 51 tg @36K, 839 pp / 39 tg @62K.
@@ -236,13 +236,13 @@ organizer fields on events it writes to the shared Google calendar. Low priority
 `qwen-image-2.1-omni` (Qwen-Image-2.1 base with chatrlabs' Omni and 8-step adapters, both default) replaced
 stock Turbo on 2026-12-09. Same seed, 1024x1024, Gufo 0.41.0:
 
-| Variant                            | Image | Edit   | Result                                    |
-| ---------------------------------- | ----- | ------ | ----------------------------------------- |
-| Stock Turbo (before)               | 20 s  | 33 s   | baseline                                  |
-| Base + Omni + 8-step (deployed)    | 20 s  | 33 s   | as good or better, closer to the prompt   |
-| Base + Omni, 40 steps, CFG 5       | 200 s | 280 s  | best light, not worth 10x                 |
-| Turbo + Omni                       | 20 s  | 32 s   | worse: Omni was trained on the base       |
-| Base + Omni + 4-step               | 10 s  | 20 s   | close to 8-step; kept 8 by preference     |
+| Variant                         | Image | Edit  | Result                                  |
+| ------------------------------- | ----- | ----- | --------------------------------------- |
+| Stock Turbo (before)            | 20 s  | 33 s  | baseline                                |
+| Base + Omni + 8-step (deployed) | 20 s  | 33 s  | as good or better, closer to the prompt |
+| Base + Omni, 40 steps, CFG 5    | 200 s | 280 s | best light, not worth 10x               |
+| Turbo + Omni                    | 20 s  | 32 s  | worse: Omni was trained on the base     |
+| Base + Omni + 4-step            | 10 s  | 20 s  | close to 8-step; kept 8 by preference   |
 
 - The chat UI's edits ran 40 steps (~135 s, same result as 8): llama-swap's `setParams` only rewrites JSON
   bodies, not the edit form. Fixed upstream as `gufo serve image --steps-default` (gufo-org/gufo#1860, v0.42.0).

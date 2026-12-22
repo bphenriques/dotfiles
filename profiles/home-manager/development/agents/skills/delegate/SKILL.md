@@ -9,22 +9,22 @@ You plan and review; the local model builds. Delegate only a task whose approach
 
 ## Brief
 
-Three lines: the goal, the inputs (files, decisions, what the user said), and when it is done (checks to pass,
-what to report back).
+Four lines: the goal; the inputs (files, decisions, what the user said); when it is done (checks to pass, what to
+report back); and always "Stay inside this repository; do not commit or push."
 
 ## Run
 
 In the repository, in the background, so you stay free:
 
 ```sh
-nix develop -c omp -p --auto-approve "<brief>"
+nix develop -c omp -p --auto-approve '<brief>'   # plain `omp -p ...` where the repository has no dev shell
 ```
 
-omp runs on the local model by default and edits without asking. The brief keeps it inside the repository and forbids
-commits and pushes: the worker edits and runs checks; you commit and push after review.
+omp runs on the local model and, with `--auto-approve`, runs anything without asking: the brief's last line is the
+only guard.
 
 ## After
 
 - Read its answer and the diff (`git diff`). Check it against the brief and the user's standards.
 - Fix small things yourself or send one follow-up brief; never loop more than twice. Then report.
-- The report says which parts the local model did.
+- The report says which parts the local model did. Committing stays with the user's ask.

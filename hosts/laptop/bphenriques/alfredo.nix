@@ -19,7 +19,6 @@ let
   '';
 in
 {
-  home.packages = [ self.packages.alfredo ];   # `alfredo tui`, his own interface, over ssh
   systemd.user.tmpfiles.rules = [ "d ${dir} 0700 - - -" ];
   my.programs.omp.providers.alfredo = {
     baseUrl = "${self.lib.fleet.publicUrls.hermes}/v1";

@@ -47,17 +47,6 @@ in
       description = "MicroVM host to its { guest hostname -> bridge IP } table";
     };
 
-    microvmSlots = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.attrsOf (lib.types.submodule {
-        options = {
-          stateRoot = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; description = "Where an external guest mounts its volume."; };
-          ports = lib.mkOption { type = lib.types.attrsOf lib.types.port; default = { }; description = "Named TCP ports an external guest serves."; };
-        };
-      }));
-      default = { };
-      description = "MicroVM host to its { guest hostname -> slot } table, for guests built elsewhere.";
-    };
-
     location = {
       latitude = lib.mkOption {
         type = lib.types.float;
@@ -96,7 +85,7 @@ in
       description = "Personal agents by name: the account providers know each by, and its name in the chat UI.";
       type = lib.types.attrsOf (lib.types.submodule {
         options = {
-          serviceAccount = lib.mkOption { type = lib.types.str; description = "Its principal on the services it reaches (Radicale, Paperless, Gitea)."; };
+          serviceAccount = lib.mkOption { type = lib.types.str; description = "Its principal on the services it reaches (Radicale, Paperless, the vault door)."; };
           displayName = lib.mkOption { type = lib.types.str; description = "The model name its API advertises, shown in the chat UI."; };
         };
       });

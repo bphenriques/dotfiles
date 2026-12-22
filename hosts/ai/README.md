@@ -5,7 +5,7 @@ coding, images and embeddings, each model a [Gufo](https://github.com/gufo-org/g
 and whisper.cpp (native, Vulkan) serves speech-to-text. The chat UI and the laptop's coding agent reach
 them through `fleet.ai`.
 
-It also hosts two sealed [guests](#guests), which reach them through their bridge gateway.
+It also hosts a sealed [guest](#guests), which reaches them through its bridge gateway.
 
 Always on; suspend is off. What depends on it fails per request while it is down and recovers on its own,
 and `FleetHostDown` alerts.
@@ -30,11 +30,6 @@ C-states are all dead ends for it.
 [`fan-curve.nix`](hardware/fan-curve.nix) rewrites only the two records below 45C. Everything from 55C
 up is left stock, so behaviour under load is unchanged. Raising that end is parked in
 [`TODO.md`](TODO.md).
-
-| Temp  | 25C | 45C | 55C | 65C | 75C | 85C | 90C |
-| ----- | --- | --- | --- | --- | --- | --- | --- |
-| Stock | 20% | 20% | 22% | 23% | 25% | 28% | 32% |
-| Now   | 10% | 10% | 22% | 23% | 25% | 28% | 32% |
 
 The EC reverts to stock on power cycle, hence the boot-time oneshot. `fan-idle-duty <percent>` applies
 immediately (firmware re-reads the tables) and is how to find the stall floor by ear; it is lost on
@@ -78,8 +73,7 @@ are the same image serving local models, so that is accepted.
 ## Guests
 
 One sealed microVM, allocated in [`guests/default.nix`](microvm/guests/default.nix): `agent-alfredo-vm`, built from
-this flake and installed at each switch. A guest built by its own project (`managed = "external"`) keeps
-only its slot here (`/etc/microvm-slots/<name>.json`) and checks its image against it at deploy.
+this flake and installed at each switch.
 
 A guest holds no decryption key, so a guest that declares `sops.*` fails to evaluate. Its secrets stay in its
 own sops file in dotfiles-private, encrypted to the laptop and ai. ai decrypts them in `<guest>/credentials.nix`
@@ -87,25 +81,20 @@ and writes a read-only disk before every start; the guest mounts it at `/run/cre
 their file as root (`EnvironmentFile=`, mount credentials). The disk is required by the VM, so a failed
 rebuild keeps the guest down, and a changed secret restarts it in the same switch. The disk also carries the
 guest's ML-DSA host key, minted once by ai (`/var/lib/microvm-credentials/<guest>/`), so neither the guest's
-state nor a lost volume changes its identity. The slot also carries `fleet.ssh.authorizedKeys`, so an external
-guest admits the same operator keys.
+state nor a lost volume changes its identity.
 
 Adding a guest:
 
-1. Allocate `ip`, `mac`, `vsockCid` and `tap` in [`guests/default.nix`](microvm/guests/default.nix); an external one also
-   sets `managed = "external"` and its `slot`.
-2. A host-managed one gets `guests/<name>/default.nix`, importing `profiles/nixos/guest.nix` and setting
+1. Allocate `ip`, `mac`, `vsockCid` and `tap` in [`guests/default.nix`](microvm/guests/default.nix).
+2. Add `guests/<name>/default.nix`, importing `profiles/nixos/guest.nix` and setting
    `my.microvm.guest.{stateRoot,ingress*}`.
 3. Secrets: `hosts/<name>/{default.nix,secrets.yaml}` in dotfiles-private (`.sops.yaml` already covers
-   `agent-*` and `agents-*`), then `guests/<name>/credentials.nix`, imported in [`microvm/host.nix`](microvm/host.nix) beside
+   `agent-*`), then `guests/<name>/credentials.nix`, imported in [`microvm/host.nix`](microvm/host.nix) beside
    the guest's egress.
 4. Push dotfiles-private, `nix flake update dotfiles-private`, deploy ai and compute (scrape target, alerts).
-5. An external guest's project pins its host key:
-   `ssh root@ai ssh-keygen -y -f /var/lib/microvm-credentials/<name>/ssh_host_mldsa44_ed25519_key`.
 
 Accepted: a guest escaping its VMM lands as the shared `microvm` user, which can reach the other guests' disks;
-`kvm` membership on ai is root-equivalent (the deploy user already is a nix trusted user); the laptop still admits
-the phone's and work laptop's Ed25519 keys until those clients support ML-DSA.
+the laptop still admits the phone's and work laptop's Ed25519 keys until those clients support ML-DSA.
 
 ## Models
 
@@ -117,14 +106,6 @@ does not list may not load: Flash-Next only runs unsloth's UD-Q4_K_XL.
 `qwen3.8-27b-uncensored` is gated behind a click-through on Hugging Face, so its two files are placed by hand
 in `/var/lib/llama-swap/models/qwen3.8-27b-uncensored/` (names and hashes in `models.nix`).
 
-| Model                    | Serves                                      | GTT     |
-| ------------------------ | ------------------------------------------- | ------- |
-| `qwen3.8-flash-next`     | Alfredo, the chat UI, coding (two sessions) | 90 GiB  |
-| `qwen3.8-27b-uncensored` | the chat UI, with vision                    | 24 GiB  |
-| `qwen-image-2.1-omni`    | image generation and editing                | 41 GiB  |
-| `embeddinggemma-2`       | the chat UI's document search               | 1 GiB   |
-| `qwen3-reranker-0.6b`    | Alfredo's recipe search                     | 1.5 GiB |
-
 Qwen-Image runs the base checkpoint with chatrlabs' Omni and 8-step adapters on by default;
 `"loras": []` in a request gives stock output, with `"steps": 40` to match.
 
@@ -132,15 +113,8 @@ Qwen-Image runs the base checkpoint with chatrlabs' Omni and 8-step adapters on 
 
 The iGPU's pool (`ttm.pages_limit`) is carved from the same 123.5 GiB of RAM, so overcommitting it means
 the kernel OOM killer, or a panic when killed GPU processes do not release memory (2026-11-05, 2026-11-06).
-llama-swap's matrix allows two combinations and swaps between them, so a request can only be slow, never
-overcommit:
-
-| Set      | Models                                           | GTT    | RAM left |
-| -------- | ------------------------------------------------ | ------ | -------- |
-| `text`   | Flash-Next, embeddings, reranker                 | 92 GiB | 23 GiB   |
-| `images` | uncensored 27B, Qwen-Image, embeddings, reranker | 68 GiB | 48 GiB   |
-
-The cap is 96 GiB: `text` plus headroom. Flash-Next is preloaded at boot. A swap takes 25-40 s with the
+llama-swap's matrix ([`llama-swap.nix`](services/llama-swap.nix)) allows only combinations that fit and swaps
+between them, so a request can only be slow, never overcommit. The cap is 96 GiB: the larger set plus headroom. Flash-Next is preloaded at boot. A swap takes 25-40 s with the
 weights in page cache, so the first chat after an image (or the first image after a chat) waits that long.
 
 ## Monitoring

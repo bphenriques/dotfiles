@@ -40,8 +40,6 @@ let
 
   hostPortGuests = lib.filterAttrs (_: g: g.egress.allowHostPorts != [ ]) cfg.guests;
   udpHostPortGuests = lib.filterAttrs (_: g: g.egress.allowHostUdpPorts != [ ]) cfg.guests;
-  hostGuests = lib.filterAttrs (_: g: g.managed == "host") cfg.guests;
-  externalGuests = lib.filterAttrs (_: g: g.managed == "external") cfg.guests;
 
   # Plaintext stays on tmpfs; the VMM opens the image, so it is microvm's. The host key outlives the guest's volume.
   credentialScript = name: g: let image = creds.imageOf name; dir = dirOf image; in ''
@@ -111,16 +109,6 @@ in
           tap = lib.mkOption {
             type = lib.types.strMatching "vm-.{1,12}";
             description = "Host-side tap name: `vm-` and at most 15 characters (IFNAMSIZ).";
-          };
-          managed = lib.mkOption {
-            type = lib.types.enum [ "host" "external" ];
-            default = "host";
-            description = "host: built from this flake and installed at each switch. external: built by its own project, which deploys against this host's slot (/etc/microvm-slots/<name>.json).";
-          };
-          slot = lib.mkOption {
-            type = lib.types.attrsOf lib.types.anything;
-            default = { };
-            description = "Values an external guest's image must match (volume, stateRoot, ports, ingressFrom); published with the slot.";
           };
           # Every guest gets the disk (microvm.credentialFiles throws for cloud-hypervisor): it carries its host key.
           credentials.files = lib.mkOption {
@@ -245,7 +233,6 @@ in
       systemd.services = lib.mapAttrs' (name: g:
         lib.nameValuePair "microvm@${name}" {
           overrideStrategy = "asDropin";   # layered over upstream's microvm@ template
-          path = lib.mkIf (g.managed == "external") (lib.mkForce [ ]);   # as upstream does for host guests
           # A file added or repointed, or a template's text changed, reaches the disk; templates hold only placeholders.
           restartTriggers = [ (builtins.toJSON g.credentials.files) ]
             ++ lib.mapAttrsToList (_: t: t.content)
@@ -274,40 +261,8 @@ in
         }
       ) cfg.guests;
 
-      # Read by an external guest's deploy tool; no secrets.
-      environment.etc = lib.mapAttrs' (name: g:
-        lib.nameValuePair "microvm-slots/${name}.json" {
-          text = builtins.toJSON ({
-            inherit name;
-            inherit (g) ip mac vsockCid tap;
-            inherit (bridge) gateway prefixLength;
-            credentials = { image = creds.imageOf name; inherit (creds) label; files = lib.attrNames g.credentials.files; };
-            operatorKeys = config.fleet.ssh.authorizedKeys;   # what a host-managed guest's operator gets (profiles/nixos/guest.nix)
-          } // g.slot);
-        }
-      ) externalGuests;
-
-      microvm.vms = lib.mapAttrs (_: _: { flake = self; restartIfChanged = true; }) hostGuests;   # upstream defaults it false for flake-defined VMs
-      microvm.autostart = lib.attrNames externalGuests;   # upstream adds the host guests itself
+      microvm.vms = lib.mapAttrs (_: _: { flake = self; restartIfChanged = true; }) cfg.guests;   # upstream defaults it false for flake-defined VMs
       microvm.host.useNotifySockets = true;   # every guest has a vsock CID and reports readiness over it
-      # Upstream makes the state directory for host guests only; the sandbox's ReadWritePaths needs it to exist.
-      systemd.tmpfiles.settings."10-microvm-external" = lib.mapAttrs' (name: _:
-        lib.nameValuePair "${config.microvm.stateDir}/${name}" { d = { user = "microvm"; group = "kvm"; mode = "0775"; }; }
-      ) externalGuests;
-      # GC roots for the guest's runners, named as microvm.nix's tools name them (ssh-deploy.nix).
-      systemd.tmpfiles.rules = lib.concatLists (lib.mapAttrsToList (name: _: [
-        "L+ /nix/var/nix/gcroots/microvm/${name}        - - - - ${config.microvm.stateDir}/${name}/current"
-        "L+ /nix/var/nix/gcroots/microvm/booted-${name} - - - - ${config.microvm.stateDir}/${name}/booted"
-        "L+ /nix/var/nix/gcroots/microvm/old-${name}    - - - - ${config.microvm.stateDir}/${name}/old"
-      ]) externalGuests);
-      # The deploy tool swaps the links as adminUser (kvm) and restarts the guest with this rule.
-      security.sudo.extraRules = lib.mkIf (externalGuests != { }) [{
-        users = [ cfg.adminUser ];
-        commands = lib.mapAttrsToList (name: _: {
-          command = "/run/current-system/sw/bin/systemctl restart microvm@${name}.service";
-          options = [ "NOPASSWD" ];
-        }) externalGuests;
-      }];
       # A guest's volume holds its data: only the hypervisor's user may read it (upstream leaves it 0644).
       systemd.tmpfiles.settings."10-microvm-volumes"."${config.microvm.stateDir}/*/*.img".z = {
         user = "microvm"; group = "kvm"; mode = "0600";

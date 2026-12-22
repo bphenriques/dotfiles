@@ -71,25 +71,12 @@ in
     ];
   };
 
-  environment.systemPackages = [ alfredo.cookidoo alfredo.agenda ]   # see the README's Ops
-    # Hermes as the gateway runs it (user, home, PATH, workspace), for the laptop over SSH: `alfredo tui [session]`, his own interface.
-    ++ [ (pkgs.writeShellApplication {
-      name = "alfredo";
-      text = ''
-        case "''${1:-}" in
-          tui) if [ -n "''${2:-}" ]; then set -- hermes --tui --resume "$2"; else set -- hermes --tui; fi ;;
-          *) echo "usage: alfredo tui [session]" >&2; exit 2 ;;
-        esac
-        exec sudo -u hermes env -C ${config.services.hermes-agent.workingDirectory} \
-          HERMES_HOME=${config.systemd.services.hermes-agent.environment.HERMES_HOME} HOME=${config.services.hermes-agent.stateDir} \
-          PATH=${lib.escapeShellArg config.systemd.services.hermes-agent.environment.PATH} "$@"
-      '';
-    }) ];
+  environment.systemPackages = [ alfredo.cookidoo alfredo.agenda ];   # see the README's Ops
 
   # The mounts force their group with 0660, so membership is the whole of the agent's write access.
   users.users.hermes.extraGroups = [ "vault" "recipes" ];
 
-  # The documents tool runs as hermes, in and out of this unit (`alfredo tui`), so it reads a copy it cannot replace.
+  # The documents tool runs as hermes, so it reads a copy it cannot replace.
   systemd.tmpfiles.rules = [
     "d /run/documents-credentials 0750 root hermes -"
     "C /run/documents-credentials/paperless-password 0440 root hermes - /run/credstore/paperless-password"

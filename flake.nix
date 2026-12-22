@@ -10,7 +10,7 @@
     selfhost-nix.inputs.nixpkgs.follows = "nixpkgs";
     agents-alfredo.url = "github:bphenriques/agents-alfredo";                       # Household assistant
     agents-alfredo.inputs.nixpkgs.follows = "nixpkgs";
-    quick-key.url = "github:bphenriques/quick-key/v0.46.1";                         # Keyboard menu (Quickshell)
+    quick-key.url = "github:bphenriques/quick-key";                                 # Keyboard menu (Quickshell)
     quick-key.inputs.nixpkgs.follows = "nixpkgs";
     quick-key.inputs.home-manager.follows = "home-manager";
 
@@ -97,12 +97,10 @@
 
       # Modules
       nixosModules        = readModulesAttrs ./modules/nixos;
-      homeManagerModules  = readModulesAttrs ./modules/home-manager;
+      homeModules  = readModulesAttrs ./modules/home-manager;
 
       # Hosts
       nixosConfigurations = let
-        # External guests (`managed = "external"`) are built by their own project; the host keeps only their slot.
-        hostManaged = nixpkgs.lib.filterAttrs (_: entry: (entry.managed or "host") == "host");
         microvmGuests = nixpkgs.lib.concatMapAttrs (host: table: nixpkgs.lib.mapAttrs (name: entry: mkMicrovmGuest {
           hostName = name;
           configPath = ./hosts/${host}/microvm/guests/${name};
@@ -110,7 +108,7 @@
             inherit (entry) ip mac vsockCid tap;
             inherit (table.bridge) gateway prefixLength;
           };
-        }) (hostManaged table.guests)) (import ./hosts/microvms.nix);
+        }) table.guests) (import ./hosts/microvms.nix);
       in {
         laptop = mkNixosHost {
           hostName = "laptop";
